@@ -280,6 +280,26 @@ def rad_at(an):
     d=np.array([np.sin(an),0,np.cos(an)]);pr=v[ix]@d;return pr.max()
 path=[np.array([np.sin(a),0,np.cos(a)])*(rad_at(a)+.62)+np.array([0,yb,.05]) for a in ring]
 rohr('guertel',path,.22,flat=.35)
+# Knoten vorne und zwei Enden, die frei haengen (schwingen im Spiel mit Federn)
+def rohre(name,paths,rad,flat=1,seg=10):
+    P=[];uv=[];T_=[];o=0
+    for path,u0 in paths:
+        path=np.array(path);n=len(path)
+        for i in range(n):
+            a=path[max(0,i-1)];b=path[min(n-1,i+1)];t=(b-a)/np.linalg.norm(b-a);e1=np.cross(t,[0,0,1.]);e1/=np.linalg.norm(e1);e2=np.cross(e1,t)
+            for k in range(seg):
+                an=2*np.pi*k/seg;P.append(path[i]+rad*(np.cos(an)*e1+np.sin(an)*e2*flat));uv.append([k/seg,u0*i/(n-1)])
+        for i in range(n-1):
+            for k in range(seg):
+                a=o+i*seg+k;b=o+i*seg+(k+1)%seg;c=a+seg;d=b+seg;T_+=[[a,c,b],[b,c,d]]
+        o=len(P)
+    P=np.array(P);tv=np.where(TO)[0];_,ii=cKDTree(v[tv]).query(P);W=WM[tv[ii]]
+    emit(name,dict(P=P*S,W=W,T=np.array(T_),uv=np.array(uv),aux=np.full((len(P),2),9.)))
+fz=rad_at(0)+.62+.05+.2;kx=[np.array([x,yb,fz]) for x in np.linspace(-.28,.28,6)]
+tails=[]
+for sg,ln in((1,2.6),(-1,2.2)):
+    tails.append(([np.array([sg*(.08+.25*np.sin(t*1.2)),yb-.12-ln*t,fz+.05-.25*t*t]) for t in np.linspace(0,1,9)],1))
+rohre('gende',[(kx,0)]+tails,.2,flat=.32)
 # Kapuze: dicke Rolle hinten um den Hals
 hp=[];yk=yN-.55
 for k in range(25):

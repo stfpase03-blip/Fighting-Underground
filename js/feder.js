@@ -1,0 +1,80 @@
+// Federn: lange Haare, Hosenbeine, Jackensaum, Kapuze und Guertelenden schwingen nach
+// Jede Feder ist ein Pendel an einem Knochen: der Punkt will zur Ruhelage, haengt an einem festen Abstand zum Drehpunkt,
+// faellt mit der Schwerkraft (wenn der Knochen kippt), stoesst an Kugeln des Koerpers und am Boden an.
+// Die Verschiebung (Punkt - Ruhelage) geht als Uniform an den Vertex-Shader; jeder Punkt eines Teils hat Gewichte fw (bis 4 Federn).
+import * as T from '../lib/three.module.js';
+const V=()=>new T.Vector3(),M=new T.Matrix4(),t1=V(),t2=V(),t3=V(),M3=new T.Matrix3(),UP=new T.Vector3(0,1,0);
+const H=1/120;
+
+// Shader: nach dem Skinning verschieben. Stoff (uFo=1) nur seitlich oder nach aussen, nie in den Koerper
+export function federMat(m,u){const old=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{if(old)old(s,r);s.uniforms.uFd=u.uFd;s.uniforms.uFo=u.uFo;
+ s.vertexShader='attribute vec4 fw;uniform vec3 uFd[4];uniform float uFo;\n'+s.vertexShader.replace('#include <skinning_vertex>',`#include <skinning_vertex>
+ {vec3 fd=uFd[0]*fw.x+uFd[1]*fw.y+uFd[2]*fw.z+uFd[3]*fw.w;vec3 fn=normalize(objectNormal);float dn=dot(fd,fn);fd-=fn*min(dn,0.)*uFo;transformed+=fd;}`)};
+ m.customProgramCacheKey=()=>'feder'+(old?old.toString():'')}
+
+export class Feder{
+ // f: Figur; S: Federn [{b,a,p,k,c,g,max,hit}] im Ruhe-Koerper; K: Kugeln [{b,c,r}]
+ constructor(f,S,K){this.f=f;this.S=S.map(s=>({...s,P:V(),v:V(),A:V(),Q:V(),d:V(),L:s.a.distanceTo(s.p),on:false}));this.K=K.map(k=>({...k,W:V()}));this.U=[];this.acc=0}
+ // Material bekommt Uniforms; ix = welche Federn die 4 Gewichte meinen (-1 = keine)
+ use(mat,ix,stoff){const u={uFd:{value:[V(),V(),V(),V()]},uFo:{value:stoff?1:0}};federMat(mat,u);this.U.push({u,ix});return u}
+ reset(){for(const s of this.S)s.on=false}
+ mat(b){const f=this.f;return M.multiplyMatrices(f.bones[b].matrixWorld,f.skel.boneInverses[b])}
+ tick(dt){if(!this.S.length)return;const f=this.f;
+  for(const k of this.K)k.W.copy(k.c).applyMatrix4(this.mat(k.b));
+  for(const s of this.S){const m=this.mat(s.b);s.A.copy(s.a).applyMatrix4(m);s.Q.copy(s.p).applyMatrix4(m);
+   // wie stark der Knochen gekippt ist: dann zieht die Schwerkraft
+   t1.copy(UP).transformDirection(m);s.gk=Math.max(0,1-t1.y)*s.g;
+   if(!s.on||s.P.distanceTo(s.A)>.6){s.P.copy(s.A);s.v.set(0,0,0);s.on=true}}
+  this.acc=Math.min(this.acc+dt,.05);
+  while(this.acc>=H){this.acc-=H;
+   for(const s of this.S){const P=s.P,v=s.v;t2.copy(P);
+    t1.copy(s.A).sub(P).multiplyScalar(s.k).addScaledVector(v,-s.c);t1.y-=9.81*s.gk;v.addScaledVector(t1,H);P.addScaledVector(v,H);
+    if(s.L>.02){t1.copy(P).sub(s.Q);const l=t1.length()||1;P.copy(s.Q).addScaledVector(t1,s.L/l)}
+    t1.copy(P).sub(s.A);if(t1.length()>s.max)P.copy(s.A).addScaledVector(t1,s.max/t1.length());
+    if(s.hit)for(const k of this.K){t1.copy(P).sub(k.W);const l=t1.length(),r=k.r+s.hit;if(l<r&&l>1e-5)P.copy(k.W).addScaledVector(t1,r/l)}
+    if(P.y<.01)P.y=.01;
+    v.copy(P).sub(t2).multiplyScalar(1/H)}}
+  // Verschiebung in den Raum der Netze (Kinder von root)
+  M3.setFromMatrix4(f.root.matrixWorld).invert();
+  for(const s of this.S)s.d.copy(s.P).sub(s.A).applyMatrix3(M3);
+  for(const{u,ix}of this.U)for(let i=0;i<4;i++){const d=u.uFd.value[i];if(ix[i]>=0)d.copy(this.S[ix[i]].d);else d.set(0,0,0)}}
+}
+
+// ---------- Aufbau aus den Netzen (Ruhe-Koerper, Meter) ----------
+const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+// Kugeln am Koerper: je Knochen Scheiben, links/rechts getrennt beim Rumpf
+export function kugeln(bp,bji,bjw,J,ix,par){const K=[],n=bp.length/3;
+ const dom=new Int16Array(n);for(let i=0;i<n;i++){let b=0,w=-1;for(let k=0;k<4;k++)if(bjw[i*4+k]>w){w=bjw[i*4+k];b=bji[i*4+k]}dom[i]=w>150?b:-1}
+ const kid=b=>par.indexOf(b);
+ const add=(b,list,split)=>{for(const side of split?[1,-1]:[0]){const sel=list.filter(i=>!split||Math.sign(bp[i*3]||1)==side);if(sel.length<12)continue;
+  const c=V();for(const i of sel)c.add(t1.set(bp[i*3],bp[i*3+1],bp[i*3+2]));c.multiplyScalar(1/sel.length);
+  const d=sel.map(i=>t1.set(bp[i*3],bp[i*3+1],bp[i*3+2]).distanceTo(c)).sort((a,b)=>a-b);K.push({b,c,r:d[d.length>>1]*.95})}};
+ const torso=['pelvis','spine_01','spine_02','spine_03','neck_01','head'].map(n=>ix[n]);
+ const limbs=['upperarm','thigh','calf'].flatMap(n=>[ix[n+'_l'],ix[n+'_r']]);
+ for(const b of[...torso,...limbs]){const vs=[];for(let i=0;i<n;i++)if(dom[i]==b)vs.push(i);if(!vs.length)continue;
+  const a=J[b],e=J[kid(b)]||a,ax=t3.copy(e).sub(a),L=ax.length()||1;ax.multiplyScalar(1/L);
+  const tt=vs.map(i=>t2.set(bp[i*3],bp[i*3+1],bp[i*3+2]).sub(a).dot(ax)/L);
+  for(const[lo,hi]of[[-.2,.35],[.35,.7],[.7,1.2]]){const sel=vs.filter((_,q)=>tt[q]>=lo&&tt[q]<hi);add(b,sel,torso.includes(b)&&b!=ix.head&&b!=ix.neck_01)}}
+ return K}
+
+// Haare: Teile unter der Ohrhoehe oder weit vom Kopf weg haengen an 3 Federn (links, hinten, rechts)
+export function haarFedern(P,J,ix,S){const n=P.length/3,hb=ix.head,hj=J[hb],Hc=V().copy(hj).add(t1.set(0,.085,0)),fw=new Float32Array(n*4),acc=[V(),V(),V()],ws=[0,0,0];let mx=0;
+ for(let i=0;i<n;i++){const x=P[i*3]-Hc.x,y=P[i*3+1],z=P[i*3+2]-Hc.z,dist=Math.hypot(x,P[i*3+1]-Hc.y,z);
+  const h=Math.max(ss(0,.15,hj.y+.03-y),ss(.135,.26,dist));if(h<.01)continue;mx=Math.max(mx,h);
+  let wl=Math.max(0,x),wb=Math.max(0,-z)*1.2,wr=Math.max(0,-x);const sm=wl+wb+wr||1;const w=[wl/sm,wb/sm,wr/sm];
+  for(let k=0;k<3;k++){fw[i*4+k]=h*w[k];const q=h*h*w[k]*w[k];acc[k].add(t1.set(P[i*3],P[i*3+1],P[i*3+2]).multiplyScalar(q));ws[k]+=q}}
+ if(mx<.3)return null;const ix4=[-1,-1,-1,-1];
+ for(let k=0;k<3;k++){if(ws[k]<.5)continue;const a=acc[k].multiplyScalar(1/ws[k]);ix4[k]=S.length;S.push({b:hb,a:a.clone(),p:Hc.clone(),k:55,c:5,g:1,max:Math.max(.05,a.distanceTo(Hc)*.55),hit:.018})}
+ return{fw,ix:ix4}}
+
+// Stoff: Gewichte je Kleidungsstueck (aux.y = Abstand zum Saum in Metern)
+export function stoffFedern(key,P,aux,uv,J,ix,S){const n=P.length/3,fw=new Float32Array(n*4),ix4=[-1,-1,-1,-1];let any=false;
+ const pend=(slot,b,piv,sel,o)=>{const a=V();let w=0;for(let i=0;i<n;i++){const q=sel(i);if(q>0){a.add(t1.set(P[i*3],P[i*3+1],P[i*3+2]).multiplyScalar(q));w+=q;fw[i*4+slot]=q}}
+  if(w<1e-3)return;a.multiplyScalar(1/w);ix4[slot]=S.length;any=true;S.push({b,a,p:piv.clone(),k:o.k??110,c:o.c??9,g:o.g??.6,max:o.max,hit:o.hit||0})};
+ const side=i=>P[i*3]>=0?'_l':'_r',yc=J[ix.thigh_l].y-.04;
+ if(key=='boxer'||key=='mma')for(const[s,sl]of[['_l',0],['_r',1]])pend(sl,ix['thigh'+s],J[ix['thigh'+s]],i=>side(i)==s&&P[i*3+1]<yc?1-ss(0,.12,aux[i*2+1]):0,{max:.035});
+ if(key=='gihose'||key=='jogger')for(const[s,sl]of[['_l',0],['_r',1]])pend(sl,ix['calf'+s],J[ix['calf'+s]],i=>side(i)==s&&P[i*3+1]<J[ix['calf'+s]].y?(1-ss(0,.3,aux[i*2+1]))*(key=='jogger'?.4:1):0,{max:key=='jogger'?.015:.05});
+ if(key=='gijacke'){const yb=J[ix.spine_01].y+.015,pv=V().copy(J[ix.pelvis]);pv.y=yb;for(const[s,sl]of[['_l',0],['_r',1]])pend(sl,ix.pelvis,pv,i=>side(i)==s?ss(yb,yb-.16,P[i*3+1]):0,{max:.05,k:90})}
+ if(key=='kapuze')pend(0,ix.spine_03,J[ix.neck_01],()=>.7,{max:.03,k:140,g:.3});
+ if(key=='gende'){const kn=V();let c=0;for(let i=0;i<n;i++)if(uv[i*2+1]==0){kn.add(t1.set(P[i*3],P[i*3+1],P[i*3+2]));c++}kn.multiplyScalar(1/(c||1));for(const[sg,sl]of[[1,0],[-1,1]])pend(sl,ix.pelvis,kn,i=>Math.sign(P[i*3]-kn.x||1)==sg?uv[i*2+1]:0,{max:.14,k:60,c:4,g:1,hit:.012})}
+ return any?{fw,ix:ix4}:null}

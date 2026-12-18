@@ -8,6 +8,7 @@ export async function baukasten(){if(!BK)BK=Promise.all([pack('mensch'),pack('kl
 const HC={};const haar=n=>HC[n]||(HC[n]=pack('haar_'+n).then(([i,b])=>({I:i,A:AC(i,b)})).catch(e=>{delete HC[n];throw e}));
 
 // Auswahl im Editor
+const ORD=['bandage','handschuh','schuhe','bh','boxer','mma','jogger','jeans','gihose','tank','shirt','hoodie','leder','gijacke','guertel','gende','kapuze','kragen'],SOLO=['gende','kapuze','kragen'];
 export const WAHL={
  unten:[['boxer','Boxershorts'],['mma','MMA-Shorts'],['jogger','Jogginghose'],['jeans','Jeans'],['gihose','Kampfsporthose']],
  oben:[['','Nichts'],['bh','Sport-BH'],['tank','Tanktop'],['shirt','T-Shirt'],['hoodie','Hoodie'],['leder','Lederjacke'],['gijacke','Kampfsportjacke']],
@@ -44,10 +45,16 @@ function weld(P){const M=new Map,G=new Int32Array(P.length/3);for(let i=0;i<G.le
 
 export async function bau(d){const HS=d.haare?await haar(d.haare).catch(()=>null):null,B=await baukasten(),{I,A}=B,K=B.K,KB=B.B,v=punkte(B,d),NU=I.NU;
  // Kleidung waehlen
- const kl=[];for(const s of['unten','oben','haende','fuesse']){let o=d[s];if(s=='oben'&&d.sex=='f'&&!(o&&o.t))o={...o,t:'bh'};if(s=='unten'&&!(o&&o.t))o={c:'#202020',...o,t:'boxer'};if(o&&o.t){kl.push([o.t,o]);if(o.t=='gijacke')kl.push(['guertel',{c:o.c2,c2:o.c2}]);if(o.t=='hoodie')kl.push(['kapuze',o]);if(o.t=='leder')kl.push(['kragen',o])}}
+ const kl=[];for(const s of['unten','oben','haende','fuesse']){let o=d[s];if(s=='oben'&&d.sex=='f'&&!(o&&o.t))o={...o,t:'bh'};if(s=='unten'&&!(o&&o.t))o={c:'#202020',...o,t:'boxer'};if(o&&o.t){kl.push([o.t,o]);if(o.t=='gijacke')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:o.c2,c2:o.c2}]);if(o.t=='hoodie')kl.push(['kapuze',o]);if(o.t=='leder')kl.push(['kragen',o])}}
  // Boden: tiefster Punkt der Fuesse (mit Schuhen deren Sohle)
  let gy=1e9;for(let i=0;i<13380;i++)gy=Math.min(gy,v[i*3+1]);
- const KP={};for(const[k]of kl){KP[k]=heft(v,KB(`k.${k}.i`),KB(`k.${k}.w`),KB(`k.${k}.o`))}
+ // Schichten: aeussere Teile liegen mindestens 3 mm ueber inneren (nichts sticht durch)
+ kl.sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0]));const shell=new Float32Array(NU),OF={};
+ for(const[k]of kl){const I3=KB(`k.${k}.i`),W3=KB(`k.${k}.w`),O=OF[k]=new Float32Array(KB(`k.${k}.o`)),n=I3.length/3,L=new Float32Array(n);
+  for(let i=0;i<n;i++){let s=0;for(let c=0;c<3;c++)if(W3[i*3+c]>.05)s=Math.max(s,shell[I3[i*3+c]]);const m=Math.hypot(O[i*3],O[i*3+1],O[i*3+2]),need=s>0?s+.003:0;
+   if(m<need&&m>1e-6){const f=need/m;O[i*3]*=f;O[i*3+1]*=f;O[i*3+2]*=f;L[i]=need}else L[i]=m}
+  if(!SOLO.includes(k))for(let i=0;i<n;i++)for(let c=0;c<3;c++)if(W3[i*3+c]>.2){const j=I3[i*3+c];if(L[i]>shell[j])shell[j]=L[i]}}
+ const KP={};for(const[k]of kl){KP[k]=heft(v,KB(`k.${k}.i`),KB(`k.${k}.w`),OF[k])}
  if(KP.schuhe)for(let i=1;i<KP.schuhe.length;i+=3)gy=Math.min(gy,KP.schuhe[i]);
  for(let i=1;i<v.length;i+=3)v[i]-=gy;for(const k in KP)for(let i=1;i<KP[k].length;i+=3)KP[k][i]-=gy;
  // Gelenke
@@ -63,6 +70,10 @@ export async function bau(d){const HS=d.haare?await haar(d.haare).catch(()=>null
  const px=(key,src,Q)=>{Q=Q||(I.px[src]?{I,A}:B.R);const X=Q.A,i3=X(`px.${src}.i`),w3=X(`px.${src}.w`),o3=X(`px.${src}.o`),P=heft(v,i3,w3,o3),t=X(`px.${src}.t`),p={p:P,n:normals(P,t),uv:X(`px.${src}.uv`),ji:X(`px.${src}.ji`),jw:X(`px.${src}.jw`),t};
   if(Q.I.px[src].mo){const v2=new Float32Array(v.length);p.mo=MO.map(m=>{for(let k=0;k<v.length;k++)v2[k]=v[k]+m[k];const Q=heft(v2,i3,w3,o3);for(let k=0;k<Q.length;k++)Q[k]-=P[k];return Q})}parts[key]=p};
  px('eyes','eyes');px('brows',d.brauen||'brow1');px('lash','lash');if(HS)px('hair',d.haare,HS);
- for(const[k,o]of kl){const P=KP[k],t=KB(`k.${k}.t`);parts[k]={p:P,n:normals(P,t),uv:KB(`k.${k}.uv`),aux:KB(`k.${k}.aux`),ji:KB(`k.${k}.ji`),jw:KB(`k.${k}.jw`),t,kind:k,c:hex(o.c),c2:hex(o.c2||o.c)}}
+ // Koerper-UV fuer jeden Stoffpunkt: Blut, Schmutz und Risse aus der Wundenschicht liegen genau ueber der Haut
+ const TM=new Map(),buv=A('body.uv');for(let i=0;i<bt.length/3;i++)TM.set(vi[bt[i*3]]*268435456+vi[bt[i*3+1]]*16384+vi[bt[i*3+2]],i);
+ for(const[k,o]of kl){const P=KP[k],t=KB(`k.${k}.t`),I3=KB(`k.${k}.i`),W3=KB(`k.${k}.w`),n=I3.length/3,bu=new Float32Array(n*2);
+  for(let i=0;i<n;i++){const tr=TM.get(I3[i*3]*268435456+I3[i*3+1]*16384+I3[i*3+2]);if(tr===undefined)continue;for(let c=0;c<3;c++){const m=bt[tr*3+c];bu[i*2]+=W3[i*3+c]*buv[m*2];bu[i*2+1]+=W3[i*3+c]*buv[m*2+1]}}
+  parts[k]={p:P,n:normals(P,t),uv:KB(`k.${k}.uv`),aux:KB(`k.${k}.aux`),ji:KB(`k.${k}.ji`),jw:KB(`k.${k}.jw`),t,buv:bu,kind:k,c:hex(o.c),c2:hex(o.c2||o.c)}}
  const f=await Figur.make(c,parts,{skin:d.sex=='f'?'frau':'mann'+(d.bart??1),eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!HS,hairTex:'haar_'+d.haare,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1]});
  f.d=d;f.sole=KP.schuhe?1:0;return f}
