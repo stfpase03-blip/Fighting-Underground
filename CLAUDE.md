@@ -14,6 +14,8 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
   - [x] Nichts sticht durch: Schichten (Schuhe < Hose < Oberteil < Gürtel), äußere Teile mindestens 3 mm über inneren (in mensch.js vor heft)
   - [x] Stoff bekommt Körper-UV (`buv`) und liest die Wundenschicht: Blut zieht in den Stoff, Risse an Platzwunden zeigen Haut, Schmutz (Kanal g) beim Liegen am Boden auf Haut und Stoff
 - [x] Runde nach Schritt 4 (Wunsch des Nutzers): Ruhe-Haltung ruhig (calm() in kaempfer.js, im Editor fast still); Kleidung sitzt wie Stoff (js/passform.js); neue Körper-Regler "Form" (b.*); Bikini und Slip; Frauenkörper wackelt mit (wackel() in feder.js); Haare liegen auf Schultern/Rücken
+- [x] Runde 2 nach Schritt 4: Bikini-Band rund um den Körper, Bikinihose (slip) und Tanga aus dem Körpernetz geschnitten (unterteil() in kleider.py, sitzt starr wie Haut, it:0); Grafik-Schalter Echt/Comic (js/grafik.js); schärfer (Auflösung sinkt nicht mehr unter 70 %, Schatten 2048); Training (kein Leben, keine Zeit); 8 Gegner der Reihe nach (LIGA in spiel.js, Stand in localStorage 'bf3d-liga', danach von vorn und stärker)
+- Nackt-Kämpfe: abgelehnt (knappste Kleidung ist Bikini/Tanga bzw. Shorts)
 - Fehlt noch aus der alten Version: Sprung, Rolle, Feger
 - Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut; Töne (Stöhnen) klingen wie Minecraft-Dorfbewohner
 - Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff); dunkle Hauttöne nur per Faktor aus heller Haut
@@ -28,8 +30,9 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - index.html: Menü, Anzeigen, Tasten
 - js/figur.js: lädt Körper, Haut, Haare, Hose, Bewegungen
 - js/kaempfer.js: Bewegungen mischen, Füße setzen, Zielen, Treffer-Federn, Ragdoll
-- js/spiel.js: Regeln, Techniken (`A`), Gegner-KI, Kamera, Steuerung
+- js/spiel.js: Regeln, Techniken (`A`), Gegner-KI, Gegner-Liste `LIGA` (Aussehen + KI-Werte), Training, Kamera, Steuerung
 - js/halle.js: Kampfplatz und Licht
+- js/grafik.js: Comic-Look (Bild in Zwischenspeicher, Umrisse aus Tiefe, Farbstufen), Wahl in localStorage 'bf3d-grafik'
 - js/feder.js: Federpunkte für Haare und Stoff (Pendel, Kugeln am Körper, Boden), Verschiebung im Vertex-Shader (Attribut `fw`, Uniform `uFd`, `uFo` = Stoff-Federn nie nach innen); wackel(): Brust/Po wackeln bei Frauen; Federn baut figur.js, Takt in spiel.js
 - js/passform.js: passt Kleidung beim Bauen an den Körper an (geglätteter Körper als Fläche, Stoff gespannt oder locker, Oberteile fallen vom Busen, Schichten, Haut-Gewichte vom Körper); haarAuflegen schiebt Haare nach außen und lässt sie mit Hals/Rücken gehen. Werte je Teil: FIT in mensch.js
 - js/wunden.js: Wundenschicht der Haut (r Fleck, g Schmutz, b Platzwunde, a Blut); Stoff liest sie über Körper-UV `buv` (Blut, Schmutz, Risse), gemalt im Ruhe-Koerper; Schwellungen als 8 Punkte (uSw) die Haut, Brauen, Wimpern und Haare nach aussen woelben; Blutspuren wachsen, tropfen vom Kinn, laufen auf die Brust; Blut auf Faust/Fuss des Schlaegers; Boden: Blutstropfen. Heilt bei neuem Kampf, bleibt zwischen Runden

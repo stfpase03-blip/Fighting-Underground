@@ -10,9 +10,9 @@ export async function baukasten(){if(!BK)BK=Promise.all([pack('mensch'),pack('kl
 const HC={};const haar=n=>HC[n]||(HC[n]=pack('haar_'+n).then(([i,b])=>({I:i,A:AC(i,b)})).catch(e=>{delete HC[n];throw e}));
 
 // Auswahl im Editor
-const ORD=['bandage','handschuh','schuhe','bh','bikini','slip','boxer','mma','jogger','jeans','gihose','bhband','bband','tank','shirt','hoodie','leder','gijacke','guertel','gende','kapuze','kragen'],SOLO=['gende','kapuze','kragen'],EIGEN=['gende','kapuze','kragen'];
+const ORD=['bandage','handschuh','schuhe','bh','bikini','slip','tanga','boxer','mma','jogger','jeans','gihose','bhband','bband','tank','shirt','hoodie','leder','gijacke','guertel','gende','kapuze','kragen'],SOLO=['gende','kapuze','kragen'],EIGEN=['gende','kapuze','kragen'];
 export const WAHL={
- unten:[['boxer','Boxershorts'],['slip','Bikinihose / Slip'],['mma','MMA-Shorts'],['jogger','Jogginghose'],['jeans','Jeans'],['gihose','Kampfsporthose']],
+ unten:[['boxer','Boxershorts'],['slip','Bikinihose / Slip'],['tanga','Tanga'],['mma','MMA-Shorts'],['jogger','Jogginghose'],['jeans','Jeans'],['gihose','Kampfsporthose']],
  oben:[['','Nichts'],['bh','Sport-BH'],['bikini','Bikini'],['tank','Tanktop'],['shirt','T-Shirt'],['hoodie','Hoodie'],['leder','Lederjacke'],['gijacke','Kampfsportjacke']],
  haende:[['','Nichts'],['bandage','Bandagen'],['handschuh','Handschuhe']],
  fuesse:[['','Barfuß'],['schuhe','Schuhe']],
@@ -28,7 +28,7 @@ export const AMBOSS={name:'Amboss',sex:'m',muscle:.95,weight:.66,height:.6,cup:.
 // Passform je Teil: s = Anteil des Abstands aus dem Baukasten, min = kleinster Abstand (m), it = wie oft spannen (0 = Form bleibt, z.B. Schuhe)
 const FIT={boxer:{s:.85,min:.003,it:12},mma:{s:.7,min:.0025,it:10,taut:1},jogger:{s:.8,min:.003,it:12},jeans:{s:1,min:.003,it:14},gihose:{s:.85,min:.004,it:12},
  bh:{s:.5,min:.0015,it:12,taut:1},tank:{s:.7,min:.002,it:10,taut:1,drape:1.6},shirt:{s:.85,min:.003,it:12,drape:1.2},hoodie:{s:.9,min:.004,it:12,drape:1.1},leder:{s:.9,min:.004,it:10,drape:1.1},gijacke:{s:.9,min:.004,it:12,drape:1.2},
- bikini:{s:.5,min:.0015,it:8,taut:1},slip:{s:.5,min:.0015,it:6,taut:1}},OBEN=['bh','tank','shirt','hoodie','leder','gijacke','bikini'];
+ bikini:{s:.5,min:.0015,it:8,taut:1},slip:{s:.5,min:.002,it:0},tanga:{s:.5,min:.002,it:0}},OBEN=['bh','tank','shirt','hoodie','leder','gijacke','bikini'];
 const two=x=>x<.5?[1-2*x,2*x,0]:[0,2-2*x,2*x-1];
 const hex=s=>parseInt(String(s).slice(1),16);
 // Punkte des Koerpers fuer diesen Entwurf

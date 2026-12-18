@@ -39,9 +39,9 @@ vec3 pnA(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=normalize(dFdx(sp)),sy=normal
 const FI=['thumb','index','middle','ring','pinky'];
 const TX={};const ctex=(u,srgb=true,rep=false)=>TX[u]||(TX[u]=tex(u,srgb,rep));
 // Stoffe: je Kleidungsstueck eigenes Muster, Bund, Saum, Naehte (aux = Abstand zum oberen / unteren Rand in Metern)
-export const KM={boxer:0,mma:1,jogger:2,jeans:3,gihose:4,gijacke:4,bh:5,tank:5,shirt:5,hoodie:6,kapuze:6,leder:7,kragen:7,schuhe:8,bandage:9,handschuh:10,guertel:11,gende:11,bikini:5,bband:5,bhband:5,slip:5};
+export const KM={boxer:0,mma:1,jogger:2,jeans:3,gihose:4,gijacke:4,bh:5,tank:5,shirt:5,hoodie:6,kapuze:6,leder:7,kragen:7,schuhe:8,bandage:9,handschuh:10,guertel:11,gende:11,bikini:5,bband:5,bhband:5,slip:5,tanga:5};
 // Falten: wie stark (enge Teile fast keine), am Saum, an Knie/Ellbogen und am Bund mehr
-const FAL={bh:.15,bikini:.1,slip:.1,bband:0,bhband:0,tank:.35,mma:.45,boxer:.8,shirt:.9,jeans:.8,jogger:1.1,gihose:1.2,gijacke:1.1,hoodie:1.1,leder:.8,kapuze:.6,kragen:.3,schuhe:.5,handschuh:.4,bandage:0,guertel:0,gende:0};
+const FAL={bh:.15,bikini:.1,slip:.1,tanga:.1,bband:0,bhband:0,tank:.35,mma:.45,boxer:.8,shirt:.9,jeans:.8,jogger:1.1,gihose:1.2,gijacke:1.1,hoodie:1.1,leder:.8,kapuze:.6,kragen:.3,schuhe:.5,handschuh:.4,bandage:0,guertel:0,gende:0};
 const RO=[.42,.72,.97,.88,.95,.9,.97,.4,.62,.92,.5,.85];
 export function kleidMat(key,c,c2,fab,fal,su){
  const k=KM[key],m=new T.MeshStandardMaterial({color:c,normalMap:fal,normalScale:new T.Vector2(.9,.9),roughnessMap:fab,roughness:RO[k],side:T.DoubleSide});m.defines={USE_UV:''};

@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button
 <div id="hud" hidden>
  <div><div class="bar" id="b1"><i></i><b></b></div><div class="gd" id="g1"><b></b></div><div class="nm"><span>Du</span><span class="dots" id="d1"><s></s><s></s></span></div></div>
  <div id="tm">90</div>
- <div><div class="bar" id="b2"><i></i><b></b></div><div class="gd" id="g2"><b></b></div><div class="nm r"><span>Amboss</span><span class="dots" id="d2"><s></s><s></s></span></div></div>
+ <div><div class="bar" id="b2"><i></i><b></b></div><div class="gd" id="g2"><b></b></div><div class="nm r"><span id="n2">Amboss</span><span class="dots" id="d2"><s></s><s></s></span></div></div>
 </div>
 <div id="msg" aria-live="polite"></div><div class="tag" id="t1"></div><div class="tag" id="t2"></div>
 <style>
@@ -62,7 +62,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 18px}dt{font-weight:700}d
 @media(max-height:430px){.ov.full{justify-content:flex-start;padding-top:12px;gap:7px}.ov.full h2{font-size:28px}.btn{min-height:44px}dl{font-size:16px;line-height:1.2;grid-template-columns:auto 1fr auto 1fr}.ov>*{max-width:760px}.nt{font-size:14px;line-height:1.2}}
 </style>
 <div class="ov" id="menu"><h1>Blanke<br>Fäuste</h1><div id="ld"><b></b></div>
- <div id="mm" hidden><div class="row"><button class="btn m" id="go">Kämpfen</button><button class="btn" id="kf">Kämpfer</button><button class="btn" id="bw">Bewegungen</button><button class="btn" id="hw">Steuerung</button><button class="btn" id="ts"></button></div><p id="rot">Quer gehalten ist das Bild größer.</p></div></div>
+ <div id="mm" hidden><div class="row"><button class="btn m" id="go">Kämpfen</button><button class="btn" id="tr">Training</button><button class="btn" id="kf">Kämpfer</button><button class="btn" id="bw">Bewegungen</button><button class="btn" id="hw">Steuerung</button><button class="btn" id="ts"></button><button class="btn" id="gf"></button></div><p><span id="lg"></span> <button class="nt" id="lr">(von vorn)</button></p><p id="rot">Quer gehalten ist das Bild größer.</p></div></div>
 <div id="shw" hidden><div id="sl" aria-label="Bewegung"></div><div class="row"><button class="btn" id="sz"></button><button class="btn m" id="sx">Fertig</button></div></div>
 <div class="ov full" id="help" hidden><h2>Steuerung</h2>
  <dl><dt>Schlag</dt><dd>Führhand, weiter tippen: Gerade, Haken</dd><dt>Vor + Schlag</dt><dd>Schwinger</dd><dt>Zurück + Schlag</dt><dd>Leberhaken</dd><dt>Hoch + Schlag</dt><dd>Aufwärtshaken</dd><dt>Runter + Schlag</dt><dd>Tiefer Körpertreffer</dd><dt>Tritt</dt><dd>Tritt zum Bauch</dd><dt>Vor + Tritt</dt><dd>Stoßtritt</dd><dt>Zurück + Tritt</dt><dd>Seittritt</dd><dt>Hoch + Tritt</dt><dd>Kopftritt</dd><dt>Runter + Tritt</dt><dd>Beintritt</dd><dt>Runter</dt><dd>Ducken, hohe Treffer gehen vorbei</dd><dt>2× vor / zurück</dt><dd>Schneller Schritt</dd></dl>

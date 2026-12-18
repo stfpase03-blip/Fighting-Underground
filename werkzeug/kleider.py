@@ -70,12 +70,15 @@ def geo(P,nb,src):
             e=c+np.linalg.norm(P[a]-P[b])*S
             if e<d[b]: d[b]=e;heapq.heappush(h,(e,b))
     return d
-def cut(keep,cuts,out,sub=1,smooth=3,src=None):
-    """keep(p)->bool je Punkt; cuts: Liste (feld(p), schieben(P,i,f)); out(P,p,N)->Abstand (MH-Einheiten)"""
+def cut(keep,cuts,out,sub=1,smooth=3,src=None,fein=None):
+    """keep(p)->bool je Punkt; cuts: Liste (feld(p), schieben(P,i,f)); out(P,p,N)->Abstand (MH-Einheiten)
+    fein(p): nach dem Teilen noch einmal genau ausschneiden (glatte Raender auf grobem Netz)"""
     P0,Q0,W0=(v,TQ,WM) if src is None else src
     p=params(P0[np.unique(Q0)],W0[np.unique(Q0)]);kv=np.zeros(len(P0),bool);kv[np.unique(Q0)]=keep(p)
     Q=np.array([f for f in Q0 if kv[f].all()]);P,W,Q=compact(P0,W0,Q)
     for _ in range(sub): P,W,Q=subdiv(P,W,Q)
+    if fein is not None:
+        kk=fein(params(P,W));Q=Q[kk[Q].sum(1)>=3];P,W,Q=compact(P,W,Q)
     nb,bd=topo(Q,len(P));B=np.array(sorted(bd))
     # Raender genau auf die Schnittlinien
     kind=np.full(len(P),-1)
@@ -331,31 +334,39 @@ def stick(path,off,n=24):
     return list(q)
 def bikini():
     # Koerbchen: deckt die ganze Brust (Bereich aus der Brust-Form der Frau), oben spitz zulaufend
-    def keep(p):
-        x,y,z=p['x'],p['y'],p['z'];rx=.64*(1-.65*ss(3.7,4.62,y));e=((np.abs(x)-.78)/rx)**2+((y-3.62)/.98)**2
-        return p['torso']&(z>.3)&(e<1)&(np.abs(x)>.1)
-    P,W,Q,nb,bd,B,kind,p=cut(keep,[],lambda P,p,N:np.full(len(P),.03),sub=1,smooth=2,src=(v,BQ,WM))
+    def keep(p,m=0):
+        x,y,z=p['x'],p['y'],p['z'];rx=.64*(1-.65*ss(3.7,4.62,y))+m;e=((np.abs(x)-.78)/rx)**2+((y-3.62)/(.98+m))**2
+        return p['torso']&(z>.3)&(e<1)&(np.abs(x)>.1-m)
+    P,W,Q,nb,bd,B,kind,p=cut(lambda p:keep(p,.35),[],lambda P,p,N:np.full(len(P),.03),sub=2,smooth=2,src=(v,BQ,WM),fein=keep)
     m=finish('bikini',P,W,Q,nb,bd,B,np.zeros(len(P),int),p,rim=.025)
     emit('bikini',m,lambda p:np.zeros(len(p['y']),bool))
-    # Baender: um den Ruecken und hinter den Hals
-    yr=2.82;ir=np.where((np.abs(v[:13380,1]-yr)<.15)&TO)[0]
+    # Band: von der Unterkante der Koerbchen um die Seiten herum und ueber den Ruecken
+    yr=2.82;ir=np.where((np.abs(v[:13380,1]-yr)<.2)&TO)[0]
     ra=lambda a:(v[ir]@np.array([np.sin(a),0,np.cos(a)])).max()
-    band=[np.array([np.sin(a),0,np.cos(a)])*(ra(a)+.06)+np.array([0,yr,0]) for a in np.linspace(.55*np.pi,1.45*np.pi,17)]
-    paths=[(stick(band,.07,20),1)]
+    band=[]
+    for a in np.linspace(.3*np.pi,1.7*np.pi,29):
+        fr=ss(.5*np.pi,.3*np.pi,a)+ss(1.5*np.pi,1.7*np.pi,a)
+        band.append(np.array([np.sin(a),0,np.cos(a)])*(ra(a)+.06)+np.array([0,yr+.2*fr,0]))
+    paths=[(stick(band,.07,40),1)]
     for sg in(1,-1):
         h=[np.array([sg*x,y,z]) for x,y,z in((.8,4.45,1.3),(.72,4.85,1.05),(.62,5.2,.75),(.5,5.55,.25),(.3,5.65,-.3),(.0,5.6,-.55))]
         paths.append((stick(h,.07,16),1))
     rohre('bband',paths,.06,flat=.5,seg=6)
 bikini()
-def slip():
-    def keep(p):
-        x,y=p['x'],p['y'];side=np.clip(np.abs(x)/1.45,0,1.2);ylo=-.75+1.0*side**1.6
-        return (y<=.75)&(y>=ylo)&(p['torso']|(p['leg']&(p['tL']<.7)))
-    def mvW(P,i,f,p): P=P.copy();P[:,1]=.6;return P
-    P,W,Q,nb,bd,B,kind,p=cut(keep,[(lambda p:p['y']-.6,mvW,.5)],lambda P,p,N:np.full(len(P),.04),smooth=3)
-    m=finish('slip',P,W,Q,nb,bd,B,np.where(kind>=0,0,1),p,rim=.03)
-    emit('slip',m,lambda p:np.zeros(len(p['y']),bool))
-slip()
+def unterteil(name,tanga):
+    """Bikinihose: vorn Dreieck, an den Seiten schmal, hinten ganzer Po (slip) oder nur ein Streifen (tanga)"""
+    def keep(p,m=0):
+        x,y,z=p['x'],p['y'],p['z'];X=np.abs(x);bf=ss(.25,-.45,z);back=bf>.5
+        top=(.5+.25*ss(.3,1.4,X))*(1-bf)+(1.02-.1*ss(.2,1.3,X))*bf+m
+        fb=np.minimum(-.7+1.05*np.clip(X/1.35,0,1.3)**1.7,.38)
+        bb=np.minimum(-.7+.45*np.clip(X/1.05,0,2)**2.2+.5*ss(1.0,1.45,X),.38)
+        k=(y<=top)&(y>=fb*(1-bf)+bb*bf-m)&~p['arm']&(p['tL']<.75+m)
+        if tanga: k&=~back|(X<.06+m+.8*ss(-.2,1.02,y)**2)|(y>top-.35-2*m)
+        return k
+    P,W,Q,nb,bd,B,kind,p=cut(lambda p:keep(p,.3),[],lambda P,p,N:np.full(len(P),.03),sub=2,smooth=2,src=(v,BQ,WM),fein=keep)
+    m=finish(name,P,W,Q,nb,bd,B,np.where(P[:,1]>.3,0,1),p,rim=.025)
+    emit(name,m,lambda p:np.zeros(len(p['y']),bool))
+unterteil('slip',0);unterteil('tanga',1)
 # Traeger fuer den Sport-BH (ueber die Schultern, hinten zusammen)
 tr=[]
 for sg in(1,-1):
