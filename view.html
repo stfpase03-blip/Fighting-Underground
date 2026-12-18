@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset=utf8><style>body{margin:0;background:#333}</style><canvas id=c></canvas><script type=module>
+import * as T from './lib/three.module.js';import{Figur,loadClips,sample}from'./js/figur.js';
+const R=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});R.shadowMap.enabled=true;R.toneMapping=T.ACESFilmicToneMapping;R.outputColorSpace=T.SRGBColorSpace;
+const S=new T.Scene();S.background=new T.Color(0x4a4e55);const k=new T.DirectionalLight(0xfff0dd,3.2);k.position.set(2,4,3);k.castShadow=true;k.shadow.mapSize.set(2048,2048);k.shadow.camera.left=k.shadow.camera.bottom=-2.5;k.shadow.camera.right=k.shadow.camera.top=2.5;k.shadow.bias=-.0005;k.shadow.normalBias=.01;S.add(k,new T.HemisphereLight(0xbfd0ff,0x50382a,1.1));const rim=new T.DirectionalLight(0x9fc4ff,2.5);rim.position.set(-3,3,-3);S.add(rim);
+const g=new T.Mesh(new T.PlaneGeometry(20,20).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0x55585c}));g.receiveShadow=true;S.add(g);
+const F={ben:await Figur.load('ben',{eye:'eye1',brow:'brow1',hair:'hair',hairc:0xc09a7c,shorts:0x1c2a44,shorts2:0xd8d2c4}),kofi:await Figur.load('kofi',{eye:'eye2',brow:'brow2',hairc:0x15100e,shorts:0x7d1512,shorts2:0x14110f})};
+for(const n in F)S.add(F[n].root);const cam=new T.PerspectiveCamera(22,1,.05,50);
+let C={};try{C=await loadClips(new URLSearchParams(location.search).get('clips')||'clips')}catch(e){}
+window.grid=(W,H,cells)=>{const cols=Math.max(...cells.map(c=>c.x))+1,rows=Math.max(...cells.map(c=>c.y))+1;R.setSize(W*cols,H*rows);R.setScissorTest(true);
+ for(const q of cells){const f=F[q.f||'ben'];for(const n in F)F[n].root.visible=F[n]===f;f.mo=Object.fromEntries(Object.keys(f.mo).map(m=>[m,(q.mo||{})[m]||0]));
+  if(q.clip){sample(C[q.clip],q.t,f.q,f.p,q.loop);f.p.multiplyScalar(f.leg)}else{f.q.forEach(x=>x.identity());f.p.copy(f.J[0]).sub(f.hipOff)}
+  f.root.rotation.y=(q.yaw||0)*Math.PI/180;f.apply();const L=q.look||[0,.95,0],a=(q.az||0)*Math.PI/180,d=q.d||5.4;cam.aspect=W/H;cam.updateProjectionMatrix();cam.position.set(L[0]+Math.sin(a)*d,L[1]+(q.up||.1),L[2]+Math.cos(a)*d);cam.lookAt(...L);
+  R.setViewport(q.x*W,(rows-1-q.y)*H,W,H);R.setScissor(q.x*W,(rows-1-q.y)*H,W,H);R.render(S,cam)}};
+window.C=C;window.READY=1</script>

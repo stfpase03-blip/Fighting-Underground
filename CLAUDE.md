@@ -1,0 +1,39 @@
+# Blanke Fäuste 3D
+
+Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 3). Mit dem Nutzer Deutsch sprechen: kurz, einfach, kein Fachchinesisch. Nach jedem Schritt zeigen und warten.
+
+## Stand
+- [x] Schritt 1: zwei Kämpfer mit Schlag, Tritt, Block, Treffer, K.o.
+- [ ] Schritt 2: Wunden, Blut und Töne. Blaue Flecken, Platzwunden, Schwellungen und Blut direkt auf die Haut, genau an der Trefferstelle, im Kampf schlimmer
+- [ ] Schritt 3: Editor. Mann/Frau, Körperbau, fertige Gesichter, Hautfarbe, viele Frisuren, viele Tattoos, Kleidung mit freien Farben (Boxershorts, MMA-Shorts, Jogginghose, Jeans, Tanktop, T-Shirt, Hoodie, Lederjacke, Kampfsportanzug, Handbandagen, Handschuhe, Schuhe oder barfuß)
+- [ ] Schritt 4: Kleidung, Gürtel und lange Haare schwingen mit Federknochen. Nichts sticht durch. Blut, Schmutz und Risse auf Stoff
+- Fehlt noch aus der alten Version: Sprung, Rolle, Feger
+
+## Feste Regeln
+- Nur erwachsene Kämpfer (`body()` in werkzeug/mh.py verlangt age >= .5)
+- Die alte Version (Artefakt "Blanke Fäuste") nie verändern
+- Nur Quellen mit geprüfter freier Lizenz, alles in LIZENZEN.txt eintragen
+- Muss auf dem Handy flüssig laufen
+
+## Aufbau
+- index.html: Menü, Anzeigen, Tasten
+- js/figur.js: lädt Körper, Haut, Haare, Hose, Bewegungen
+- js/kaempfer.js: Bewegungen mischen, Füße setzen, Zielen, Treffer-Federn, Ragdoll
+- js/spiel.js: Regeln, Techniken (`A`), Gegner-KI, Kamera, Steuerung
+- js/halle.js: Kampfplatz und Licht
+- a/: Bilder und Messdaten. *.daten.json = {info, daten: Base64}
+- lib/: three.js r187
+
+Starten: `python3 -m http.server 8123` im Hauptordner, dann http://localhost:8123. Direkt als Datei öffnen geht nicht. view.html zeigt einzelne Haltungen.
+
+## werkzeug/ (Python: numpy, scipy, opencv, playwright)
+Die Skripte haben feste Pfade (/home/claude/...) aus der ersten Umgebung. Vor dem Benutzen anpassen.
+- mh.py, build.py, tex.py: Körper, Hose, Haut. anim.py: Bewegungen. halle.py: Boden, Wand, Stoff
+- build.py und anim.py schreiben .bin und .json; danach beide zu *.daten.json (Base64) zusammenfassen
+- play.py spielt Szenen Schritt für Schritt und macht Bilder; t4.py lässt lange kämpfen und sucht Fehler
+
+Rohdaten (nicht im Ordner, zu groß):
+- https://github.com/makehumancommunity/mpfb2 (Körperformen, Skelett)
+- https://files.makehumancommunity.org/asset_packs/ : makehuman_system_assets, skins02 (je *_cc0.zip)
+- https://raw.githubusercontent.com/sfd158/cmu-mocap/HEAD/data/ (z. B. 013/13_17.bvh)
+- Quaternius Universal Animation Library 1 und 2 (itch.io, CC0)
