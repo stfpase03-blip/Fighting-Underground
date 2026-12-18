@@ -98,7 +98,7 @@ const dots=()=>['d1','d2'].forEach((d,i)=>[...$(d).children].forEach((e,j)=>e.cl
 function update(dt){time+=dt;G.t+=dt;if(G.stop>0){G.stop-=dt;camera(dt);return}const d=dt*G.slow;
  if(G.mode!='pause'&&G.mode!='edit'){if(G.mode=='fight'){P1.in=inp();ai(P2,P1,d);G.tm-=d;if(G.tm<=0){G.tm=0;G.win=P1.hp/P1.max>=P2.hp/P2.max?P1:P2;G.mode='ko';G.t=0;msg('Zeit!');snd.clang(2)}}
   stepF(P1,P2,d);stepF(P2,P1,d);if(G.mode=='fight'){strike(P1,P2);if(G.mode=='fight')strike(P2,P1)}else if(G.mode=='show'){strike(P1,P2);strike(P2,P1)}collide();bound(P1);bound(P2);stepP(d);H.tick(time);for(const f of[P1,P2]){f.wd.tick(d,drip);if(f.f.feder)f.f.feder.tick(d)}}
- if(G.mode=='edit'){stepF(P1,P2,d);P1.f.root.rotation.y=-Math.PI/2+ED.ed.yaw;P1.f.root.updateMatrixWorld(true);if(P1.f.feder)P1.f.feder.tick(d);H.tick(time)}
+ if(G.mode=='edit'){P1.amp=.06;stepF(P1,P2,d);P1.f.root.rotation.y=-Math.PI/2+ED.ed.yaw;P1.f.root.updateMatrixWorld(true);if(P1.f.feder)P1.f.feder.tick(d);H.tick(time)}
  if(G.mode=='show')stepShow(d);
  if(G.mode=='intro'&&G.t>1.25){G.mode='fight';msg('Kampf!');snd.clang(1);P2.th=.5}
  if(G.mode=='ko'){if(G.t>1.1)G.slow=Math.min(1,G.slow+dt*1.5);const w=G.win;if(G.t>2.1&&w.st!='win'&&!w.busy&&!w.rag)w.go('win','win',.5);if(G.t>5)roundEnd()}
@@ -109,7 +109,7 @@ const heal=()=>{P1.wd.clear();P2.wd.clear();BD.clear()};
 function hook(f){f.land=q=>{cs.sh=Math.max(cs.sh,.6);spray(V(q.pos[4].x,.05,q.pos[4].z),0,14,1.2);snd.fall(1,pan(q));if(q.hp>0)setTimeout(()=>snd.grunt(VO(q),.6,pan(q)),400)};f.step=q=>snd.step(pan(q))}
 function setFig(i,fig){const o=i?P2:P1;o.f.dispose();o.wd.dispose();const k=new Kaempfer(fig,CL,o.x,o.dir,i?FOE:{});S.add(fig.root);k.wd=new Wunden(R,fig);hook(k);tattoos(R,fig,fig.d.tat);if(i)P2=k;else P1=k;Object.assign(window,{P1,P2});return k}
 // Editor
-function edit(){heal();G.mode='edit';$('menu').hidden=true;P2.f.root.visible=false;P1.reset(0,1);ED.open({canvas:cv,faces:s=>BKI.faces[s],rebuild:async d=>{const f=await bau(d);if(G.mode=='edit'){setFig(0,f).reset(0,1)}else f.dispose()},done:()=>{P1.f.root.rotation.y=0;P2.f.root.visible=true;menu()}},P1.f.d)}
+function edit(){heal();G.mode='edit';$('menu').hidden=true;P2.f.root.visible=false;P1.reset(0,1);ED.open({canvas:cv,faces:s=>BKI.faces[s],rebuild:async d=>{const f=await bau(d);if(G.mode=='edit'){setFig(0,f).reset(0,1)}else f.dispose()},done:()=>{P1.f.root.rotation.y=0;P1.amp=undefined;P2.f.root.visible=true;menu()}},P1.f.d)}
 function fight(){heal();G.round=1;G.w=[0,0];for(const e of['menu','end','help','shw'])$(e).hidden=true;$('hud').hidden=$('ctl').hidden=false;start()}
 function menu(){heal();G.mode='menu';G.slow=1;G.stop=0;$('msg').classList.remove('s');for(const e of['hud','ctl','end','help','shw'])$(e).hidden=true;$('menu').hidden=false;P1.reset(-.72,1);P2.reset(.72,-1)}
 

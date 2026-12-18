@@ -8,15 +8,16 @@ const H=1/120;
 
 // Shader: nach dem Skinning verschieben. Stoff (uFo=1) nur seitlich oder nach aussen, nie in den Koerper
 export function federMat(m,u){const old=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{if(old)old(s,r);s.uniforms.uFd=u.uFd;s.uniforms.uFo=u.uFo;
- s.vertexShader='attribute vec4 fw;uniform vec3 uFd[4];uniform float uFo;\n'+s.vertexShader.replace('#include <skinning_vertex>',`#include <skinning_vertex>
- {vec3 fd=uFd[0]*fw.x+uFd[1]*fw.y+uFd[2]*fw.z+uFd[3]*fw.w;vec3 fn=normalize(objectNormal);float dn=dot(fd,fn);fd-=fn*min(dn,0.)*uFo;transformed+=fd;}`)};
+ s.vertexShader='attribute vec4 fw;uniform vec3 uFd[4];uniform vec4 uFo;\n'+s.vertexShader.replace('#include <skinning_vertex>',`#include <skinning_vertex>
+ {vec4 a=fw*uFo,b=fw-a;vec3 fd=uFd[0]*a.x+uFd[1]*a.y+uFd[2]*a.z+uFd[3]*a.w;vec3 fn=normalize(objectNormal);float dn=dot(fd,fn);fd-=fn*min(dn,0.);transformed+=fd+uFd[0]*b.x+uFd[1]*b.y+uFd[2]*b.z+uFd[3]*b.w;}`)};
  m.customProgramCacheKey=()=>'feder'+(old?old.toString():'')}
 
 export class Feder{
  // f: Figur; S: Federn [{b,a,p,k,c,g,max,hit}] im Ruhe-Koerper; K: Kugeln [{b,c,r}]
  constructor(f,S,K){this.f=f;this.S=S.map(s=>({...s,P:V(),v:V(),A:V(),Q:V(),d:V(),L:s.a.distanceTo(s.p),on:false}));this.K=K.map(k=>({...k,W:V()}));this.U=[];this.acc=0}
  // Material bekommt Uniforms; ix = welche Federn die 4 Gewichte meinen (-1 = keine)
- use(mat,ix,stoff){const u={uFd:{value:[V(),V(),V(),V()]},uFo:{value:stoff?1:0}};federMat(mat,u);this.U.push({u,ix});return u}
+ // fl: je Feder 1 = Stoff (nur nach aussen), 0 = frei (Haare, Koerper wackelt)
+ use(mat,ix,fl){const u={uFd:{value:[V(),V(),V(),V()]},uFo:{value:new T.Vector4(...fl)}};federMat(mat,u);this.U.push({u,ix});return u}
  reset(){for(const s of this.S)s.on=false}
  mat(b){const f=this.f;return M.multiplyMatrices(f.bones[b].matrixWorld,f.skel.boneInverses[b])}
  tick(dt){if(!this.S.length)return;const f=this.f;
@@ -65,7 +66,7 @@ export function haarFedern(P,J,ix,S){const n=P.length/3,hb=ix.head,hj=J[hb],Hc=V
   let wl=Math.max(0,x),wb=Math.max(0,-z)*1.2,wr=Math.max(0,-x);const sm=wl+wb+wr||1;const w=[wl/sm,wb/sm,wr/sm];
   for(let k=0;k<3;k++){fw[i*4+k]=h*w[k];const q=h*h*w[k]*w[k];acc[k].add(t1.set(P[i*3],P[i*3+1],P[i*3+2]).multiplyScalar(q));ws[k]+=q}}
  if(mx<.3)return null;const ix4=[-1,-1,-1,-1];
- for(let k=0;k<3;k++){if(ws[k]<.5)continue;const a=acc[k].multiplyScalar(1/ws[k]);ix4[k]=S.length;S.push({b:hb,a:a.clone(),p:Hc.clone(),k:80,c:7,g:1,max:Math.max(.04,a.distanceTo(Hc)*.4),hit:.018})}
+ for(let k=0;k<3;k++){if(ws[k]<.5)continue;const a=acc[k].multiplyScalar(1/ws[k]);ix4[k]=S.length;S.push({b:hb,a:a.clone(),p:Hc.clone(),k:95,c:9,g:1,max:Math.max(.035,a.distanceTo(Hc)*.25),hit:.02})}
  return{fw,ix:ix4}}
 
 // Stoff: Gewichte je Kleidungsstueck (aux.y = Abstand zum Saum in Metern)
@@ -79,3 +80,16 @@ export function stoffFedern(key,P,aux,uv,J,ix,S){const n=P.length/3,fw=new Float
  if(key=='kapuze')pend(0,ix.spine_03,J[ix.neck_01],()=>.7,{max:.03,k:140,g:.3});
  if(key=='gende'){const kn=V();let c=0;for(let i=0;i<n;i++)if(uv[i*2+1]==0){kn.add(t1.set(P[i*3],P[i*3+1],P[i*3+2]));c++}kn.multiplyScalar(1/(c||1));for(const[sg,sl]of[[1,0],[-1,1]])pend(sl,ix.pelvis,kn,i=>Math.sign(P[i*3]-kn.x||1)==sg?uv[i*2+1]:0,{max:.14,k:60,c:4,g:1,hit:.012})}
  return any?{fw,ix:ix4}:null}
+
+// Koerper wackelt: Brust und Po der Frau federn nach (Ruhelage = Punkt selbst, keine Pendellaenge)
+// v: Punkte (Index wie Baukasten), J: Gelenke [x,y,z], ix: Knochen-Index; gibt Federn und Gewicht je Punkt
+export function wackel(v,n,J,ix,sex,cup){const S=[],W=[];if(sex!='f')return{S,W};
+ const P=i=>[v[i*3],v[i*3+1],v[i*3+2]],y2=J[ix.spine_02][1],yN=J[ix.neck_01][1],yT=J[ix.thigh_l][1],yP=J[ix.pelvis][1];
+ const reg=(b,sel,pick,off,R,front,o)=>{for(const sg of[1,-1]){let best=-1,bv=-9;for(let i=0;i<n;i++){const x=v[i*3]*sg;if(x<.03||x>.2||!sel(v[i*3+1]))continue;const q=pick(v[i*3+2]);if(q>bv){bv=q;best=i}}if(best<0)continue;
+  const a=P(best),c=[a[0],a[1],a[2]+off],w=new Float32Array(n);let tot=0;
+  for(let i=0;i<n;i++){const dx=(v[i*3]-c[0])/R[0],dy=(v[i*3+1]-c[1])/R[1],dz=(v[i*3+2]-c[2])/R[2],d=Math.hypot(dx,dy,dz);if(d>=1)continue;const f=ss(0,.035,front*(v[i*3+2]-c[2])+.01);w[i]=(1-ss(.2,1,d))*f;tot+=w[i]}
+  if(tot<5)continue;const av=new T.Vector3(...a);S.push({b:ix[b],a:av,p:av.clone(),...o});W.push(w)}};
+ const cu=cup??.5;
+ reg('spine_03',y=>y>y2-.02&&y<yN-.08,z=>z,-.045,[.085,.09,.075],1,{k:300,c:7,g:.25,max:.012+.022*cu,hit:0});
+ reg('pelvis',y=>y>yT-.08&&y<yP+.04,z=>-z,.05,[.095,.1,.08],-1,{k:260,c:8,g:.2,max:.014,hit:0});
+ return{S,W}}

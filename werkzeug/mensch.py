@@ -67,6 +67,12 @@ for s,L in FACES.items():
     info['faces'][s]=[]
     for i,(n,race,det) in enumerate(L):
         q8(f'face.{s}{i}',dsum(det),True);info['faces'][s].append({'n':n,'race':race})
+# Koerper-Regler: je Regler eine Form zum Kleiner- und eine zum Groessermachen (beide Seiten gleich)
+KR={'schulter':('torso/torso-vshape',1),'brustm':('torso/torso-muscle-pectoral',1),'taille':('torso/measure-waist-circ',1),'huefte':('hip/hip-scale-horiz',1),
+ 'po':('buttocks/buttocks-volume',1),'schenkel':('legs/measure-thigh-circ',1),'arme':('arms/measure-upperarm-circ',1),'beine':('legs/upperlegs-height',.5)}
+for k,(n,f) in KR.items():
+    q8(f'b.{k}.dn',f*tgt(n+'-decr'),True);q8(f'b.{k}.up',f*tgt(n+'-incr'),True)
+info['body']=list(KR)
 # Mimik
 ex=lambda *n:sum(x*(tgt('expression/units/caucasian/'+a.replace('*','left'))+tgt('expression/units/caucasian/'+a.replace('*','right')) if '*' in a else tgt('expression/units/caucasian/'+a)) for a,x in n)
 MO={'blink':ex(('eye-*-closure',1)),'pain':ex(('eye-*-slit',.7),('eyebrows-*-down',.8),('nose-compression',.6),('mouth-retraction',.5),('mouth-open',.22),('nose-*-elevation',.5)),'open':ex(('mouth-open',.62),('eyebrows-*-inner-up',.35)),'angry':ex(('eyebrows-*-down',.75),('eye-*-slit',.28),('mouth-compression',.35),('nose-*-dilatation',.4))}

@@ -8,6 +8,10 @@ const t1=V(),t2=V(),t3=V(),t4=V(),t5=V(),q1=Q(),q2=Q(),q3=Q(),m1=new T.Matrix4()
 const rotv=(v,q)=>{const a=v.length();return a<1e-6?q.identity():q.setFromAxisAngle(t5.copy(v).multiplyScalar(1/a),a)};
 const basis=(x,y,q)=>{t3.copy(x).normalize();t4.copy(y).addScaledVector(t3,-y.dot(t3)).normalize();t5.crossVectors(t3,t4);return q.setFromRotationMatrix(m1.makeBasis(t3,t4,t5))};
 
+// Grundstellung nur leicht wippen lassen: Mischung aus mittlerer Haltung und Bewegung (a=0 ganz ruhig)
+function calm(c,tq,p,a){if(!c.mq){const q=Array.from({length:22},()=>new T.Vector4()),m=V(),qq=Array.from({length:22},Q),pp=V();for(let i=0;i<c.n;i++){sample(c,i/60,qq,pp,true);m.add(pp);for(let k=0;k<22;k++){const r=qq[k],s=i&&(q[k].x*r.x+q[k].y*r.y+q[k].z*r.z+q[k].w*r.w)<0?-1:1;q[k].x+=r.x*s;q[k].y+=r.y*s;q[k].z+=r.z*s;q[k].w+=r.w*s}}
+ c.mq=q.map(v=>new T.Quaternion(v.x,v.y,v.z,v.w).normalize());c.mp=m.multiplyScalar(1/c.n)}
+ for(let k=0;k<22;k++)tq[k].copy(c.mq[k]).slerp(q1.copy(tq[k]),a);p.lerpVectors(c.mp,t2.copy(p),a)}
 export class Kaempfer{
  constructor(fig,C,x,dir,o={}){this.f=fig;this.C=C;this.o=o;this.max=o.hp||100;this.pw=o.pw||1;
   const c=fig.c;this.par=c.par.slice(0,22);this.off=[];for(let i=0;i<22;i++)this.off.push(fig.bones[i].position.clone());
@@ -23,7 +27,7 @@ export class Kaempfer{
  go(st,clip,T_=.12,rate=1){if(this.clip)this.x+=this.root*this.dir;this.snap(T_);this.st=st;this.clip=clip?this.C[clip]:null;this.cn=clip;this.t=0;this.rate=rate;this.hit=false;this.aim=null;this.root=0}
  sampleTo(dt){const C=this.C,L=this.f.leg;let p=this.p;
   if(this.clip){sample(this.clip,this.t,this.tq,p,this.clip.name=='win')}
-  else{this.ph+=dt*(1+.35*(1-this.hp/this.max));sample(C.idle,this.ph,this.tq,p,true);const a=Math.abs(this.mv);this.loc+=((a>.05?1:0)-this.loc)*Math.min(1,dt*9);
+  else{this.ph+=dt*(.8+.3*(1-this.hp/this.max));sample(C.idle,this.ph,this.tq,p,true);calm(C.idle,this.tq,p,this.amp??.4);const a=Math.abs(this.mv);this.loc+=((a>.05?1:0)-this.loc)*Math.min(1,dt*9);
    if(this.loc>.02){const c=this.mv>=0?C.fwd:C.back;this.wph+=dt*1.55*Math.max(.4,a/.95);const tq=this.lq||(this.lq=Array.from({length:22},Q));sample(c,this.wph,tq,this.p2,true);for(let i=0;i<22;i++)this.tq[i].slerp(tq[i],this.loc);p.y+=(this.p2.y-p.y)*this.loc;p.x*=1-this.loc;p.z*=1-this.loc}}
   const rm=this.clip&&this.clip.hit?.8:1;this.root=p.z*L*rm;
   if(this.dir<0)for(let i=0;i<22;i++){ // spiegeln: beide zeigen der Kamera die Brust

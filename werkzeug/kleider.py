@@ -179,11 +179,11 @@ yN=jp('neck_01')[1];yC=jp('spine_03')[1]
 def ober(name,bottom,sleeve,loose,neck='rund',arm=True,cuff=0,band=0):
     def neckcut(p):
         x,y,z=p['x'],p['y'],p['z']
-        if neck=='v': return (z>0)&(y>yC+.55+np.abs(x)*1.6)
+        if neck=='v': return (z>0)&(y>yC+1.0+np.abs(x)*1.5)
         if neck=='tief': return (z>0)&(y>yC+1.6+x*x*.5)
         return np.zeros(len(x),bool)
     def keep(p):
-        nk=((p['y']>yN-.55-.3*np.clip(p['z'],0,1)+.3*np.clip(-p['z'],0,1))&(np.hypot(p['x'],p['z']-.07)<.82))|(p['y']>yN+.4)|neckcut(p)
+        nk=((p['y']>yN-.55-.3*np.clip(p['z'],0,1)+.3*np.clip(-p['z'],0,1))&(np.hypot(p['x'],p['z']-.07)<.82))|(p['y']>yN+.4)|((p['y']>yN-.5)&(p['z']>.25)&(np.abs(p['x'])<.9))|neckcut(p)
         t=p['torso']&(p['y']>=bottom-.25)&~nk
         if not arm: t&=(p['armw']<.12)
         else: t|=p['arm']&(p['tA']<=sleeve+.12)
@@ -301,16 +301,65 @@ for sg,ln in((1,2.6),(-1,2.2)):
     tails.append(([np.array([sg*(.08+.25*np.sin(t*1.2)),yb-.12-ln*t,fz+.05-.25*t*t]) for t in np.linspace(0,1,9)],1))
 rohre('gende',[(kx,0)]+tails,.2,flat=.32)
 # Kapuze: dicke Rolle hinten um den Hals
+# nur Punkte am Hals zaehlen (nicht die Schultern), und die Rolle liegt oben auf den Schultern auf
+NK=np.where(TO&(np.hypot(v[:13380,0],v[:13380,2]-.05)<1.15)&(v[:13380,1]>yN-1.6))[0]
+def auf(xz,rad):
+    """Hoehe der Koerperoberflaeche unter einem Punkt (x,z)"""
+    m=np.hypot(v[:13380,0]-xz[0],v[:13380,2]-xz[1])<.25;m&=TO|(grp(WB)>2);return v[:13380,1][m].max()+rad if m.any() else yN
 hp=[];yk=yN-.55
 for k in range(25):
-    an=np.pi*(-.62+1.24*k/24)+np.pi;d=np.array([np.sin(an),0,np.cos(an)]);ii=np.where((np.abs(v[:13380,1]-yk)<.25)&TO)[0];r=(v[ii]@d).max()
-    hp.append(d*(r+.28)+np.array([0,yk+.15*np.cos(an-np.pi),0]))
+    an=np.pi*(-.62+1.24*k/24)+np.pi;d=np.array([np.sin(an),0,np.cos(an)]);ii=NK[np.abs(v[NK,1]-yk)<.3];r=(v[ii]@d).max()
+    q=d*(r+.3)+np.array([0,0,.05]);hp.append(np.array([q[0],max(auf((q[0],q[2]),.2),yk-.4),q[2]]))
 rohr('kapuze',hp,.26,flat=1.0)
 # Kragen der Lederjacke
 kp=[];yk=yN-.6
 for k in range(25):
-    an=np.pi*(-.8+1.6*k/24)+np.pi;d=np.array([np.sin(an),0,np.cos(an)]);ii=np.where((np.abs(v[:13380,1]-yk)<.25)&TO)[0];r=(v[ii]@d).max()
+    an=np.pi*(-.8+1.6*k/24)+np.pi;d=np.array([np.sin(an),0,np.cos(an)]);ii=NK[np.abs(v[NK,1]-yk)<.3];r=(v[ii]@d).max()
     kp.append(d*(r+.22)+np.array([0,yk+.25,0]))
 rohr('kragen',kp,.3,flat=.25)
+# ---------- Bikini, Badehose, Traeger ----------
+_vn=np.zeros((13380,3));_fn=np.cross(v[BT[:,1]]-v[BT[:,0]],v[BT[:,2]]-v[BT[:,0]])
+for _k in range(3): np.add.at(_vn,BT[:,_k],_fn)
+_vn/=np.linalg.norm(_vn,axis=1,keepdims=True)+1e-9;_TT=cKDTree(v[:13380][TO])
+def stick(path,off,n=24):
+    """Linie auf die Haut legen: feiner teilen, jeden Punkt auf die naechste Hautstelle + Abstand"""
+    path=np.array(path);L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(path,axis=0),axis=1))];t=np.linspace(0,L[-1],n)
+    q=np.stack([np.interp(t,L,path[:,c]) for c in range(3)],1);ti=np.where(TO)[0]
+    for _ in range(3):
+        _,j=_TT.query(q);b=ti[j];q=v[b]+_vn[b]*off
+        q[1:-1]=(q[:-2]+q[1:-1]*2+q[2:])/4
+    return list(q)
+def bikini():
+    # Koerbchen: deckt die ganze Brust (Bereich aus der Brust-Form der Frau), oben spitz zulaufend
+    def keep(p):
+        x,y,z=p['x'],p['y'],p['z'];rx=.64*(1-.65*ss(3.7,4.62,y));e=((np.abs(x)-.78)/rx)**2+((y-3.62)/.98)**2
+        return p['torso']&(z>.3)&(e<1)&(np.abs(x)>.1)
+    P,W,Q,nb,bd,B,kind,p=cut(keep,[],lambda P,p,N:np.full(len(P),.03),sub=1,smooth=2,src=(v,BQ,WM))
+    m=finish('bikini',P,W,Q,nb,bd,B,np.zeros(len(P),int),p,rim=.025)
+    emit('bikini',m,lambda p:np.zeros(len(p['y']),bool))
+    # Baender: um den Ruecken und hinter den Hals
+    yr=2.82;ir=np.where((np.abs(v[:13380,1]-yr)<.15)&TO)[0]
+    ra=lambda a:(v[ir]@np.array([np.sin(a),0,np.cos(a)])).max()
+    band=[np.array([np.sin(a),0,np.cos(a)])*(ra(a)+.06)+np.array([0,yr,0]) for a in np.linspace(.55*np.pi,1.45*np.pi,17)]
+    paths=[(stick(band,.07,20),1)]
+    for sg in(1,-1):
+        h=[np.array([sg*x,y,z]) for x,y,z in((.8,4.45,1.3),(.72,4.85,1.05),(.62,5.2,.75),(.5,5.55,.25),(.3,5.65,-.3),(.0,5.6,-.55))]
+        paths.append((stick(h,.07,16),1))
+    rohre('bband',paths,.06,flat=.5,seg=6)
+bikini()
+def slip():
+    def keep(p):
+        x,y=p['x'],p['y'];side=np.clip(np.abs(x)/1.45,0,1.2);ylo=-.75+1.0*side**1.6
+        return (y<=.75)&(y>=ylo)&(p['torso']|(p['leg']&(p['tL']<.7)))
+    def mvW(P,i,f,p): P=P.copy();P[:,1]=.6;return P
+    P,W,Q,nb,bd,B,kind,p=cut(keep,[(lambda p:p['y']-.6,mvW,.5)],lambda P,p,N:np.full(len(P),.04),smooth=3)
+    m=finish('slip',P,W,Q,nb,bd,B,np.where(kind>=0,0,1),p,rim=.03)
+    emit('slip',m,lambda p:np.zeros(len(p['y']),bool))
+slip()
+# Traeger fuer den Sport-BH (ueber die Schultern, hinten zusammen)
+tr=[]
+for sg in(1,-1):
+    tr.append((stick([np.array([sg*x,y,z]) for x,y,z in((1.0,4.25,1.2),(1.08,4.9,.95),(1.0,5.35,.35),(.85,5.2,-.4),(.55,4.6,-.95),(.3,4.0,-1.1))],.13,16),1))
+rohre('bhband',tr,.11,flat=.28,seg=8)
 open(OUT+'kleider.daten.json','w').write(json.dumps({'info':{'k':info,'a':pk.j},'daten':base64.b64encode(bytes(pk.b)).decode()},separators=(',',':')))
 print('Groesse',len(pk.b)//1024,'KB')
