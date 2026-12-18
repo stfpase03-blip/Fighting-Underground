@@ -63,8 +63,10 @@ def mhclo(v,path):
         elif s[0]=='obj_file': obj=s[1]
         elif s[0]=='verts': on=True
         elif on:
-            if not (s[0].lstrip('-').isdigit()): on=False;continue
-            rows.append([float(x) for x in s])
+            if not (s[0].lstrip('-').isdigit()):
+                if s[0] in('delete_verts','weights'): on=False
+                continue
+            if len(s) in(1,9): rows.append([float(x) for x in s])
     P=[];W=[]
     for r in rows:
         if len(r)==1: P.append(v[int(r[0])]);W.append(WM[int(r[0])])

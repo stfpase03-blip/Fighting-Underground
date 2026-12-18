@@ -7,3 +7,7 @@ Aufstehen und Siegerpose: Quaternius, Universal Animation Library 2 – CC0 1.0
 Schrift: Barlow Condensed – SIL Open Font License
 Wunden, Blut, Schwellungen: im Spiel berechnet (eigener Code), keine fremden Bilder
 Töne (Treffer, Luftzug, Schritte, Sturz, Atem, Stöhnen, Stahlrohr, Hallenrauschen): im Browser erzeugt mit Web Audio (eigener Code), keine Tondateien
+Frisuren (Editor): MakeHuman System Assets (short01-04, afro01, bob01, bob02, long01, ponytail01, braid01) – CC0 1.0; aus dem Paket "hair01" von files.makehumancommunity.org nur Dateien mit CC0-Vermerk: Cortu Johnstone "short messy hair", culturalibre "hair 05", Toigo "blunt bob with bangs" und "curled under bob" – CC0 1.0
+Augenbrauen (eyebrow001/002/003/007/009/011) und Augenfarben (green, grey, lightblue, brownlight): MakeHuman System Assets – CC0 1.0
+Hautbilder Mann und Frau (young caucasian male2 / female): MakeHuman System Assets – CC0 1.0; Bart, Stoppeln und Farbton im Spiel dazugerechnet
+Kleidung, Tattoo-Motive: eigene Arbeit (Formen aus dem MakeHuman-Grundkörper geschnitten, Motive im Code gezeichnet)

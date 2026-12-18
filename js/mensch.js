@@ -2,7 +2,10 @@
 import{Figur,pack}from'./figur.js';
 const ARR={float32:Float32Array,int8:Int8Array,uint8:Uint8Array,uint16:Uint16Array};
 let BK=null;
-export async function baukasten(){if(!BK)BK=Promise.all([pack('mensch'),pack('kleider')]).then(([[i,b],[k,kb]])=>{const A=(I,B)=>n=>{const[o,l,t]=I.a[n];return new ARR[t](B,o,l)};return{I:i,A:A(i,b),K:k.k,B:A(k,kb)}});return BK}
+const AC=(I,B)=>n=>{const[o,l,t]=I.a[n];return new ARR[t](B,o,l)};
+export async function baukasten(){if(!BK)BK=Promise.all([pack('mensch'),pack('kleider'),pack('brauen')]).then(([[i,b],[k,kb],[r,rb]])=>({I:i,A:AC(i,b),K:k.k,B:AC(k,kb),R:{I:r,A:AC(r,rb)}}));return BK}
+// Frisuren erst laden, wenn sie gebraucht werden
+const HC={};const haar=n=>HC[n]||(HC[n]=pack('haar_'+n).then(([i,b])=>({I:i,A:AC(i,b)})).catch(e=>{delete HC[n];throw e}));
 
 // Auswahl im Editor
 export const WAHL={
@@ -10,13 +13,14 @@ export const WAHL={
  oben:[['','Nichts'],['bh','Sport-BH'],['tank','Tanktop'],['shirt','T-Shirt'],['hoodie','Hoodie'],['leder','Lederjacke'],['gijacke','Kampfsportjacke']],
  haende:[['','Nichts'],['bandage','Bandagen'],['handschuh','Handschuhe']],
  fuesse:[['','Barfuß'],['schuhe','Schuhe']],
- haare:[['','Glatze'],['short02','Kurz']],
- brauen:[['brow1','Schmal'],['brow2','Kräftig']],
- augen:[['eye1','Blau'],['eye2','Braun']],
+ haare:[['','Glatze'],['short02','Kurz'],['short01','Kurz glatt'],['short03','Seitenscheitel'],['short04','Strubbelig'],['messy','Wuschelig'],['stufen','Stufen'],['afro','Afro'],['bob1','Bob'],['bob2','Bob glatt'],['bobpony','Bob mit Pony'],['bobrund','Bob rund'],['lang','Lang'],['zopf','Pferdeschwanz'],['flecht','Zopf']],
+ brauen:[['brow1','Schmal'],['brow2','Kräftig'],['brow3','Gerade'],['brow4','Bogen'],['brow5','Dicht'],['brow6','Fein'],['brow7','Buschig'],['brow8','Hoch']],
+ augen:[['eye1','Blau'],['eye5','Hellblau'],['eye3','Grün'],['eye4','Grau'],['eye6','Hellbraun'],['eye2','Braun']],
+ bart:[[0,'Glatt'],[1,'Stoppeln'],[2,'Bart']],
  haut:[[1.1,1.07,1.05],[1,1,1],[.86,.76,.66],[.66,.52,.41],[.46,.33,.25],[.3,.21,.16]]};
-export const SPIELER={name:'Du',sex:'m',muscle:.83,weight:.47,height:.56,cup:.5,face:0,haut:1,haare:'short02',hairc:'#c09a7c',brauen:'brow1',augen:'eye1',
+export const SPIELER={name:'Du',sex:'m',muscle:.83,weight:.47,height:.56,cup:.5,face:0,haut:1,bart:1,haare:'short02',hairc:'#4a3426',brauen:'brow1',augen:'eye1',
  unten:{t:'boxer',c:'#1c2a44',c2:'#cfc8b8'},oben:{t:'',c:'#d8d2c4',c2:'#202020'},haende:{t:'bandage',c:'#ded6c6',c2:'#202020'},fuesse:{t:'',c:'#202020',c2:'#e8e4dc'},tat:{}};
-export const AMBOSS={name:'Amboss',sex:'m',muscle:.95,weight:.66,height:.6,cup:.5,face:1,haut:4,haare:'',hairc:'#15100e',brauen:'brow2',augen:'eye2',
+export const AMBOSS={name:'Amboss',sex:'m',muscle:.95,weight:.66,height:.6,cup:.5,face:1,haut:4,bart:2,haare:'',hairc:'#15100e',brauen:'brow2',augen:'eye2',
  unten:{t:'boxer',c:'#7d1512',c2:'#14110f'},oben:{t:'',c:'#202020',c2:'#202020'},haende:{t:'bandage',c:'#96201e',c2:'#202020'},fuesse:{t:'',c:'#202020',c2:'#e8e4dc'},tat:{}};
 const two=x=>x<.5?[1-2*x,2*x,0]:[0,2-2*x,2*x-1];
 const hex=s=>parseInt(String(s).slice(1),16);
@@ -38,7 +42,7 @@ function normals(P,t,key){const n=P.length/3,G=key||weld(P),m=Math.max(...G)+1,a
  const N=new Float32Array(n*3);for(let i=0;i<n;i++){const g=G[i]*3,l=Math.hypot(acc[g],acc[g+1],acc[g+2])||1;N[i*3]=acc[g]/l;N[i*3+1]=acc[g+1]/l;N[i*3+2]=acc[g+2]/l}return N}
 function weld(P){const M=new Map,G=new Int32Array(P.length/3);for(let i=0;i<G.length;i++){const k=Math.round(P[i*3]*2e4)+','+Math.round(P[i*3+1]*2e4)+','+Math.round(P[i*3+2]*2e4);let g=M.get(k);if(g===undefined){g=M.size;M.set(k,g)}G[i]=g}return G}
 
-export async function bau(d){const B=await baukasten(),{I,A}=B,K=B.K,KB=B.B,v=punkte(B,d),NU=I.NU;
+export async function bau(d){const HS=d.haare?await haar(d.haare).catch(()=>null):null,B=await baukasten(),{I,A}=B,K=B.K,KB=B.B,v=punkte(B,d),NU=I.NU;
  // Kleidung waehlen
  const kl=[];for(const s of['unten','oben','haende','fuesse']){let o=d[s];if(s=='oben'&&d.sex=='f'&&!(o&&o.t))o={...o,t:'bh'};if(s=='unten'&&!(o&&o.t))o={c:'#202020',...o,t:'boxer'};if(o&&o.t){kl.push([o.t,o]);if(o.t=='gijacke')kl.push(['guertel',{c:o.c2,c2:o.c2}]);if(o.t=='hoodie')kl.push(['kapuze',o]);if(o.t=='leder')kl.push(['kragen',o])}}
  // Boden: tiefster Punkt der Fuesse (mit Schuhen deren Sohle)
@@ -56,9 +60,9 @@ export async function bau(d){const B=await baukasten(),{I,A}=B,K=B.K,KB=B.B,v=pu
  const t2=new Uint16Array(bt.length-hide.reduce((a,b)=>a+b,0)*3);for(let i=0,j=0;i<hide.length;i++)if(!hide[i]){t2[j++]=bt[i*3];t2[j++]=bt[i*3+1];t2[j++]=bt[i*3+2]}
  parts.body={p:bp,n:normals(bp,bt,vi),uv:A('body.uv'),ji:A('body.ji'),jw:A('body.jw'),t:t2,tAll:bt,mo:MO.map(m=>{const a=new Float32Array(nb*3);for(let i=0;i<nb;i++)for(let q=0;q<3;q++)a[i*3+q]=m[vi[i]*3+q];return a})};
  // Augen, Brauen, Wimpern, Haare
- const px=(key,src)=>{const i3=A(`px.${src}.i`),w3=A(`px.${src}.w`),o3=A(`px.${src}.o`),P=heft(v,i3,w3,o3),t=A(`px.${src}.t`),p={p:P,n:normals(P,t),uv:A(`px.${src}.uv`),ji:A(`px.${src}.ji`),jw:A(`px.${src}.jw`),t};
-  if(I.px[src].mo){const v2=new Float32Array(v.length);p.mo=MO.map(m=>{for(let k=0;k<v.length;k++)v2[k]=v[k]+m[k];const Q=heft(v2,i3,w3,o3);for(let k=0;k<Q.length;k++)Q[k]-=P[k];return Q})}parts[key]=p};
- px('eyes','eyes');px('brows',d.brauen||'brow1');px('lash','lash');if(d.haare)px('hair',d.haare);
+ const px=(key,src,Q)=>{Q=Q||(I.px[src]?{I,A}:B.R);const X=Q.A,i3=X(`px.${src}.i`),w3=X(`px.${src}.w`),o3=X(`px.${src}.o`),P=heft(v,i3,w3,o3),t=X(`px.${src}.t`),p={p:P,n:normals(P,t),uv:X(`px.${src}.uv`),ji:X(`px.${src}.ji`),jw:X(`px.${src}.jw`),t};
+  if(Q.I.px[src].mo){const v2=new Float32Array(v.length);p.mo=MO.map(m=>{for(let k=0;k<v.length;k++)v2[k]=v[k]+m[k];const Q=heft(v2,i3,w3,o3);for(let k=0;k<Q.length;k++)Q[k]-=P[k];return Q})}parts[key]=p};
+ px('eyes','eyes');px('brows',d.brauen||'brow1');px('lash','lash');if(HS)px('hair',d.haare,HS);
  for(const[k,o]of kl){const P=KP[k],t=KB(`k.${k}.t`);parts[k]={p:P,n:normals(P,t),uv:KB(`k.${k}.uv`),aux:KB(`k.${k}.aux`),ji:KB(`k.${k}.ji`),jw:KB(`k.${k}.jw`),t,kind:k,c:hex(o.c),c2:hex(o.c2||o.c)}}
- const f=await Figur.make(c,parts,{skin:'ben',eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:d.haare,hairTex:'hair',hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1]});
+ const f=await Figur.make(c,parts,{skin:d.sex=='f'?'frau':'mann'+(d.bart??1),eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!HS,hairTex:'haar_'+d.haare,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1]});
  f.d=d;f.sole=KP.schuhe?1:0;return f}

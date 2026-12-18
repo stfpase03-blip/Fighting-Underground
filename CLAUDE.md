@@ -5,10 +5,11 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 ## Stand
 - [x] Schritt 1: zwei Kämpfer mit Schlag, Tritt, Block, Treffer, K.o.
 - [x] Schritt 2: Wunden, Blut und Töne. Blaue Flecken, Platzwunden, Schwellungen und Blut direkt auf die Haut, genau an der Trefferstelle, im Kampf schlimmer
-- [ ] Schritt 3: Editor. Mann/Frau, Körperbau, fertige Gesichter, Hautfarbe, viele Frisuren, viele Tattoos, Kleidung mit freien Farben (Boxershorts, MMA-Shorts, Jogginghose, Jeans, Tanktop, T-Shirt, Hoodie, Lederjacke, Kampfsportanzug, Handbandagen, Handschuhe, Schuhe oder barfuß)
+- [x] Schritt 3: Editor. Mann/Frau, Körperbau, fertige Gesichter, Hautfarbe, viele Frisuren, viele Tattoos, Kleidung mit freien Farben (Boxershorts, MMA-Shorts, Jogginghose, Jeans, Tanktop, T-Shirt, Hoodie, Lederjacke, Kampfsportanzug, Handbandagen, Handschuhe, Schuhe oder barfuß)
 - [ ] Schritt 4: Kleidung, Gürtel und lange Haare schwingen mit Federknochen. Nichts sticht durch. Blut, Schmutz und Risse auf Stoff
 - Fehlt noch aus der alten Version: Sprung, Rolle, Feger
 - Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut; Töne (Stöhnen) klingen wie Minecraft-Dorfbewohner
+- Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff); dunkle Hauttöne nur per Faktor aus heller Haut
 
 ## Feste Regeln
 - Nur erwachsene Kämpfer (`body()` in werkzeug/mh.py verlangt age >= .5)
@@ -26,6 +27,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - js/ton.js: alle Toene mit Web Audio erzeugt (keine Dateien), Ton an/aus im Menue und in der Pause
 - js/mensch.js: baut Kämpfer aus Entwurf (sex, muscle, weight, height, cup, face, haut, haare, Kleidung, tat) mit a/mensch.daten.json und a/kleider.daten.json; SPIELER, AMBOSS, WAHL
 - js/editor.js: Editor (Reiter Körper/Gesicht/Haare/Tattoos/Kleidung), speichert in localStorage 'bf3d-figur'. Knopf "Kämpfer" im Menü
+- a/haar_<name>.daten.json + .png: 14 Frisuren, erst beim Auswählen geladen (Farbe kommt im Spiel dazu). a/brauen.daten.json: Brauen brow3-8. Haut: a/mann0/1/2 (glatt/Stoppeln/Bart), a/frau; Hautton als Faktor (uTone)
 - js/tattoo.js: 15 eigene Motive (Canvas gezeichnet), 9 Stellen, in eine Tattoo-Textur der Haut gemalt
 - a/: Bilder und Messdaten. *.daten.json = {info, daten: Base64}
 - lib/: three.js r187
@@ -37,6 +39,7 @@ Die Skripte haben feste Pfade (/home/claude/...) aus der ersten Umgebung. Vor de
 - mh.py, build.py, tex.py: Körper, Hose, Haut. anim.py: Bewegungen. halle.py: Boden, Wand, Stoff
 - build.py und anim.py schreiben .bin und .json; danach beide zu *.daten.json (Base64) zusammenfassen
 - mensch.py (Körperformen, Gesichter, Proxies) und kleider.py (Kleidung, an Körperdreiecke geheftet): `export BF_MPFB=<mpfb2>/src/mpfb/data/` setzen, erst mensch.py, dann kleider.py
+- haare.py (Frisuren, Brauen) und haut.py (Hautbilder, Augen): BF_PACKS bzw. BF_MH = entpackte Pakete von files.makehumancommunity.org (nur CC0 nehmen!)
 - play.py spielt Szenen Schritt für Schritt und macht Bilder; t4.py lässt lange kämpfen und sucht Fehler
 
 Rohdaten (nicht im Ordner, zu groß):

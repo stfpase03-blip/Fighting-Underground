@@ -31,7 +31,7 @@ def textures(k,o,v,J,m):
     lip=ss(1.25,.85,np.hypot(mx/.027,(y-ms)/.0105));bd=bd*(1-lip);q=bd*o['beard']*np.clip(.72+g*.22,0,1);D=D*(1-q[...,None])+hc*q[...,None]
     # Bandagen an Haenden
     wrp=np.zeros((S,S),np.float32)
-    for s,sg in(('_l',1),('_r',-1)):
+    for s,sg in((('_l',1),('_r',-1)) if o.get('wrap') else ()):
         a=J[BN.index('lowerarm'+s)]*.1;h=J[BN.index('hand'+s)]*.1;kn=(J[BN.index('middle_01'+s)]+J[BN.index('index_01'+s)]+J[BN.index('ring_01'+s)])/3*.1;f=(kn-h);L=np.linalg.norm(f);f/=L;u=(h-a)/np.linalg.norm(h-a);d=P[...,:3]-h;th=J[BN.index('thumb_01'+s)]*.1;th2=J[BN.index('thumb_02'+s)]*.1
         t=d@f;t2=d@u;sd=(x*sg>.2)&(np.linalg.norm(d,axis=2)<.17)&(P[...,9]<.35);W_=ss(-.085,-.078,t2)*ss(L+.026,L+.020,t)*sd
         dt=np.linalg.norm(P[...,:3]-(th2*1.1-th*.1),axis=2);W_*=1-ss(.036,.030,dt)*ss(.2,.3,hand)*(np.linalg.norm(P[...,:3]-h,axis=2)>.055)
