@@ -6,13 +6,13 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - [x] Schritt 1: zwei Kämpfer mit Schlag, Tritt, Block, Treffer, K.o.
 - [x] Schritt 2: Wunden, Blut und Töne. Blaue Flecken, Platzwunden, Schwellungen und Blut direkt auf die Haut, genau an der Trefferstelle, im Kampf schlimmer
 - [x] Schritt 3: Editor. Mann/Frau, Körperbau, fertige Gesichter, Hautfarbe, viele Frisuren, viele Tattoos, Kleidung mit freien Farben (Boxershorts, MMA-Shorts, Jogginghose, Jeans, Tanktop, T-Shirt, Hoodie, Lederjacke, Kampfsportanzug, Handbandagen, Handschuhe, Schuhe oder barfuß)
-- [ ] Schritt 4: Kleidung, Gürtel und lange Haare schwingen mit Federknochen. Nichts sticht durch. Blut, Schmutz und Risse auf Stoff
+- [x] Schritt 4: Kleidung, Gürtel und lange Haare schwingen mit Federknochen. Nichts sticht durch. Blut, Schmutz und Risse auf Stoff
 - Schritt 4 Fortschritt (Plan, abhaken was fertig ist):
-  - [ ] js/feder.js: Federpunkte (Pendel mit Feder, Schwerkraft, Boden, Kugeln am Körper als Hindernis); Verschiebung im Vertex-Shader nach dem Skinning, je Punkt Gewicht `fw` (bis 4 Federn je Teil); Stoff nur nach außen/seitlich (nie in den Körper)
-  - [ ] Haare: lange Teile hängen an 3 Federn (links, hinten, rechts), Pferdeschwanz/Zopf
-  - [ ] Kleidung: Shorts- und Hosenbeine, Saum der Kampfsportjacke, Kapuze, Gürtel mit Knoten und 2 Enden (kleider.py)
-  - [ ] Nichts sticht durch: Schichten (Schuhe < Hose < Oberteil < Gürtel), äußere Teile mindestens 3 mm über inneren (in mensch.js vor heft)
-  - [ ] Stoff bekommt Körper-UV (`buv`) und liest die Wundenschicht: Blut zieht in den Stoff, Risse an Platzwunden zeigen Haut, Schmutz (Kanal g) beim Liegen am Boden auf Haut und Stoff
+  - [x] js/feder.js: Federpunkte (Pendel mit Feder, Schwerkraft, Boden, Kugeln am Körper als Hindernis); Verschiebung im Vertex-Shader nach dem Skinning, je Punkt Gewicht `fw` (bis 4 Federn je Teil); Stoff nur nach außen/seitlich (nie in den Körper)
+  - [x] Haare: lange Teile hängen an 3 Federn (links, hinten, rechts), Pferdeschwanz/Zopf
+  - [x] Kleidung: Shorts- und Hosenbeine, Saum der Kampfsportjacke, Kapuze, Gürtel mit Knoten und 2 Enden (kleider.py)
+  - [x] Nichts sticht durch: Schichten (Schuhe < Hose < Oberteil < Gürtel), äußere Teile mindestens 3 mm über inneren (in mensch.js vor heft)
+  - [x] Stoff bekommt Körper-UV (`buv`) und liest die Wundenschicht: Blut zieht in den Stoff, Risse an Platzwunden zeigen Haut, Schmutz (Kanal g) beim Liegen am Boden auf Haut und Stoff
 - Fehlt noch aus der alten Version: Sprung, Rolle, Feger
 - Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut; Töne (Stöhnen) klingen wie Minecraft-Dorfbewohner
 - Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff); dunkle Hauttöne nur per Faktor aus heller Haut
@@ -29,7 +29,8 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - js/kaempfer.js: Bewegungen mischen, Füße setzen, Zielen, Treffer-Federn, Ragdoll
 - js/spiel.js: Regeln, Techniken (`A`), Gegner-KI, Kamera, Steuerung
 - js/halle.js: Kampfplatz und Licht
-- js/wunden.js: Wundenschicht der Haut (r Fleck, b Platzwunde, a Blut), gemalt im Ruhe-Koerper; Schwellungen als 8 Punkte (uSw) die Haut, Brauen, Wimpern und Haare nach aussen woelben; Blutspuren wachsen, tropfen vom Kinn, laufen auf die Brust; Blut auf Faust/Fuss des Schlaegers; Boden: Blutstropfen. Heilt bei neuem Kampf, bleibt zwischen Runden
+- js/feder.js: Federpunkte für Haare und Stoff (Pendel, Kugeln am Körper, Boden), Verschiebung im Vertex-Shader (Attribut `fw`, Uniform `uFd`); Federn baut figur.js, Takt in spiel.js
+- js/wunden.js: Wundenschicht der Haut (r Fleck, g Schmutz, b Platzwunde, a Blut); Stoff liest sie über Körper-UV `buv` (Blut, Schmutz, Risse), gemalt im Ruhe-Koerper; Schwellungen als 8 Punkte (uSw) die Haut, Brauen, Wimpern und Haare nach aussen woelben; Blutspuren wachsen, tropfen vom Kinn, laufen auf die Brust; Blut auf Faust/Fuss des Schlaegers; Boden: Blutstropfen. Heilt bei neuem Kampf, bleibt zwischen Runden
 - js/ton.js: alle Toene mit Web Audio erzeugt (keine Dateien), Ton an/aus im Menue und in der Pause
 - js/mensch.js: baut Kämpfer aus Entwurf (sex, muscle, weight, height, cup, face, haut, haare, Kleidung, tat) mit a/mensch.daten.json und a/kleider.daten.json; SPIELER, AMBOSS, WAHL
 - js/editor.js: Editor (Reiter Körper/Gesicht/Haare/Tattoos/Kleidung), speichert in localStorage 'bf3d-figur'. Knopf "Kämpfer" im Menü

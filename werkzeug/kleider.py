@@ -183,7 +183,7 @@ def ober(name,bottom,sleeve,loose,neck='rund',arm=True,cuff=0,band=0):
         if neck=='tief': return (z>0)&(y>yC+1.6+x*x*.5)
         return np.zeros(len(x),bool)
     def keep(p):
-        nk=(p['y']>yN-.5-.25*np.clip(p['z'],0,1)+.3*np.clip(-p['z'],0,1))|neckcut(p)
+        nk=((p['y']>yN-.55-.3*np.clip(p['z'],0,1)+.3*np.clip(-p['z'],0,1))&(np.hypot(p['x'],p['z']-.07)<.82))|(p['y']>yN+.4)|neckcut(p)
         t=p['torso']&(p['y']>=bottom-.25)&~nk
         if not arm: t&=(p['armw']<.12)
         else: t|=p['arm']&(p['tA']<=sleeve+.12)
@@ -206,7 +206,7 @@ def ober(name,bottom,sleeve,loose,neck='rund',arm=True,cuff=0,band=0):
     pb=params(P,W);lo=(pb['y'][B]<yC-.2)|(pb['arm'][B]&(pb['tA'][B]>.3));k2[B]=np.where(lo,1,0)
     m=finish(name,P,W,Q,nb,bd,B,k2,p)
     def hide(p):
-        nk=(p['y']>yN-.85-.25*np.clip(p['z'],0,1)+.3*np.clip(-p['z'],0,1))|neckcut(p)
+        nk=((p['y']>yN-.9-.3*np.clip(p['z'],0,1)+.3*np.clip(-p['z'],0,1))&(np.hypot(p['x'],p['z']-.07)<1.0))|(p['y']>yN+.4)|neckcut(p)
         t=p['torso']&(p['y']>=bottom+.25)&~nk
         if not arm: t&=(p['armw']<.05)
         else: t|=p['arm']&(p['tA']<=sleeve-.12)
@@ -278,8 +278,8 @@ for k in range(41):
 TO=grp(WB)==0;ix=np.where((np.abs(v[:13380,1]-yb)<.12)&TO)[0]
 def rad_at(an):
     d=np.array([np.sin(an),0,np.cos(an)]);pr=v[ix]@d;return pr.max()
-path=[np.array([np.sin(a),0,np.cos(a)])*(rad_at(a)+.62)+np.array([0,yb,.05]) for a in ring]
-rohr('guertel',path,.22,flat=.35)
+path=[np.array([np.sin(a),0,np.cos(a)])*(rad_at(a)+.36)+np.array([0,yb,.05]) for a in ring]
+rohr("guertel",path,.21,flat=.3)
 # Knoten vorne und zwei Enden, die frei haengen (schwingen im Spiel mit Federn)
 def rohre(name,paths,rad,flat=1,seg=10):
     P=[];uv=[];T_=[];o=0
@@ -295,7 +295,7 @@ def rohre(name,paths,rad,flat=1,seg=10):
         o=len(P)
     P=np.array(P);tv=np.where(TO)[0];_,ii=cKDTree(v[tv]).query(P);W=WM[tv[ii]]
     emit(name,dict(P=P*S,W=W,T=np.array(T_),uv=np.array(uv),aux=np.full((len(P),2),9.)))
-fz=rad_at(0)+.62+.05+.2;kx=[np.array([x,yb,fz]) for x in np.linspace(-.28,.28,6)]
+fz=rad_at(0)+.36+.05+.18;kx=[np.array([x,yb,fz]) for x in np.linspace(-.28,.28,6)]
 tails=[]
 for sg,ln in((1,2.6),(-1,2.2)):
     tails.append(([np.array([sg*(.08+.25*np.sin(t*1.2)),yb-.12-ln*t,fz+.05-.25*t*t]) for t in np.linspace(0,1,9)],1))
@@ -304,8 +304,8 @@ rohre('gende',[(kx,0)]+tails,.2,flat=.32)
 hp=[];yk=yN-.55
 for k in range(25):
     an=np.pi*(-.62+1.24*k/24)+np.pi;d=np.array([np.sin(an),0,np.cos(an)]);ii=np.where((np.abs(v[:13380,1]-yk)<.25)&TO)[0];r=(v[ii]@d).max()
-    hp.append(d*(r+.35)+np.array([0,yk+.15*np.cos(an-np.pi),0]))
-rohr('kapuze',hp,.32,flat=1.1)
+    hp.append(d*(r+.28)+np.array([0,yk+.15*np.cos(an-np.pi),0]))
+rohr('kapuze',hp,.26,flat=1.0)
 # Kragen der Lederjacke
 kp=[];yk=yN-.6
 for k in range(25):

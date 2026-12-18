@@ -31,7 +31,7 @@ export class Feder{
     t1.copy(s.A).sub(P).multiplyScalar(s.k).addScaledVector(v,-s.c);t1.y-=9.81*s.gk;v.addScaledVector(t1,H);P.addScaledVector(v,H);
     if(s.L>.02){t1.copy(P).sub(s.Q);const l=t1.length()||1;P.copy(s.Q).addScaledVector(t1,s.L/l)}
     t1.copy(P).sub(s.A);if(t1.length()>s.max)P.copy(s.A).addScaledVector(t1,s.max/t1.length());
-    if(s.hit)for(const k of this.K){t1.copy(P).sub(k.W);const l=t1.length(),r=k.r+s.hit;if(l<r&&l>1e-5)P.copy(k.W).addScaledVector(t1,r/l)}
+    if(s.hit)for(const k of this.K){t1.copy(P).sub(k.W);const l=t1.length(),r=Math.min(k.r+s.hit,s.A.distanceTo(k.W));if(l<r&&l>1e-5)P.copy(k.W).addScaledVector(t1,r/l)} // nie tiefer als in Ruhe
     if(P.y<.01)P.y=.01;
     v.copy(P).sub(t2).multiplyScalar(1/H)}}
   // Verschiebung in den Raum der Netze (Kinder von root)
@@ -46,15 +46,16 @@ const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t
 export function kugeln(bp,bji,bjw,J,ix,par){const K=[],n=bp.length/3;
  const dom=new Int16Array(n);for(let i=0;i<n;i++){let b=0,w=-1;for(let k=0;k<4;k++)if(bjw[i*4+k]>w){w=bjw[i*4+k];b=bji[i*4+k]}dom[i]=w>150?b:-1}
  const kid=b=>par.indexOf(b);
- const add=(b,list,split)=>{for(const side of split?[1,-1]:[0]){const sel=list.filter(i=>!split||Math.sign(bp[i*3]||1)==side);if(sel.length<12)continue;
-  const c=V();for(const i of sel)c.add(t1.set(bp[i*3],bp[i*3+1],bp[i*3+2]));c.multiplyScalar(1/sel.length);
-  const d=sel.map(i=>t1.set(bp[i*3],bp[i*3+1],bp[i*3+2]).distanceTo(c)).sort((a,b)=>a-b);K.push({b,c,r:d[d.length>>1]*.95})}};
+ const add=(b,sel,c)=>{if(sel.length<12)return;const d=sel.map(i=>t1.set(bp[i*3],bp[i*3+1],bp[i*3+2]).distanceTo(c)).sort((a,b)=>a-b);K.push({b,c,r:d[d.length>>1]*.85})};
  const torso=['pelvis','spine_01','spine_02','spine_03','neck_01','head'].map(n=>ix[n]);
  const limbs=['upperarm','thigh','calf'].flatMap(n=>[ix[n+'_l'],ix[n+'_r']]);
  for(const b of[...torso,...limbs]){const vs=[];for(let i=0;i<n;i++)if(dom[i]==b)vs.push(i);if(!vs.length)continue;
   const a=J[b],e=J[kid(b)]||a,ax=t3.copy(e).sub(a),L=ax.length()||1;ax.multiplyScalar(1/L);
   const tt=vs.map(i=>t2.set(bp[i*3],bp[i*3+1],bp[i*3+2]).sub(a).dot(ax)/L);
-  for(const[lo,hi]of[[-.2,.35],[.35,.7],[.7,1.2]]){const sel=vs.filter((_,q)=>tt[q]>=lo&&tt[q]<hi);add(b,sel,torso.includes(b)&&b!=ix.head&&b!=ix.neck_01)}}
+  for(const[lo,hi]of[[-.2,.35],[.35,.7],[.7,1.2]]){const sel=vs.filter((_,q)=>tt[q]>=lo&&tt[q]<hi),c=V().copy(a).addScaledVector(ax,L*(lo+hi)/2);if(b==ix.head){c.set(0,0,0);for(const i of sel)c.add(t2.set(bp[i*3],bp[i*3+1],bp[i*3+2]));c.multiplyScalar(1/(sel.length||1))}add(b,sel,c)}}
+ for(let i=K.length-1;i>=0;i--)if(K[i].b==ix.head)K.splice(i,1);
+ K.push({b:ix.head,c:V().copy(J[ix.head]).add(t1.set(0,.08,.0)),r:.085});
+ for(const s of['_l','_r']){const a=J[ix['clavicle'+s]],e=J[ix['upperarm'+s]];for(const f of[.45,.8])K.push({b:ix['clavicle'+s],c:V().copy(a).lerp(e,f).add(t1.set(0,-.01,-.01)),r:.05})}
  return K}
 
 // Haare: Teile unter der Ohrhoehe oder weit vom Kopf weg haengen an 3 Federn (links, hinten, rechts)
@@ -64,7 +65,7 @@ export function haarFedern(P,J,ix,S){const n=P.length/3,hb=ix.head,hj=J[hb],Hc=V
   let wl=Math.max(0,x),wb=Math.max(0,-z)*1.2,wr=Math.max(0,-x);const sm=wl+wb+wr||1;const w=[wl/sm,wb/sm,wr/sm];
   for(let k=0;k<3;k++){fw[i*4+k]=h*w[k];const q=h*h*w[k]*w[k];acc[k].add(t1.set(P[i*3],P[i*3+1],P[i*3+2]).multiplyScalar(q));ws[k]+=q}}
  if(mx<.3)return null;const ix4=[-1,-1,-1,-1];
- for(let k=0;k<3;k++){if(ws[k]<.5)continue;const a=acc[k].multiplyScalar(1/ws[k]);ix4[k]=S.length;S.push({b:hb,a:a.clone(),p:Hc.clone(),k:55,c:5,g:1,max:Math.max(.05,a.distanceTo(Hc)*.55),hit:.018})}
+ for(let k=0;k<3;k++){if(ws[k]<.5)continue;const a=acc[k].multiplyScalar(1/ws[k]);ix4[k]=S.length;S.push({b:hb,a:a.clone(),p:Hc.clone(),k:80,c:7,g:1,max:Math.max(.04,a.distanceTo(Hc)*.4),hit:.018})}
  return{fw,ix:ix4}}
 
 // Stoff: Gewichte je Kleidungsstueck (aux.y = Abstand zum Saum in Metern)
