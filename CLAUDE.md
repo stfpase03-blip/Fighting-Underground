@@ -8,6 +8,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - [ ] Schritt 3: Editor. Mann/Frau, Körperbau, fertige Gesichter, Hautfarbe, viele Frisuren, viele Tattoos, Kleidung mit freien Farben (Boxershorts, MMA-Shorts, Jogginghose, Jeans, Tanktop, T-Shirt, Hoodie, Lederjacke, Kampfsportanzug, Handbandagen, Handschuhe, Schuhe oder barfuß)
 - [ ] Schritt 4: Kleidung, Gürtel und lange Haare schwingen mit Federknochen. Nichts sticht durch. Blut, Schmutz und Risse auf Stoff
 - Fehlt noch aus der alten Version: Sprung, Rolle, Feger
+- Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut; Töne (Stöhnen) klingen wie Minecraft-Dorfbewohner
 
 ## Feste Regeln
 - Nur erwachsene Kämpfer (`body()` in werkzeug/mh.py verlangt age >= .5)
@@ -23,6 +24,9 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - js/halle.js: Kampfplatz und Licht
 - js/wunden.js: Wundenschicht der Haut (r Fleck, b Platzwunde, a Blut), gemalt im Ruhe-Koerper; Schwellungen als 8 Punkte (uSw) die Haut, Brauen, Wimpern und Haare nach aussen woelben; Blutspuren wachsen, tropfen vom Kinn, laufen auf die Brust; Blut auf Faust/Fuss des Schlaegers; Boden: Blutstropfen. Heilt bei neuem Kampf, bleibt zwischen Runden
 - js/ton.js: alle Toene mit Web Audio erzeugt (keine Dateien), Ton an/aus im Menue und in der Pause
+- js/mensch.js: baut Kämpfer aus Entwurf (sex, muscle, weight, height, cup, face, haut, haare, Kleidung, tat) mit a/mensch.daten.json und a/kleider.daten.json; SPIELER, AMBOSS, WAHL
+- js/editor.js: Editor (Reiter Körper/Gesicht/Haare/Tattoos/Kleidung), speichert in localStorage 'bf3d-figur'. Knopf "Kämpfer" im Menü
+- js/tattoo.js: 15 eigene Motive (Canvas gezeichnet), 9 Stellen, in eine Tattoo-Textur der Haut gemalt
 - a/: Bilder und Messdaten. *.daten.json = {info, daten: Base64}
 - lib/: three.js r187
 
@@ -32,6 +36,7 @@ Starten: `python3 -m http.server 8123` im Hauptordner, dann http://localhost:812
 Die Skripte haben feste Pfade (/home/claude/...) aus der ersten Umgebung. Vor dem Benutzen anpassen.
 - mh.py, build.py, tex.py: Körper, Hose, Haut. anim.py: Bewegungen. halle.py: Boden, Wand, Stoff
 - build.py und anim.py schreiben .bin und .json; danach beide zu *.daten.json (Base64) zusammenfassen
+- mensch.py (Körperformen, Gesichter, Proxies) und kleider.py (Kleidung, an Körperdreiecke geheftet): `export BF_MPFB=<mpfb2>/src/mpfb/data/` setzen, erst mensch.py, dann kleider.py
 - play.py spielt Szenen Schritt für Schritt und macht Bilder; t4.py lässt lange kämpfen und sucht Fehler
 
 Rohdaten (nicht im Ordner, zu groß):

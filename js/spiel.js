@@ -1,6 +1,6 @@
 // Spiel: Regeln, Gegner, Kamera, Steuerung
 import * as T from '../lib/three.module.js';
-import{Figur,loadClips}from'./figur.js';import{Kaempfer}from'./kaempfer.js';import{halle}from'./halle.js';import{Wunden,Boden}from'./wunden.js';import*as snd from'./ton.js';
+import{loadClips}from'./figur.js';import{bau,baukasten,SPIELER,AMBOSS}from'./mensch.js';import*as ED from'./editor.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{halle}from'./halle.js';import{Wunden,Boden}from'./wunden.js';import*as snd from'./ton.js';
 const $=i=>document.getElementById(i),clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),V=(x,y,z)=>new T.Vector3(x,y,z);
 // Techniken: d Schaden, z Ziel, F Richtung der Kraft (vorn, hoch, quer), kb Rueckstoss, kd Chance auf Niederschlag, r Tempo
 const A={
@@ -16,10 +16,11 @@ const A={
  high:{n:'Kopftritt',d:17,z:'head',F:[.7,.15,-1.35],kb:2,hv:1,r:1.2,ft:1,kd:.5},
  side:{n:'Seittritt',d:15,z:'torso',F:[1.9,0,.2],kb:4.4,hv:1,r:1.2,ft:1,kd:.3},
  lowk:{n:'Beintritt',d:8,z:'leg',F:[.8,0,-.6],kb:.7,r:1.2,ft:1,low:1,kd:.14}};
+const meiner=()=>{try{const d=JSON.parse(localStorage.getItem('bf3d-figur'));if(d&&d.sex)return{...SPIELER,...d}}catch(_){}return structuredClone(SPIELER)};
 const FOE={n:'Amboss',ai:{re:.3,ag:.62,bl:.42,sk:.55,kick:.35},hp:105,pw:.85};
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
 const S=new T.Scene(),cam=new T.PerspectiveCamera(27,1,.1,60),cs={x:0,y:1,d:7,yaw:0,sh:0,cy:1.2};
-let P1,P2,H,qual=1,time=0,keys={},touch={x:0,y:0};
+let P1,P2,H,CL,BKI,qual=1,time=0,keys={},touch={x:0,y:0};
 const G={mode:'load',slow:1,stop:0,t:0,round:1,w:[0,0],tm:90};
 
 // Schweiss und Staub
@@ -85,6 +86,7 @@ const bound=f=>{if(!f.rag){const h=f.hip.x,L=4.1;if(h>L)f.x-=h-L;if(h<-L)f.x+=-L
 function camera(dt){const a=cv.width/cv.height,x1=P1.rag?P1.pos[0].x:P1.hip.x,x2=P2.rag?P2.pos[0].x:P2.hip.x,s=Math.abs(x1-x2),tf=Math.tan(cam.fov*Math.PI/360);let h,y=1.0,x=(x1+x2)/2,yaw=0,cy=1.28;
  if(a>1)h=Math.max(2.3,(s+2)/a);else{h=Math.max((s+1.15)/a,2.6);y=1-(h-2.2)*.17}
  if(G.mode=='menu'){h=a>1?2.25:4.1;y=a>1?1.02:.35;yaw=Math.sin(time*.16)*.22-.12;x=a>1?-.55:0}
+ if(G.mode=='edit'){const z=ED.ed.zoom;h=z?.7:2.15;x=a>1?h*a*(z?.2:.21):0;y=z?P1.head.y+.06:1.0;cy=z?1.0:1.12;yaw=0;if(a<=1){h=z?.75:3.3;y=z?P1.head.y-.16:.25;cy=1.05}}
  if(G.mode=='show'){yaw=sw.yaw;y-=a>1?.16:.15;h*=1.1}
  if(G.mode=='ko'){h=a>1?Math.max(2.25,(s+1.5)/a):h;cy=1;yaw=G.win===P1?-.3:.3;y*=.97}
  const D=h/2/tf,k=dt?1-Math.exp(-(G.mode=='ko'?2.4:5)*dt):1;cs.x+=(clamp(x,-3.3,3.3)-cs.x)*k;cs.y+=(y-cs.y)*k;cs.d+=(D-cs.d)*k;cs.yaw+=(yaw-cs.yaw)*(dt?1-Math.exp(-3*dt):1);cs.cy+=(cy-cs.cy)*k;cs.sh*=Math.exp(-9*dt);
@@ -94,8 +96,9 @@ const sc=(e,v)=>e.style.transform=`scaleX(${clamp(v)})`;
 function hud(){for(const[f,i]of[[P1,1],[P2,2]]){const b=$('b'+i).children;sc(b[0],f.lag/f.max);sc(b[1],f.hp/f.max);sc($('g'+i).firstChild,f.guard/100)}$('tm').textContent=Math.ceil(G.tm)}
 const dots=()=>['d1','d2'].forEach((d,i)=>[...$(d).children].forEach((e,j)=>e.className=j<G.w[i]?'on':''));
 function update(dt){time+=dt;G.t+=dt;if(G.stop>0){G.stop-=dt;camera(dt);return}const d=dt*G.slow;
- if(G.mode!='pause'){if(G.mode=='fight'){P1.in=inp();ai(P2,P1,d);G.tm-=d;if(G.tm<=0){G.tm=0;G.win=P1.hp/P1.max>=P2.hp/P2.max?P1:P2;G.mode='ko';G.t=0;msg('Zeit!');snd.clang(2)}}
+ if(G.mode!='pause'&&G.mode!='edit'){if(G.mode=='fight'){P1.in=inp();ai(P2,P1,d);G.tm-=d;if(G.tm<=0){G.tm=0;G.win=P1.hp/P1.max>=P2.hp/P2.max?P1:P2;G.mode='ko';G.t=0;msg('Zeit!');snd.clang(2)}}
   stepF(P1,P2,d);stepF(P2,P1,d);if(G.mode=='fight'){strike(P1,P2);if(G.mode=='fight')strike(P2,P1)}else if(G.mode=='show'){strike(P1,P2);strike(P2,P1)}collide();bound(P1);bound(P2);stepP(d);H.tick(time);for(const f of[P1,P2])f.wd.tick(d,drip)}
+ if(G.mode=='edit'){stepF(P1,P2,d);P1.f.root.rotation.y=-Math.PI/2+ED.ed.yaw;H.tick(time)}
  if(G.mode=='show')stepShow(d);
  if(G.mode=='intro'&&G.t>1.25){G.mode='fight';msg('Kampf!');snd.clang(1);P2.th=.5}
  if(G.mode=='ko'){if(G.t>1.1)G.slow=Math.min(1,G.slow+dt*1.5);const w=G.win;if(G.t>2.1&&w.st!='win'&&!w.busy&&!w.rag)w.go('win','win',.5);if(G.t>5)roundEnd()}
@@ -103,6 +106,10 @@ function update(dt){time+=dt;G.t+=dt;if(G.stop>0){G.stop-=dt;camera(dt);return}c
 function roundEnd(){const i=G.win===P1?0:1;G.w[i]++;dots();if(G.w[i]>=2){G.mode='end';$('ctl').hidden=true;$('end').hidden=false;$('et').textContent=i?'Du liegst.':'Amboss liegt.';$('ep').textContent=i?'Steh auf und versuch es noch mal.':'Sauber. Noch eine Runde?'}else{G.round++;start()}}
 function start(){P1.reset(-.95,1);P2.reset(.95,-1);G.slow=1;G.stop=0;G.tm=90;G.mode='intro';G.t=0;msg('Runde '+G.round);dots();hud()}
 const heal=()=>{P1.wd.clear();P2.wd.clear();BD.clear()};
+function hook(f){f.land=q=>{cs.sh=Math.max(cs.sh,.6);spray(V(q.pos[4].x,.05,q.pos[4].z),0,14,1.2);snd.fall(1,pan(q));if(q.hp>0)setTimeout(()=>snd.grunt(VO(q),.6,pan(q)),400)};f.step=q=>snd.step(pan(q))}
+function setFig(i,fig){const o=i?P2:P1;o.f.dispose();o.wd.dispose();const k=new Kaempfer(fig,CL,o.x,o.dir,i?FOE:{});S.add(fig.root);k.wd=new Wunden(R,fig);hook(k);tattoos(R,fig,fig.d.tat);if(i)P2=k;else P1=k;Object.assign(window,{P1,P2});return k}
+// Editor
+function edit(){heal();G.mode='edit';$('menu').hidden=true;P2.f.root.visible=false;P1.reset(0,1);ED.open({canvas:cv,faces:s=>BKI.faces[s],rebuild:async d=>{const f=await bau(d);if(G.mode=='edit'){setFig(0,f).reset(0,1)}else f.dispose()},done:()=>{P1.f.root.rotation.y=0;P2.f.root.visible=true;menu()}},P1.f.d)}
 function fight(){heal();G.round=1;G.w=[0,0];for(const e of['menu','end','help','shw'])$(e).hidden=true;$('hud').hidden=$('ctl').hidden=false;start()}
 function menu(){heal();G.mode='menu';G.slow=1;G.stop=0;$('msg').classList.remove('s');for(const e of['hud','ctl','end','help','shw'])$(e).hidden=true;$('menu').hidden=false;P1.reset(-.72,1);P2.reset(.72,-1)}
 
@@ -117,7 +124,7 @@ $('sz').onclick=()=>{sw.slow^=1;showUI();G.slow=sw.slow?.3:1};$('sx').onclick=me
 {let px=null;cv.addEventListener('pointerdown',e=>{if(G.mode=='show')px=e.clientX});addEventListener('pointermove',e=>{if(px!==null){sw.yaw=clamp(sw.yaw-(e.clientX-px)*.008,-1.2,1.2);px=e.clientX}});addEventListener('pointerup',()=>px=null)}
 const tl=()=>{for(const i of['ts','ts2'])$(i).textContent=snd.ton.on?'Ton: an':'Ton: aus'};tl();for(const i of['ts','ts2'])$(i).onclick=()=>{snd.ton.on=!snd.ton.on;snd.unlock();tl()};
 for(const n of['pointerdown','keydown'])addEventListener(n,snd.unlock,{capture:true});
-$('go').onclick=fight;$('hw').onclick=()=>{$('hx').textContent='Zurück';$('hm').hidden=true;$('help').hidden=false;$('menu').hidden=true};
+$('go').onclick=fight;$('kf').onclick=edit;$('hw').onclick=()=>{$('hx').textContent='Zurück';$('hm').hidden=true;$('help').hidden=false;$('menu').hidden=true};
 $('hx').onclick=()=>{$('help').hidden=true;if(G.pm){G.mode=G.pm;G.pm=null;$('ctl').hidden=false}else $('menu').hidden=false};$('en').onclick=fight;$('em').onclick=menu;$('hm').onclick=()=>{G.pm=null;menu()};
 $('pz').onclick=()=>{if(G.mode=='fight'||G.mode=='intro'){G.pm=G.mode;G.mode='pause';$('help').hidden=false;$('ctl').hidden=true;$('hx').textContent='Weiter';$('hm').hidden=false}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.mode=='fight')$('pz').onclick()});
@@ -135,9 +142,9 @@ addEventListener('keyup',e=>{keys[e.key.length==1?e.key.toLowerCase():e.key]=0})
 
 let lw=0,lh=0,lq=0;function size(){const d=Math.min(devicePixelRatio||1,2)*qual;if(innerWidth!=lw||innerHeight!=lh||d!=lq){lw=innerWidth;lh=innerHeight;lq=d;R.setPixelRatio(d);R.setSize(lw,lh,false)}}
 let lt=0,sl=0,fc=0;function frame(t){if(!window.TEST)requestAnimationFrame(frame);const dt=Math.min((t-lt)/1000,.05);if(lt&&!document.hidden){sl+=t-lt;if(++fc==60){const a=sl/fc;if(a>21&&qual>.45)qual*=.85;fc=0;sl=0}}lt=t;size();for(let r=dt;r>1e-5;r-=1/60)update(Math.min(r,1/60));R.render(S,cam)}
-(async()=>{try{let n=0;const tick=p=>p.then(v=>{$('ld').firstChild.style.transform=`scaleX(${++n/4})`;return v});
- const[c,a,b,h]=await Promise.all([loadClips(),Figur.load('ben',{eye:'eye1',brow:'brow1',hair:'hair',hairc:0xc09a7c,shorts:0x1c2a44,shorts2:0xcfc8b8}),Figur.load('kofi',{eye:'eye2',brow:'brow2',hairc:0x15100e,shorts:0x7d1512,shorts2:0x14110f}),halle(S,R)].map(tick));
- H=h;S.add(a.root,b.root);P1=new Kaempfer(a,c,-.72,1);P2=new Kaempfer(b,c,.72,-1,FOE);BD=new Boden(S);for(const f of[P1,P2]){f.wd=new Wunden(R,f.f);f.land=q=>{cs.sh=Math.max(cs.sh,.6);spray(V(q.pos[4].x,.05,q.pos[4].z),0,14,1.2);snd.fall(1,pan(q));if(q.hp>0)setTimeout(()=>snd.grunt(VO(q),.6,pan(q)),400)};f.step=q=>snd.step(pan(q))}
+(async()=>{try{let n=0;const tick=p=>p.then(v=>{$('ld').firstChild.style.transform=`scaleX(${++n/5})`;return v});
+ const[c,a,b,h,bk]=await Promise.all([loadClips(),bau(meiner()),bau(AMBOSS),halle(S,R),baukasten()].map(tick));CL=c;BKI=bk.I;
+ H=h;S.add(a.root,b.root);P1=new Kaempfer(a,c,-.72,1);P2=new Kaempfer(b,c,.72,-1,FOE);BD=new Boden(S);for(const f of[P1,P2]){f.wd=new Wunden(R,f.f);hook(f);tattoos(R,f.f,f.f.d.tat)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pp,3));g.setAttribute('color',new T.BufferAttribute(pc,3));pts=new T.Points(g,new T.PointsMaterial({map:H.pt,size:.022,vertexColors:true,transparent:true,opacity:.85,depthWrite:false}));pts.frustumCulled=false;S.add(pts);
- cv.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});size();menu();camera(0);$('ld').hidden=true;$('mm').hidden=false;Object.assign(window,{BD,snd,P1,P2,G,update,R,S,cam,A,sw,SH,showRun,fight,cs,render:()=>R.render(S,cam),touchIn:t=>touch=t,press,READY:1});if(!window.TEST)requestAnimationFrame(frame)
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});size();menu();camera(0);$('ld').hidden=true;$('mm').hidden=false;Object.assign(window,{edit,ED,BD,snd,P1,P2,G,update,R,S,cam,A,sw,SH,showRun,fight,cs,render:()=>R.render(S,cam),touchIn:t=>touch=t,press,READY:1});if(!window.TEST)requestAnimationFrame(frame)
 }catch(e){console.error(e);$('ld').hidden=true;$('mm').hidden=false;$('mm').innerHTML='<p>Die Grafik lässt sich hier nicht starten. Öffne das Spiel in einem aktuellen Browser wie Safari oder Chrome.</p>'}})();

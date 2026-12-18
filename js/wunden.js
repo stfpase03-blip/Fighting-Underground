@@ -95,4 +95,5 @@ export class Wunden{
  // Ende der Blutspur in der Welt
  endIdx(k){if(k.end==null){const s=k.st[0],y=s.o.y-k.L;let b=-1,bd=1e9;for(const i of k.chest?this.Z.torso:this.Z.head){const p=this.bp(i),q=V().copy(p).sub(s.o);if(Math.abs(q.dot(k.n))>.034)continue;const e=q.dot(k.side)**2+(p.y-y)**2;if(e<bd){bd=e;b=i}}k.end=b}return k.end}
  endPos(k){this.endIdx(k);this.f.skel.update();return this.f.m.body.getVertexPosition(k.end,V())}
+ dispose(){this.rt.dispose();this.pm.geometry.dispose();this.pm.material.dispose()}
  get bleeding(){return this.cuts.some(k=>k.rate>.004)}}

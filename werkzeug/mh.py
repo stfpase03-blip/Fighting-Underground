@@ -1,5 +1,5 @@
 import numpy as np,gzip,json,os,glob
-D='/home/claude/src/mpfb2/src/mpfb/data/';A='/home/claude/src/mh/'
+D=os.environ.get('BF_MPFB','/home/claude/src/mpfb2/src/mpfb/data/');A=os.environ.get('BF_MH','/home/claude/src/mh/')
 V=[];UV=[];F={};g=''
 for l in open(D+'3dobjs/base.obj'):
     s=l.split()
