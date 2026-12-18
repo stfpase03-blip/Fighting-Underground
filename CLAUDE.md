@@ -7,6 +7,12 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - [x] Schritt 2: Wunden, Blut und Töne. Blaue Flecken, Platzwunden, Schwellungen und Blut direkt auf die Haut, genau an der Trefferstelle, im Kampf schlimmer
 - [x] Schritt 3: Editor. Mann/Frau, Körperbau, fertige Gesichter, Hautfarbe, viele Frisuren, viele Tattoos, Kleidung mit freien Farben (Boxershorts, MMA-Shorts, Jogginghose, Jeans, Tanktop, T-Shirt, Hoodie, Lederjacke, Kampfsportanzug, Handbandagen, Handschuhe, Schuhe oder barfuß)
 - [ ] Schritt 4: Kleidung, Gürtel und lange Haare schwingen mit Federknochen. Nichts sticht durch. Blut, Schmutz und Risse auf Stoff
+- Schritt 4 Fortschritt (Plan, abhaken was fertig ist):
+  - [ ] js/feder.js: Federpunkte (Pendel mit Feder, Schwerkraft, Boden, Kugeln am Körper als Hindernis); Verschiebung im Vertex-Shader nach dem Skinning, je Punkt Gewicht `fw` (bis 4 Federn je Teil); Stoff nur nach außen/seitlich (nie in den Körper)
+  - [ ] Haare: lange Teile hängen an 3 Federn (links, hinten, rechts), Pferdeschwanz/Zopf
+  - [ ] Kleidung: Shorts- und Hosenbeine, Saum der Kampfsportjacke, Kapuze, Gürtel mit Knoten und 2 Enden (kleider.py)
+  - [ ] Nichts sticht durch: Schichten (Schuhe < Hose < Oberteil < Gürtel), äußere Teile mindestens 3 mm über inneren (in mensch.js vor heft)
+  - [ ] Stoff bekommt Körper-UV (`buv`) und liest die Wundenschicht: Blut zieht in den Stoff, Risse an Platzwunden zeigen Haut, Schmutz (Kanal g) beim Liegen am Boden auf Haut und Stoff
 - Fehlt noch aus der alten Version: Sprung, Rolle, Feger
 - Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut; Töne (Stöhnen) klingen wie Minecraft-Dorfbewohner
 - Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff); dunkle Hauttöne nur per Faktor aus heller Haut
