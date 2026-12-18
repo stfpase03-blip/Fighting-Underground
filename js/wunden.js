@@ -32,7 +32,7 @@ void main(){vec3 q=vP-uC,n=normalize(vN);float fa=dot(n,uN);vec4 o=vec4(0.);
 export class Boden{
  constructor(S){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#fff';
   for(let i=0;i<9;i++){const a=Math.random()*6.3,r=i?rnd(3,8):17,d=i?rnd(10,22):0;g.beginPath();g.arc(32+Math.cos(a)*d,32+Math.sin(a)*d,r,0,7);g.fill()}
-  const t=new T.CanvasTexture(c);this.max=160;this.m=new T.InstancedMesh(new T.CircleGeometry(.5,14).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0x2a0202,alphaMap:t,transparent:true,depthWrite:false,roughness:.14,metalness:0,polygonOffset:true,polygonOffsetFactor:-4}),this.max);
+  const t=new T.CanvasTexture(c);this.max=420;this.m=new T.InstancedMesh(new T.CircleGeometry(.5,14).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0x2a0202,alphaMap:t,transparent:true,depthWrite:false,roughness:.14,metalness:0,polygonOffset:true,polygonOffsetFactor:-4}),this.max);
   this.m.receiveShadow=true;this.m.frustumCulled=false;this.n=0;this.m.count=0;this.o=new T.Object3D();S.add(this.m)}
  add(x,z,s){const o=this.o,i=this.n%this.max;o.position.set(x,.003+i*1e-6,z);o.rotation.set(0,Math.random()*6.3,0);o.scale.set(s*rnd(.8,1.3),1,s);o.updateMatrix();this.m.setMatrixAt(i,o.matrix);this.n++;this.m.count=Math.min(this.n,this.max);this.m.instanceMatrix.needsUpdate=true}
  clear(){this.n=0;this.m.count=0}}
@@ -87,6 +87,13 @@ export class Wunden{
   // Nasenbluten
   if(c.distanceTo(this.nose)<.035&&dm>7&&(this.nb||Math.random()<.45)){if(!this.nb){const n0=V(0,0,1),side=V(1,0,0);this.nb={n:n0,side,L:0,dl:0,rate:.02,max:.065,st:[-1,1].map(s=>({o:V(this.nose.x+s*.0075,this.nose.y-.024,this.nose.z-.008),e:Math.random()*99,w:.0013})),c:this.nose.clone()};this.cuts.push(this.nb)}else this.nb.rate+=.01;blood=Math.max(blood,1)}
   return blood}
+ // Messer: Schnitt an Kopf, Bauch oder Arm, blutet lange und laeuft herunter
+ schnitt(zone,pt,F,dm){if(zone=='leg')zone='torso';const i=this.pick(zone,pt,F,zone=='head'?.03:.06);if(i<0)return 0;
+  const c=this.bp(i),n=this.N(i),up=V(0,1,0),side=V().crossVectors(up,n).normalize(),d=side.clone().applyAxisAngle(n,rnd(-.9,.9)),l=rnd(.014,zone=='head'?.026:.04);
+  this.paint(1,{c,n,d,r:rnd(.0013,.0022),l,s:1});
+  if(this.cuts.length<16){const k={c,n,d,l,side,L:0,dl:0,rate:.02+dm*.0012,max:rnd(.08,zone=='head'?.13:.2),st:[],chest:zone=='head'?0:1};
+   const sn=rnd(1,3.4)|0;for(let q=0;q<sn;q++)k.st.push({o:V().copy(c).addScaledVector(d,rnd(-.7,.7)*l),e:Math.random()*99,w:rnd(.0012,.0022)});this.cuts.push(k)}
+  return 2}
  // Blut vom Gegner auf Faust oder Fuss
  smear(zone,pt){this.f.skel.update();const m=this.f.m.body,v=V();let b=-1,bd=1e9;for(const i of this.Z[zone]){m.getVertexPosition(i,v);const e=v.distanceToSquared(pt);if(e<bd){bd=e;b=i}}
   if(b>=0)this.paint(3,{c:this.bp(b),n:this.N(b),r:zone=='fist'?rnd(.011,.018):rnd(.012,.02),s:rnd(.6,1)})}

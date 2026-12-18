@@ -15,6 +15,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
   - [x] Stoff bekommt Körper-UV (`buv`) und liest die Wundenschicht: Blut zieht in den Stoff, Risse an Platzwunden zeigen Haut, Schmutz (Kanal g) beim Liegen am Boden auf Haut und Stoff
 - [x] Runde nach Schritt 4 (Wunsch des Nutzers): Ruhe-Haltung ruhig (calm() in kaempfer.js, im Editor fast still); Kleidung sitzt wie Stoff (js/passform.js); neue Körper-Regler "Form" (b.*); Bikini und Slip; Frauenkörper wackelt mit (wackel() in feder.js); Haare liegen auf Schultern/Rücken
 - [x] Runde 2 nach Schritt 4: Bikini-Band rund um den Körper, Bikinihose (slip) und Tanga aus dem Körpernetz geschnitten (unterteil() in kleider.py, sitzt starr wie Haut, it:0); Grafik-Schalter Echt/Comic (js/grafik.js); schärfer (Auflösung sinkt nicht mehr unter 70 %, Schatten 2048); Training (kein Leben, keine Zeit); 8 Gegner der Reihe nach (LIGA in spiel.js, Stand in localStorage 'bf3d-liga', danach von vorn und stärker)
+- [x] Massaker-Modus (Wunsch des Nutzers): Waffe wählen (Fäuste, Schlagring, Schlagstock, Messer; js/waffen.js, an beiden Handknochen), Gegner kommen in Wellen von links und rechts, Level werden länger und härter, ab Level 3 haben Gegner auch Waffen; viel mehr Blut, Messer schneidet (schnitt() in wunden.js), Blutlachen unter Besiegten. Code: Abschnitt "Massaker" in spiel.js (MZ, mzStep, mzBau: 2-4 zufällige Gegner je Level, wiederverwendet), bestes Level in localStorage 'bf3d-mbest'
 - Nackt-Kämpfe: abgelehnt (knappste Kleidung ist Bikini/Tanga bzw. Shorts)
 - Fehlt noch aus der alten Version: Sprung, Rolle, Feger
 - Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut; Töne (Stöhnen) klingen wie Minecraft-Dorfbewohner
@@ -32,6 +33,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - js/kaempfer.js: Bewegungen mischen, Füße setzen, Zielen, Treffer-Federn, Ragdoll
 - js/spiel.js: Regeln, Techniken (`A`), Gegner-KI, Gegner-Liste `LIGA` (Aussehen + KI-Werte), Training, Kamera, Steuerung
 - js/halle.js: Kampfplatz und Licht
+- js/waffen.js: Waffen (WAFFEN: Schaden, Reichweite, Schnitt, Blut) und Modelle in der Faust
 - js/grafik.js: Comic-Look (Bild in Zwischenspeicher, Umrisse aus Tiefe, Farbstufen), Wahl in localStorage 'bf3d-grafik'
 - js/feder.js: Federpunkte für Haare und Stoff (Pendel, Kugeln am Körper, Boden), Verschiebung im Vertex-Shader (Attribut `fw`, Uniform `uFd`, `uFo` = Stoff-Federn nie nach innen); wackel(): Brust/Po wackeln bei Frauen; Federn baut figur.js, Takt in spiel.js
 - js/passform.js: passt Kleidung beim Bauen an den Körper an (geglätteter Körper als Fläche, Stoff gespannt oder locker, Oberteile fallen vom Busen, Schichten, Haut-Gewichte vom Körper); haarAuflegen schiebt Haare nach außen und lässt sie mit Hals/Rücken gehen. Werte je Teil: FIT in mensch.js
