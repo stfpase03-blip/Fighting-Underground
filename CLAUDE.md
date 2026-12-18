@@ -4,7 +4,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 
 ## Stand
 - [x] Schritt 1: zwei Kämpfer mit Schlag, Tritt, Block, Treffer, K.o.
-- [ ] Schritt 2: Wunden, Blut und Töne. Blaue Flecken, Platzwunden, Schwellungen und Blut direkt auf die Haut, genau an der Trefferstelle, im Kampf schlimmer
+- [x] Schritt 2: Wunden, Blut und Töne. Blaue Flecken, Platzwunden, Schwellungen und Blut direkt auf die Haut, genau an der Trefferstelle, im Kampf schlimmer
 - [ ] Schritt 3: Editor. Mann/Frau, Körperbau, fertige Gesichter, Hautfarbe, viele Frisuren, viele Tattoos, Kleidung mit freien Farben (Boxershorts, MMA-Shorts, Jogginghose, Jeans, Tanktop, T-Shirt, Hoodie, Lederjacke, Kampfsportanzug, Handbandagen, Handschuhe, Schuhe oder barfuß)
 - [ ] Schritt 4: Kleidung, Gürtel und lange Haare schwingen mit Federknochen. Nichts sticht durch. Blut, Schmutz und Risse auf Stoff
 - Fehlt noch aus der alten Version: Sprung, Rolle, Feger
@@ -21,6 +21,8 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - js/kaempfer.js: Bewegungen mischen, Füße setzen, Zielen, Treffer-Federn, Ragdoll
 - js/spiel.js: Regeln, Techniken (`A`), Gegner-KI, Kamera, Steuerung
 - js/halle.js: Kampfplatz und Licht
+- js/wunden.js: Wundenschicht der Haut (r Fleck, b Platzwunde, a Blut), gemalt im Ruhe-Koerper; Schwellungen als 8 Punkte (uSw) die Haut, Brauen, Wimpern und Haare nach aussen woelben; Blutspuren wachsen, tropfen vom Kinn, laufen auf die Brust; Blut auf Faust/Fuss des Schlaegers; Boden: Blutstropfen. Heilt bei neuem Kampf, bleibt zwischen Runden
+- js/ton.js: alle Toene mit Web Audio erzeugt (keine Dateien), Ton an/aus im Menue und in der Pause
 - a/: Bilder und Messdaten. *.daten.json = {info, daten: Base64}
 - lib/: three.js r187
 

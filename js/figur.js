@@ -6,14 +6,32 @@ export const tex=(u,srgb=true,rep=false)=>new Promise((ok,no)=>tl.load(u,t=>{if(
 const pack=async n=>{const r=await fetch(`a/${n}.daten.json`);if(!r.ok)throw Error(n);const j=await r.json(),s=atob(j.daten),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return[j.info,b.buffer]};
 const ARR={float32:Float32Array,int8:Int8Array,uint8:Uint8Array,uint16:Uint16Array};
 
-// Haut: Licht dringt ein wenig ein und faerbt die Schattengrenze rot
+// Schwellung: die Haut woelbt sich an den Trefferstellen nach aussen (gilt auch fuer Brauen und Wimpern)
+const SWV=n=>`uniform vec4 uSw[${n}];varying float vSw;\n`;
+const swVert=(s,n)=>{s.vertexShader=SWV(n)+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+ float swS=0.;vec3 swG=vec3(0.);for(int i=0;i<${n};i++){vec3 d=position-uSw[i].xyz;float e=uSw[i].w*exp(-dot(d,d)*1600.);swS+=e;swG-=e*3200.*d;}
+ float swK=exp(-swS/.009);swS=.009*(1.-swK);swG*=swK;
+ vec3 swN=objectNormal;objectNormal=normalize(objectNormal-(swG-objectNormal*dot(objectNormal,swG)));vSw=swS;`).replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=swN*swS;')};
+export function swell(m,u){m.onBeforeCompile=s=>{s.uniforms.uSw=u.uSw;swVert(s,u.uSw.value.length);s.fragmentShader='varying float vSw;\n'+s.fragmentShader}}
+const blank=new T.DataTexture(new Uint8Array(4),1,1);blank.needsUpdate=true;
+// Haut: Licht dringt ein wenig ein und faerbt die Schattengrenze rot. Dazu Flecken, Wunden und Blut aus der Wundenschicht
 export function skinMat(o){
- const m=new T.MeshStandardMaterial(o);m.userData.u={uSweat:{value:.25},uFl:{value:0}};
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.u);
-  s.fragmentShader='uniform float uSweat,uFl;\n'+s.fragmentShader
+ const m=new T.MeshStandardMaterial(o);m.userData.u={uSweat:{value:.25},uFl:{value:0},uDmg:{value:blank},uSw:{value:Array.from({length:8},()=>new T.Vector4(0,-9,0,0))}};
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.u);swVert(s,8);
+  s.fragmentShader=`uniform float uSweat,uFl;uniform sampler2D uDmg;varying float vSw;
+vec3 pnA(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=normalize(dFdx(sp)),sy=normalize(dFdy(sp)),r1=cross(sy,sn),r2=cross(sn,sx);float de=dot(sx,r1)*fd;return normalize(abs(de)*sn-sign(de)*(dH.x*r1+dH.y*r2));}
+`+s.fragmentShader
    .replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
     'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n float rawL=dot(geometryNormal,directLight.direction);reflectedLight.directDiffuse += directLight.color*vec3(.42,.13,.07)*max(0.,clamp((rawL+.45)/1.45,0.,1.)-max(rawL,0.))*BRDF_Lambert(material.diffuseColor);'))
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(mix(roughnessFactor,roughnessFactor*.58,uSweat),.2,1.);')};
+   .replace('#include <map_fragment>',`#include <map_fragment>
+ vec4 dm=texture(uDmg,vMapUv);float swl=clamp(vSw*90.,0.,1.),br=dm.r,cu=dm.b,bd=smoothstep(.1,.5,dm.a),cc=smoothstep(.55,.85,cu);
+ diffuseColor.rgb*=mix(vec3(1.),vec3(1.04,.8,.78),swl*.4);
+ diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.86,.5,.5),vec3(.4,.24,.4),smoothstep(.3,.85,br)),smoothstep(0.,.45,br)*.92);
+ diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.42,.4),smoothstep(.04,.5,cu));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.003,.003),cc);
+ diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*vec3(.55,.06,.05),vec3(.07,.003,.003),smoothstep(.3,.8,dm.a)),bd);`)
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(mix(roughnessFactor,roughnessFactor*.58,uSweat),.2,1.);roughnessFactor=mix(roughnessFactor,roughnessFactor*.85,swl);roughnessFactor=mix(roughnessFactor,.16,max(bd,cc));')
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n {float hh=-cc*1.4+bd*.25;normal=pnA(-vViewPosition,normal,vec2(dFdx(hh),dFdy(hh)),faceDirection);}')};
  return m}
 
 const FI=['thumb','index','middle','ring','pinky'];
@@ -33,9 +51,9 @@ export class Figur{
   const[d,n,r,eye,brow,lash,hair,fab,fal]=await Promise.all([tex(`a/${k}_d.jpg`),tex(`a/${k}_n.jpg`,false),tex(`a/${k}_r.jpg`,false),tex(`a/${o.eye}.png`),tex(`a/${o.brow}.png`),tex('a/lash.png'),o.hair?tex(`a/${o.hair}.png`):null,tex('a/stoff.png',false,true),tex('a/falten.jpg',false,true)]);
   f.skin=skinMat({map:d,normalMap:n,roughnessMap:r,roughness:1,normalScale:new T.Vector2(1,1)});mesh('body',f.skin);
   mesh('eyes',new T.MeshStandardMaterial({map:eye,roughness:.12,envMapIntensity:1.3}),false);
-  mesh('brows',new T.MeshStandardMaterial({map:brow,color:o.hairc,transparent:true,depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}),false);
-  mesh('lash',new T.MeshStandardMaterial({map:lash,color:0x0a0706,transparent:true,depthWrite:false,roughness:.8,side:T.DoubleSide}),false);
-  if(o.hair){const hm=mesh('hair',new T.MeshStandardMaterial({map:hair,bumpMap:hair,bumpScale:3,color:o.hairc,alphaTest:.6,roughness:.72,envMapIntensity:.5,side:T.DoubleSide})),h2=new T.SkinnedMesh(hm.geometry,new T.MeshStandardMaterial({map:hair,color:o.hairc,transparent:true,depthWrite:false,roughness:.8,envMapIntensity:.3,side:T.DoubleSide}));h2.frustumCulled=false;h2.bind(f.skel,new T.Matrix4());h2.renderOrder=2;f.root.add(h2)}
+  const bm=mesh('brows',new T.MeshStandardMaterial({map:brow,color:o.hairc,transparent:true,depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}),false);swell(bm.material,f.skin.userData.u);
+  swell(mesh('lash',new T.MeshStandardMaterial({map:lash,color:0x0a0706,transparent:true,depthWrite:false,roughness:.8,side:T.DoubleSide}),false).material,f.skin.userData.u);
+  if(o.hair){const hm=mesh('hair',new T.MeshStandardMaterial({map:hair,bumpMap:hair,bumpScale:3,color:o.hairc,alphaTest:.6,roughness:.72,envMapIntensity:.5,side:T.DoubleSide})),h2=new T.SkinnedMesh(hm.geometry,new T.MeshStandardMaterial({map:hair,color:o.hairc,transparent:true,depthWrite:false,roughness:.8,envMapIntensity:.3,side:T.DoubleSide}));swell(hm.material,f.skin.userData.u);swell(h2.material,f.skin.userData.u);h2.frustumCulled=false;h2.bind(f.skel,new T.Matrix4());h2.renderOrder=2;f.root.add(h2)}
   f.cloth=new T.MeshStandardMaterial({color:o.shorts,normalMap:fal,normalScale:new T.Vector2(.9,.9),roughnessMap:fab,roughness:1,side:T.DoubleSide});f.cloth.defines={USE_UV:''};
   const cu={uC2:{value:new T.Color(o.shorts2)}};f.cloth.onBeforeCompile=s=>{Object.assign(s.uniforms,cu);
    s.vertexShader='varying vec2 vU;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvU=uv;');

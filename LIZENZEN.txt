@@ -5,3 +5,5 @@ Schläge, Tritte, Deckung, Schritte: CMU Graphics Lab Motion Capture Database, m
 Aufstehen und Siegerpose: Quaternius, Universal Animation Library 2 – CC0 1.0
 3D-Technik: three.js – MIT (siehe lib/three-LICENSE.txt)
 Schrift: Barlow Condensed – SIL Open Font License
+Wunden, Blut, Schwellungen: im Spiel berechnet (eigener Code), keine fremden Bilder
+Töne (Treffer, Luftzug, Schritte, Sturz, Atem, Stöhnen, Stahlrohr, Hallenrauschen): im Browser erzeugt mit Web Audio (eigener Code), keine Tondateien
