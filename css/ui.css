@@ -223,3 +223,8 @@ html body #ed h3{color:var(--ink2)}html body #ed .tl small{color:var(--ink2)}
 html body #ed .sw{border:2px solid rgba(24,28,36,.2)!important;box-shadow:0 2px 6px rgba(24,28,36,.15)}html body #ed .sw[aria-pressed=true]{border:3px solid var(--bl)!important}
 html body #ed input[type=range]{accent-color:var(--or)}html body #ed input[type=color]{border-radius:16px;border:1px solid var(--rl);background:#fff}
 @media(max-aspect-ratio:1/1){html body #ed{background:linear-gradient(0deg,rgba(244,246,250,.95) 85%,rgba(244,246,250,0))}}
+/* Arena-Wahl in der Kämpfer-Wahl */
+.kwa{display:grid;justify-items:center;gap:6px;width:100%}.kwa small{font:600 11px Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--bl,#1e88e5)}
+.kwa div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.kwa button{min-height:40px;padding:2px 16px 0;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid rgba(24,28,36,.1);color:#181c24;font:600 19px Teko,sans-serif;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 4px 12px rgba(24,28,36,.12)}
+.kwa button[aria-pressed=true]{background:#ff5e1a;border-color:#ff5e1a;color:#fff;box-shadow:0 6px 16px rgba(255,94,26,.35)}

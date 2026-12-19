@@ -38,7 +38,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - Umbau in 3 Teilen (Wunsch des Nutzers, heller Look wie Referenzbild):
   - [x] Teil 1: heller Milchglas-Look für alle Menüs (Block „HELLER LOOK“ am Ende von css/ui.css, Farben --ink #181c24, --or #ff5e1a, --bl #1e88e5; „html body“ davor, damit es auch die Stile aus editor.js schlägt; Kampf-Anzeige bleibt wie sie war); Knopf „Zurücksetzen“ im Editor entfernt (Zufall bleibt)
   - [x] Teil 2: neue Kleidung als Abwandlung vorhandener Schnittmuster (GEO = Form, KIND = Aussehen im Stoff-Shader, FIT je Teil, CUT = Hautstellen ohne Stoff: Stoff dort weg, Haut sichtbar, CW/CB in bau()): Muskelshirt (stringer, Tank mit tiefen Armlöchern), Langarm-Shirt (Hoodie-Form, eng), Crop-Top (Shirt, Saum über dem Nabel), Trainingsjacke zu/offen (Lederjacken-Form, Jogger-Stoff mit Streifen), Lederweste (ohne Ärmel), Box-Robe (Kampfsportjacken-Form mit Gürtel), Muay-Thai-Shorts, Basketball-Shorts (Jogger bis übers Knie), Cargohose; Leggings jetzt auch für Männer (Kompression). Zubehör (Ringe, Kappe, Brille, Kette usw.) NICHT gewünscht (Nutzer), wieder entfernt
-  - [ ] Teil 3: 4 neue Arenen (Rooftop-Gym, Bar, Wiese, U-Bahn) mit Auswahl und eigenem Licht
+  - [x] Teil 3: 4 neue Arenen (Rooftop-Gym, Bar, Wiese, U-Bahn) in js/arena.js (BAU, ARENEN; Texturen per Canvas, erst bei Wahl gebaut); H.arena(n) in halle.js schaltet Gruppe, Himmel, Nebel, Umgebung, Hauptlicht, Staub; Wahl als Reihe in der Kämpfer-Wahl (auswahl.js), auch Menü-Hintergrund, gespeichert in localStorage 'fu-arena'. Glätten: randGlatt() in passform.js für Schnittkanten (Muskelshirt, Weste, offene Jacke, Robe; Kragen der Robe bleibt etwas zackig, kommt vom Kampfsportjacken-Schnitt)
 - Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff)
 
 ## Spar-Regeln (verbindlich für alle Sessions)
@@ -79,7 +79,8 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
   - js/menue.js: Menü, HUD, Runden, Kampf/Training/Editor starten, Knöpfe
   - js/zeigen.js: "Bewegungen ansehen"
   - js/steuerung.js: Steuerkreuz, Knöpfe, Tastatur
-- js/halle.js: Kampfplatz und Licht
+- js/halle.js: Kampfplatz Keller und Licht, H.arena() wechselt die Arena
+- js/arena.js: Arenen Rooftop-Gym, Bar, Wiese, U-Bahn (je Gruppe + Licht/Nebel/Himmel)
 - js/waffen.js: Waffen (WAFFEN: Schaden, Reichweite, Schnitt, Blut) und Modelle in der Faust
 - js/grafik.js: Comic-Look (Bild in Zwischenspeicher, Umrisse aus Tiefe, Farbstufen), Wahl in localStorage 'bf3d-grafik'
 - js/feder.js: Federpunkte für Haare und Stoff (Pendel, Kugeln am Körper, Boden), Verschiebung im Vertex-Shader (Attribut `fw`, Uniform `uFd`, `uFo` = Stoff-Federn nie nach innen); wackel(): Brust/Po wackeln bei Frauen; Federn baut figur.js, Takt in spiel.js/massaker.js

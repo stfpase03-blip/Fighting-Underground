@@ -193,3 +193,8 @@ export function anlegen(K,G,P,t,gap,yf,ytop){const Y=typeof yf=='function'?yf:()
    for(const j of tmp){const dx=x-v[j*3],dy=y-v[j*3+1],dz=z-v[j*3+2],e=dx*dx+dy*dy+dz*dz,g=Math.exp(-e*12000);W+=g;h+=g*(dx*N[j*3]+dy*N[j*3+1]+dz*N[j*3+2]);nx+=g*N[j*3];ny+=g*N[j*3+1];nz+=g*N[j*3+2]}
    if(W<1e-6)continue;const l=Math.hypot(nx,ny,nz)||1,hw=h/W,d=(gap-hw)*(hw<gap?1:nz/l<-.25?w:0);P[q]+=nx/l*d;P[q+1]+=ny/l*d;P[q+2]+=nz/l*d}}
 }
+// Offene Ränder glätten (z. B. nach einem Schnitt): Randpunkte rücken zur Mitte ihrer Rand-Nachbarn, die Reihe dahinter halb so stark
+export function randGlatt(P,t,it=8,lam=.5,alle=false,tief=0){const n=P.length/3,E=new Map;
+ for(let k=0;k<t.length;k+=3)for(let c=0;c<3;c++){const a=t[k+c],b=t[k+(c+1)%3],key=a<b?a*n+b:b*n+a;E.set(key,(E.get(key)||0)+1)}
+ const RN=Array.from({length:n},()=>[]),rd=new Uint8Array(n);for(const[key,c]of E)if(c==1){const a=Math.floor(key/n),b=key%n;RN[a].push(b);RN[b].push(a);rd[a]=rd[b]=1}
+ const T=new Float32Array(P);for(let i2=0;i2<it;i2++){T.set(P);for(let i=0;i<n;i++){if(!rd[i]||(alle?RN[i].length<2:RN[i].length!=2))continue;const L=RN[i];for(let c=0;c<3;c++){let m=0;for(const a of L)m+=P[a*3+c];T[i*3+c]=P[i*3+c]+(m/L.length-P[i*3+c])*lam}}P.set(T)}}
