@@ -27,7 +27,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - [x] Tattoo-Ebenen: D.tat = Liste {m Motiv, o Stelle, x, y, s Größe, r Drehung, a Deckkraft} (alte Form {stelle:nr} wird mit liste() umgewandelt), max. 12; 30 Motive (Reihenfolge nie ändern), 18 Stellen (ORTE mit Kamera-Blick), TATTOO_LIBRARY für eigene Bilder (assets/tattoos/); jede Ebene einzeln in Zwischenbild, dann „über“ gelegt (Tinte dunkelt Haut ab); Ändern malt nur die Tattoo-Schicht neu (ctx.tattoo), kein Neubau. Tattoo-Reiter: Ebenen-Leiste + Seiten Motiv/Stelle/Lage (ts), Vorschau ohne Oberteil (ohne, bauD() in editor.js; Fertig baut wieder mit Oberteil)
 - [x] Hosenbund: bundHoch() in passform.js hebt den Bund hinten (jogger, jeans, gihose) bis Becken+13 cm, sonst halber Po frei. Bartfarbe färbt per Verhältnis um (Haarstruktur bleibt)
 - Nackt-Kämpfe: abgelehnt (knappste Kleidung ist Bikini/Tanga bzw. Shorts)
-- Fehlt noch aus der alten Version: Sprung, Rolle, Feger
+- [x] Sprung, Rolle, Feger (Wunsch des Nutzers): eigene Bewegungen aus Schlüsselhaltungen in js/akro.js (akro(C) baut C.sprung, C.rolle, C.rolleR, C.feger beim Laden; Achsen x quer, y hoch, z vorn). Steuerung: Stick hoch = Sprung (schräg mit Weite), schräg runter = Rolle, runter + Tritt = Feger, schräg runter-vor + Tritt = Beintritt. Zustand st 'akro', f.ak = Wunsch (Spieler/KI); luft (Sprung: tiefe Treffer verfehlen, Boden nicht nachführen), lie (Rolle: Körper über Boden, hohe Treffer verfehlen), frei (Fuß nicht festhalten). Feger: z 'leg', nicht zu blocken, wirft um. KI springt über tiefe Tritte, rollt zurück
 - [x] Echte Töne (Wunsch des Nutzers): synthetische Stimmen entfernt, CC0-Aufnahmen in assets/sfx (Quellen in LIZENZEN.txt)
 - Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut
 - Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff); dunkle Hauttöne nur per Faktor aus heller Haut
@@ -57,7 +57,8 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
   - js/bild.js: Renderer, Szene S, Kamera cam, Comic-Umschalter GR (hier Grafik-Einstellungen)
   - js/spiel.js: Start (lädt alles), update() je Takt, Hauptschleife, Bildgröße/Qualität
   - js/technik.js: Techniken `A` und Reichweiten `RE`
-  - js/kampf.js: Angriff, Bewegung, Treffer, Block, K.o., stepF (Takt je Kämpfer), setFig
+  - js/akro.js: Sprung, Rolle, Feger (Bewegungen aus Schlüsselhaltungen)
+  - js/kampf.js: Angriff, Sprung/Rolle (akro), Bewegung, Treffer, Block, K.o., stepF (Takt je Kämpfer), setFig
   - js/ki.js: Gegner-KI
   - js/liga.js: Gegner-Listen `LIGEN.m`/`LIGEN.f` (Aussehen + KI-Werte), ligaL() = Liga des aktiven Slots, Stufen, eigener Kämpfer (meiner)
   - js/slots.js: Kämpfer-Slots (Mann/Frau), SPIELERIN, slot(), sichern(), aktiv()

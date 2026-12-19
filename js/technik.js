@@ -13,6 +13,7 @@ const A={
  push:{n:'Stoßtritt',d:12,z:'torso',F:[1.7,0,0],kb:4,hv:1,r:1.15,ft:1,kd:.18},
  high:{n:'Kopftritt',d:17,z:'head',F:[.7,.15,-1.35],kb:2,hv:1,r:1.2,ft:1,kd:.5},
  side:{n:'Seittritt',d:15,z:'torso',F:[1.9,0,.2],kb:4.4,hv:1,r:1.2,ft:1,kd:.3},
+ feger:{n:'Feger',d:7,z:'leg',F:[.5,.25,-.9],kb:.5,r:1,ft:1,low:1,kd:.92},
  lowk:{n:'Beintritt',d:8,z:'leg',F:[.8,0,-.6],kb:.7,r:1.2,ft:1,low:1,kd:.14},
  // Waffen-Techniken: c = Körperbewegung (Clip), w = Bahn der Waffenhand (kaempfer.js waffenArm), wn = Wunde (stich/schnitt)
  stich:{n:'Stich',c:'cross',d:8,z:'torso',F:[1.2,0,0],kb:.6,r:1.3,nx:.14,w:'stich',wn:'stich'},
@@ -26,5 +27,5 @@ const A={
  hiebT:{n:'Tiefer Schwung',c:'low',d:9,z:'leg',F:[.6,0,-1],kb:1,hv:1,r:1,kd:.35,low:1,w:'tief'},
  wucht:{n:'Wuchtschlag',c:'over',d:19,z:'head',F:[.6,-1.4,0],kb:3,hv:1,r:.68,kd:.65,w:'oben',fin:1}};
 // Reichweite je Technik in Beinlaengen; fehlt ein Stueck, rutscht der Koerper beim Schlag mit nach vorn
-const RE={jab:.97,cross:1.05,hook:.71,over:.89,upper:.66,bolo:.89,low:1.05,kick:1.28,push:1.27,high:1.3,side:1.5,lowk:.95,stich:1.05,stichH:.75,stichT:1.05,schnitt:.9,schnittB:.9,hiebS:1.05,hiebO:.95,hiebB:.95,hiebT:1,wucht:.95};
+const RE={jab:.97,cross:1.05,hook:.71,over:.89,upper:.66,bolo:.89,low:1.05,kick:1.28,push:1.27,high:1.3,side:1.5,lowk:.95,feger:1.2,stich:1.05,stichH:.75,stichT:1.05,schnitt:.9,schnittB:.9,hiebS:1.05,hiebO:.95,hiebB:.95,hiebT:1,wucht:.95};
 export{A,RE};

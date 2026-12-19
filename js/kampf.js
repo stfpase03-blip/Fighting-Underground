@@ -8,19 +8,24 @@ function attack(f,k,i){if(f.rag)return;const fw=i.x*f.dir;let m;
  if(k=='p'&&wa=='stich'){if(i.y<-.5)m='stichT';else if(i.y>.5)m='stichH';else if(fw>.5)m='schnitt';else if(fw<-.5)m='schnittB';else m=f.cn=='stich'&&f.busy?'schnitt':'stich'}
  else if(k=='p'&&wa=='hieb'){if(i.y<-.5)m='hiebT';else if(i.y>.5)m='wucht';else if(fw>.5)m='hiebO';else if(fw<-.5)m='hiebB';else m=f.cn=='hiebS'&&f.busy?'hiebO':'hiebS'}
  else if(k=='p'){if(i.y<-.5)m='low';else if(i.y>.5)m='upper';else if(fw>.5)m='over';else if(fw<-.5)m='bolo';else m=f.cn=='jab'&&f.busy?'cross':f.cn=='cross'&&f.busy?'hook':'jab'}
- else m=i.y<-.5?'lowk':i.y>.5?'high':fw>.5?'push':fw<-.5?'side':'kick';
+ else m=i.y<-.5?(fw>.5?'lowk':'feger'):i.y>.5?'high':fw>.5?'push':fw<-.5?'side':'kick';
  doAtt(f,m,f.busy?.11:.1);f.bt=0}
 function control(f,e,dt){const i=f.in;if(f.buf&&(f.buf.t-=dt)<0)f.buf=null;
- if(f.buf){const a=f.st=='att'?A[f.cn]:null,can=!f.busy||a&&f.t>f.clip.hit+(a.nx||.24);if(can){attack(f,f.buf.k,f.buf.d);f.buf=null;return}}
+ if(f.buf){const a=f.st=='att'?A[f.cn]:null,can=!f.busy||a&&f.t>f.clip.hit+(a.nx||.24)||f.st=='akro'&&f.t<.1&&!f.luft;if(can){attack(f,f.buf.k,f.buf.d);f.buf=null;return}}
+ if(f.ak&&(f.ak.t-=dt)<0)f.ak=null;
  if(f.busy)return;
+ if(f.ak){akro(f,f.ak);f.ak=null;return}
  const want=e.x>=f.x?1:-1;if(want!=f.dir&&Math.abs(e.x-f.x)>.2){f.snap(.3);f.dir=want}
  if(f.dash){f.kb=f.dash*3.4;f.dash=0;f.bt=0}
  const cr=i.y<-.5;f.cr+=((cr?1:0)-f.cr)*Math.min(1,dt*13);
  const fw=Math.abs(i.x)>.35&&!cr?i.x*f.dir:0,t=fw>0?1.15:fw<0?-.95:0;f.mv+=(t-f.mv)*Math.min(1,dt*9);if(Math.abs(f.mv)<.03)f.mv=0;f.x+=f.mv*f.dir*dt*(f.tempo||1)}
+// Sprung (a.d = Richtung in der Welt, 0 = auf der Stelle) und Rolle (vor oder zurück)
+function akro(f,a){if(f.rag)return;f.mv=0;f.bt=0;f.cr=0;if(a.k=='sprung'){f.go('akro','sprung',.08,f.tempo||1);f.vx=a.d*1.9;snd.breath(VO(f),.6,pan(f))}
+ else{f.go('akro',a.d*f.dir>0?'rolle':'rolleR',.1,f.tempo||1);snd.whoosh(.5,pan(f),.1,null,1)}}
 const blocks=(f,a)=>!f.busy&&!(f.in.x*f.dir>.35)&&(f.o.ai?f.ab:true)&&(!a||(a.x-f.x)*f.dir>0);
 const wfn=(f,m)=>!m.ft&&f.waffe?WAFFEN[f.waffe]:null;
 // Zielpunkt am Gegner
-function target(a,d){const m=A[a.cn];if(d.rag||d.st=='getup')return null;const s=a.dir;if(m.z=='head'){if(d.cr>.5&&a.cn!='over')return null;const h=d.head;return V(h.x-s*.055,h.y-.015,h.z+(m.F[2]>.5?-.03:m.F[2]<-.5?.03:0))}
+function target(a,d){const m=A[a.cn];if(d.rag||d.st=='getup')return null;if(m.z=='leg'&&d.luft)return null;if(d.st=='akro'&&d.clip&&d.clip.lie&&d.t>.08&&d.t<.8&&m.z!='leg')return null;const s=a.dir;if(m.z=='head'){if(d.cr>.5&&a.cn!='over')return null;const h=d.head;return V(h.x-s*.055,h.y-.015,h.z+(m.F[2]>.5?-.03:m.F[2]<-.5?.03:0))}
  if(m.z=='leg'){const k=d.pos[d.dir>0?11:19];return V(k.x-s*.06,k.y+.12,k.z+.03)}const b=d.belly;return V(b.x-s*.13,b.y+(m.ft?-.02:.06),b.z+.02)}
 function strike(a,d){if(a.st!='att'||a.rag)return;const m=A[a.cn],h=a.clip.hit;if(a.t<h+.02||a.lim)a.aim=target(a,d);if(a.hit||a.t<h-.015||a.t>h+.075)return;if(!a.aim)return;
  const e=a.end(a.limb()),D=e.distanceTo(a.aim);if(D>(m.ft?.25:.23)+(wfn(a,m)?.r||0))return;a.hit=true;land(a,d,m,a.aim.clone())}
@@ -42,6 +47,7 @@ function stepF(f,e,dt){f.dtl=dt;f.lag+=(f.hp-f.lag)*Math.min(1,dt*2.5);f.bt=Math
  f.remember();if(G.mode=='fight'||G.mode=='horde')control(f,e,dt);else if(!f.busy){f.mv*=Math.exp(-9*dt);f.cr*=Math.exp(-9*dt)}
  if(f.kb){f.x+=f.kb*dt;f.kb*=Math.exp(-6*dt);if(Math.abs(f.kb)<.03)f.kb=0}
  if(f.st=='stun'){f.t+=dt;f.mv=0;if(f.t>(f.stun||.35))f.st='idle'}
+ if(f.st=='akro'){const l=f.luft;if(l)f.x+=(f.vx||0)*dt;else if(f.wl)snd.step(pan(f));f.wl=l}
  if(f.st=='att'&&f.t<f.clip.hit)f.x+=f.dir*f.lun*dt*f.rate/f.clip.hit;
  if(f.clip){f.t+=dt*f.rate;if(f.t>=f.clip.T-.02&&f.st!='win'){f.go('idle',null,f.st=='getup'?.3:.26);f.mv=0}}
  f.pose(dt)}
@@ -50,4 +56,4 @@ const bound=(f,L=4.1)=>{if(!f.rag){const h=f.hip.x;if(h>L)f.x-=h-L;if(h<-L)f.x+=
 const heal=()=>{W.P1.wd.clear();W.P2.wd.clear();W.BD.clear()};
 function hook(f){f.land=q=>{cs.sh=Math.max(cs.sh,.6);spray(V(q.pos[4].x,.05,q.pos[4].z),0,14,1.2);snd.fall(1,pan(q));if(q.hp>0)setTimeout(()=>snd.grunt(VO(q),.6,pan(q)),400)};f.step=q=>snd.step(pan(q))}
 function setFig(i,fig){const o=i?W.P2:W.P1;o.f.dispose();o.wd.dispose();const k=new Kaempfer(fig,W.CL,o.x,o.dir,i?W.FOE:{});S.add(fig.root);k.wd=new Wunden(R,fig);hook(k);tattoos(R,fig,fig.d.tat);if(i)W.P2=k;else W.P1=k;Object.assign(window,{P1:W.P1,P2:W.P2});return k}
-export{VO,attack,blocks,bound,collide,control,doAtt,drop,heal,hook,ko,land,msg,pan,setFig,stepF,strike,tag,target,tt,wfn};
+export{VO,akro,attack,blocks,bound,collide,control,doAtt,drop,heal,hook,ko,land,msg,pan,setFig,stepF,strike,tag,target,tt,wfn};
