@@ -14,12 +14,13 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
   - [x] Nichts sticht durch: Schichten (Schuhe < Hose < Oberteil < Gürtel), äußere Teile mindestens 3 mm über inneren (in mensch.js vor heft)
   - [x] Stoff bekommt Körper-UV (`buv`) und liest die Wundenschicht: Blut zieht in den Stoff, Risse an Platzwunden zeigen Haut, Schmutz (Kanal g) beim Liegen am Boden auf Haut und Stoff
 - [x] Runde nach Schritt 4 (Wunsch des Nutzers): Ruhe-Haltung ruhig (calm() in kaempfer.js, im Editor fast still); Kleidung sitzt wie Stoff (js/passform.js); neue Körper-Regler "Form" (b.*); Bikini und Slip; Frauenkörper wackelt mit (wackel() in feder.js); Haare liegen auf Schultern/Rücken
-- [x] Runde 2 nach Schritt 4: Bikini-Band rund um den Körper, Bikinihose (slip) und Tanga aus dem Körpernetz geschnitten (unterteil() in kleider.py, sitzt starr wie Haut, it:0); Grafik-Schalter Echt/Comic (js/grafik.js); schärfer (Auflösung sinkt nicht mehr unter 70 %, Schatten 2048); Training (kein Leben, keine Zeit); 8 Gegner der Reihe nach (LIGA in liga.js, Stand in localStorage 'bf3d-liga', danach von vorn und stärker)
+- [x] Runde 2 nach Schritt 4: Bikini-Band rund um den Körper, Bikinihose (slip) und Tanga aus dem Körpernetz geschnitten (unterteil() in kleider.py, sitzt starr wie Haut, it:0); Grafik-Schalter Echt/Comic (js/grafik.js); schärfer (Auflösung sinkt nicht mehr unter 70 %, Schatten 2048); Training (kein Leben, keine Zeit); 8 Gegner der Reihe nach (LIGEN in liga.js, Stand in localStorage 'bf3d-liga', danach von vorn und stärker)
 - [x] Massaker-Modus (Wunsch des Nutzers): Waffe wählen (Fäuste, Schlagring, Schlagstock, Messer; js/waffen.js, an beiden Handknochen), Gegner kommen in Wellen von links und rechts, Level werden länger und härter, ab Level 3 haben Gegner auch Waffen; viel mehr Blut, Messer schneidet (schnitt() in wunden.js), Blutlachen unter Besiegten. Code: js/massaker.js (MZ, mzStep, mzBau: 2-4 zufällige Gegner je Level, wiederverwendet), bestes Level in localStorage 'bf3d-mbest'
 - [x] Grafik-Upgrade (Wunsch des Nutzers): Code aufgeteilt (siehe Aufbau); Belichtung 1.15, Pixeldichte max. 2; Umgebung aus RoomEnvironment (lib/RoomEnvironment.js) plus farbige Lampen, schwach (.16), sonst zu blass; weichere Schatten (PCFSoftShadowMap gibt es in r187 nicht mehr, darum PCF mit radius/blurSamples); Stoffe MeshPhysical mit leichtem Sheen (SHEEN in figur.js; zu stark = blasse Farben); Saum von Hoodie/Leder/Shirt schwingt mit (stoffFedern in feder.js)
 - [x] Größe nur 1,60 m bis 2,00 m (Wunsch des Nutzers): Regler im Editor in Metern; meter()/hoehe() in mensch.js rechnen Regler <-> Meter, bau() begrenzt jede Figur darauf
 - [x] Umbenannt in „Fighting Underground“ (Titel, Logo, Wasserzeichen #wz, manifest.json, package.json, README.md); localStorage-Schlüssel bleiben 'bf3d-*' (sonst gehen Spielstände verloren)
 - [x] Konsolen-Menü (Kacheln) über der 3D-Szene: Spieler steht rechts in Kampfhaltung (menu() in menue.js, Kamera 'menu' in kamera.js); Einstellungen (js/optionen.js, Werte js/einst.js, localStorage 'fu-einst'); Sprache DE/EN (js/sprache.js übersetzt jeden neuen Text automatisch über eine Wörterliste EN + Muster PM; neue deutsche Texte dort eintragen); Ladebildschirm + VS-Karte (js/laden.js)
+- [x] Zwei Kämpfer-Slots (js/slots.js): Slot 1 Mann 'bf3d-figur-m', Slot 2 Frau 'bf3d-figur-f', aktiv 'bf3d-slot'; Umschalter oben im Editor (Geschlecht nur über Slot), Name-Feld; vor Kampf/Training/Massaker Kämpfer-Wahl (js/auswahl.js); zwei Ligen LIGEN.m/LIGEN.f in liga.js (je 8, Mann nur gegen Männer, Frau nur gegen Frauen, Fortschritt 'bf3d-liga' / 'bf3d-liga-f'); Massaker gemischt (strolch 50 % Frauen)
 - Nackt-Kämpfe: abgelehnt (knappste Kleidung ist Bikini/Tanga bzw. Shorts)
 - Fehlt noch aus der alten Version: Sprung, Rolle, Feger
 - Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut; Töne (Stöhnen) klingen wie Minecraft-Dorfbewohner
@@ -52,7 +53,9 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
   - js/technik.js: Techniken `A` und Reichweiten `RE`
   - js/kampf.js: Angriff, Bewegung, Treffer, Block, K.o., stepF (Takt je Kämpfer), setFig
   - js/ki.js: Gegner-KI
-  - js/liga.js: Gegner-Liste `LIGA` (Aussehen + KI-Werte), Stufen, eigener Kämpfer (meiner)
+  - js/liga.js: Gegner-Listen `LIGEN.m`/`LIGEN.f` (Aussehen + KI-Werte), ligaL() = Liga des aktiven Slots, Stufen, eigener Kämpfer (meiner)
+  - js/slots.js: Kämpfer-Slots (Mann/Frau), SPIELERIN, slot(), sichern(), aktiv()
+  - js/auswahl.js: Kämpfer-Wahl vor dem Kampf, einsetzen(s) baut den Spieler neu
   - js/kamera.js: Kamera
   - js/teilchen.js: Schweiß/Staub/Blutspritzer
   - js/massaker.js: Massaker-Modus

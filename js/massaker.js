@@ -1,10 +1,10 @@
 // Massaker: Gegner kommen in Wellen von links und rechts, Waffen, viel Blut
-import{bau}from'./mensch.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{WAFFEN}from'./waffen.js';import{bewaffnen}from'./waffen.js';import{Wunden}from'./wunden.js';import*as snd from'./ton.js';import{R,S}from'./bild.js';import{bound,heal,hook,msg,stepF,strike,tag}from'./kampf.js';import{$,G,W,clamp,cs,rnd}from'./kern.js';import{ai}from'./ki.js';import{K,O0}from'./liga.js';import{sc}from'./menue.js';import{inp}from'./steuerung.js';import{drip,stepP}from'./teilchen.js';import{vs}from'./laden.js';
+import{bau}from'./mensch.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{WAFFEN}from'./waffen.js';import{bewaffnen}from'./waffen.js';import{Wunden}from'./wunden.js';import*as snd from'./ton.js';import{R,S}from'./bild.js';import{bound,heal,hook,msg,stepF,strike,tag}from'./kampf.js';import{$,G,W,clamp,cs,rnd}from'./kern.js';import{ai}from'./ki.js';import{K,O0}from'./liga.js';import{sc}from'./menue.js';import{inp}from'./steuerung.js';import{drip,stepP}from'./teilchen.js';import{vs}from'./laden.js';import{kaempferWahl}from'./auswahl.js';
 const MZ={on:0,lv:1,E:[],pool:[],left:0,kills:0,w:'faust',st:0,nt:0};
 const ZU=a=>a[Math.random()*a.length|0],rf=()=>'#'+[0,0,0].map(()=>((25+Math.random()*170)|0).toString(16).padStart(2,'0')).join('');
 const maxA=lv=>Math.min(3,1+Math.floor(lv/2)),zahl=lv=>3+2*lv;
 const mzBest=()=>+(localStorage.getItem('bf3d-mbest')||0);
-function strolch(){const f=Math.random()<.3;
+function strolch(){const f=Math.random()<.5;// gemischt: Männer und Frauen
  return{...O0,name:'s'+Math.random(),sex:f?'f':'m',muscle:rnd(.3,.95),weight:rnd(.2,.9),height:rnd(.35,.68),cup:rnd(.3,.7),face:rnd(0,7)|0,haut:rnd(0,6)|0,bart:f?0:rnd(0,3)|0,
   haare:ZU(f?['zopf','bob1','lang','flecht','messy','bobpony','bobrund']:['','short01','short02','short03','short04','messy','afro']),hairc:ZU(['#15100e','#3a2a20','#6a4a2a','#a3341c','#8a6a3a','#d8c49a']),
   brauen:ZU(['brow1','brow2','brow3','brow5','brow6']),augen:ZU(['eye1','eye2','eye3','eye4','eye6']),
@@ -41,6 +41,6 @@ async function mzStart(w){if(G.busy)return;G.busy=1;const v=vs(W.P1.f.d.name||'D
  try{await mzBau(1);await v.warte()}finally{G.busy=0}v.weg();if(!MZ.on)return mzWeg();G.mode='horde';G.t=0;G.slow=1;G.stop=0;$('ctl').hidden=false;$('n1').textContent=W.P1.f.d.name||'Du';mzLevel()}
 function mzAus(){if(!MZ.on)return;MZ.on=0;mzWeg();bewaffnen(W.P1.f,null);W.P1.waffe=null;W.P1.tg=null;W.P2.f.root.visible=true;$('hud').classList.remove('mz');$('en').textContent='Noch mal'}
 function mzHud(){sc($('b1').children[0],W.P1.lag/W.P1.max);sc($('b1').children[1],W.P1.hp/W.P1.max);sc($('g1').firstChild,W.P1.guard/100);W.P1.lag+=(W.P1.hp-W.P1.lag)*.05;$('tm').textContent=MZ.lv;if(MZ.on&&G.t>-50)$('mzi').textContent='Level '+MZ.lv+' · noch '+(MZ.left+MZ.E.filter(e=>!e.dead).length)+' · '+MZ.kills+' besiegt'}
-$('mz').onclick=()=>{$('menu').hidden=true;$('mzw').hidden=false;$('mzb').textContent=mzBest()?'Bestes Level: '+mzBest():'';$('mzl').innerHTML=Object.entries(WAFFEN).map(([k,w])=>`<button class="btn" data-w="${k}">${w.n}</button>`).join('')};
+$('mz').onclick=async()=>{if(!(await kaempferWahl('Massaker')))return;$('menu').hidden=true;$('mzw').hidden=false;$('mzb').textContent=mzBest()?'Bestes Level: '+mzBest():'';$('mzl').innerHTML=Object.entries(WAFFEN).map(([k,w])=>`<button class="btn" data-w="${k}">${w.n}</button>`).join('')};
 $('mzl').onclick=e=>{const w=e.target.dataset.w;if(w)mzStart(w)};$('mzx').onclick=()=>{$('mzw').hidden=true;$('menu').hidden=false};
 export{MZ,ZU,maxA,mzAus,mzBau,mzBest,mzHud,mzKo,mzLevel,mzSpawn,mzStart,mzStep,mzWeg,mzWerte,rf,strolch,zahl};
