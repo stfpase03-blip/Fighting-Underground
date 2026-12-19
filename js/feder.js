@@ -18,6 +18,12 @@ export class Feder{
  // Material bekommt Uniforms; ix = welche Federn die 4 Gewichte meinen (-1 = keine)
  // fl: je Feder 1 = Stoff (nur nach aussen), 0 = frei (Haare, Koerper wackelt)
  use(mat,ix,fl){const u={uFd:{value:[V(),V(),V(),V()]},uFo:{value:new T.Vector4(...fl)}};federMat(mat,u);this.U.push({u,ix});return u}
+ // Haare stoßen an den Körper: Kugeln (Radius so, dass die Haare in Ruhe außen liegen) im Vertex-Shader nach dem Skinning
+ kollision(mats,P){const K=this.K;if(!K.length)return;const n=P.length/3,R=K.map(k=>{let m=k.r;for(let i=0;i<n;i++){const d=Math.hypot(P[i*3]-k.c.x,P[i*3+1]-k.c.y,P[i*3+2]-k.c.z)-.004;if(d<m)m=d}return m>.025?m:0});
+  this.KU={value:K.map(()=>new T.Vector4())};this.KR=R;const NK=K.length,u=this.KU;
+  for(const m of mats){const old=m.onBeforeCompile,ok=m.customProgramCacheKey;m.onBeforeCompile=(s,r)=>{if(old)old(s,r);s.uniforms.uKs=u;
+   s.vertexShader='uniform vec4 uKs['+NK+'];\n'+s.vertexShader.replace('#include <project_vertex>',`for(int i=0;i<${NK};i++){vec4 k=uKs[i];vec3 d=transformed-k.xyz;float l=length(d);if(l<k.w&&l>1e-4)transformed=k.xyz+d*(k.w/l);}
+#include <project_vertex>`)};m.customProgramCacheKey=()=>'koll'+NK+(ok?ok.call(m):'');m.needsUpdate=true}}
  reset(){for(const s of this.S)s.on=false}
  mat(b){const f=this.f;return M.multiplyMatrices(f.bones[b].matrixWorld,f.skel.boneInverses[b])}
  tick(dt){if(!this.S.length)return;const f=this.f;
@@ -38,6 +44,7 @@ export class Feder{
   // Verschiebung in den Raum der Netze (Kinder von root)
   M3.setFromMatrix4(f.root.matrixWorld).invert();
   for(const s of this.S)s.d.copy(s.P).sub(s.A).applyMatrix3(M3);
+  if(this.KU){M.copy(f.root.matrixWorld).invert();this.K.forEach((k,i)=>{t1.copy(k.W).applyMatrix4(M);this.KU.value[i].set(t1.x,t1.y,t1.z,this.KR[i])})}
   for(const{u,ix}of this.U)for(let i=0;i<4;i++){const d=u.uFd.value[i];if(ix[i]>=0)d.copy(this.S[ix[i]].d);else d.set(0,0,0)}}
 }
 
@@ -60,9 +67,9 @@ export function kugeln(bp,bji,bjw,J,ix,par){const K=[],n=bp.length/3;
  return K}
 
 // Haare: Teile unter der Ohrhoehe oder weit vom Kopf weg haengen an 3 Federn (links, hinten, rechts)
-export function haarFedern(P,J,ix,S){const n=P.length/3,hb=ix.head,hj=J[hb],Hc=V().copy(hj).add(t1.set(0,.085,0)),fw=new Float32Array(n*4),acc=[V(),V(),V()],ws=[0,0,0];let mx=0;
+export function haarFedern(P,J,ix,S){const n=P.length/3,hb=ix.head,hj=J[hb],yN=J[ix.neck_01].y,Hc=V().copy(hj).add(t1.set(0,.085,0)),fw=new Float32Array(n*4),acc=[V(),V(),V()],ws=[0,0,0];let mx=0;
  for(let i=0;i<n;i++){const x=P[i*3]-Hc.x,y=P[i*3+1],z=P[i*3+2]-Hc.z,dist=Math.hypot(x,P[i*3+1]-Hc.y,z);
-  const h=Math.max(ss(0,.15,hj.y+.03-y),ss(.135,.26,dist));if(h<.01)continue;mx=Math.max(mx,h);
+  const h=Math.max(ss(0,.15,hj.y+.03-y),ss(.135,.26,dist))*(1-.75*ss(yN,yN-.1,y));if(h<.01)continue;mx=Math.max(mx,h);
   let wl=Math.max(0,x),wb=Math.max(0,-z)*1.2,wr=Math.max(0,-x);const sm=wl+wb+wr||1;const w=[wl/sm,wb/sm,wr/sm];
   for(let k=0;k<3;k++){fw[i*4+k]=h*w[k];const q=h*h*w[k]*w[k];acc[k].add(t1.set(P[i*3],P[i*3+1],P[i*3+2]).multiplyScalar(q));ws[k]+=q}}
  if(mx<.3)return null;const ix4=[-1,-1,-1,-1];

@@ -86,11 +86,11 @@ export function koerperGewichte(I3,W3,pm,bji,bjw){const n=I3.length/3,ji=new Uin
  return{ji,jw}}
 
 // Haare: lange Teile liegen auf Schultern, Ruecken und Brust (nicht im Koerper) und folgen unten dem Oberkoerper statt dem Kopf
-export function haarAuflegen(K,G,shell,P,ji,jw,J,ix){const n=P.length/3,yN=J[ix.neck_01][1],hd=ix.head,sp=ix.spine_03,nk=ix.neck_01,C=kand(G,P,.05),ji2=new Uint8Array(ji),jw2=new Uint8Array(jw);
- for(let i=0;i<n;i++){const y=P[i*3+1];if(y>yN+.03)continue;
+export function haarAuflegen(K,G,shell,P,ji,jw,J,ix,lift=true){const n=P.length/3,yN=J[ix.neck_01][1],hd=ix.head,sp=ix.spine_03,nk=ix.neck_01,C=kand(G,P,.05),ji2=new Uint8Array(ji),jw2=new Uint8Array(jw);
+ for(let i=0;i<n;i++){const y=P[i*3+1];if(y>yN+.07)continue;
   // nur Teile, die nah am Hals oder tiefer liegen
-  heben(K,shell,P,i,C,.005,1);
-  const t=Math.min(1,Math.max(0,(yN+.03-y)/.16)),tt=t*t*(3-2*t);if(tt<=0)continue;
+  if(lift&&y<=yN+.03)heben(K,shell,P,i,C,.005,1);
+  const t=Math.min(1,Math.max(0,(yN+.07-y)/.13)),tt=t*t*(3-2*t);if(tt<=0)continue;
   // Gewicht vom Kopf auf Hals und Brustwirbel verschieben
   const W={};for(let k=0;k<4;k++)if(jw[i*4+k])W[ji[i*4+k]]=(W[ji[i*4+k]]||0)+jw[i*4+k];const h=W[hd]||0;if(!h)continue;
   W[hd]=h*(1-tt);W[nk]=(W[nk]||0)+h*tt*.35;W[sp]=(W[sp]||0)+h*tt*.65;

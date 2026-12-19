@@ -22,3 +22,5 @@ Hautbilder Mann und Frau (young caucasian male2 / female): MakeHuman System Asse
 Kleidung, Tattoo-Motive: eigene Arbeit (Formen aus dem MakeHuman-Grundkörper geschnitten, Motive im Code gezeichnet)
 Bart-Maske a/bart.png: aus den MakeHuman-Hautbildern (CC0) berechnet (Unterschied glatt/Stoppeln/Bart)
 Tattoo-Motive (30) und Gesichtsnarben: eigene Arbeit, im Code gezeichnet. Eigene Bilder in TATTOO_LIBRARY nur mit freier Lizenz und hier eintragen
+
+Frisuren Buzz Cut, Fade, Undercut, Locken, Cornrows, Dreads, Dutt, Zwei Zöpfe, Hoher Pferdeschwanz, Irokese (js/frisur.js): selbst im Code erzeugt (Netze und Textur), keine fremden Dateien.
