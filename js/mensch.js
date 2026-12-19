@@ -38,6 +38,7 @@ const FIT={boxer:{s:.85,min:.003,it:12},mma:{s:.7,min:.0025,it:10,taut:1},jogger
  // Frauen eng und körperbetont, Männer lockerer
  ENG=['jeans','jogger','tank','shirt','mma'];
 // neue Punkte (z. B. Träger) an ein Teil hängen: Position neu, alles andere vom nächsten alten Punkt kopiert
+const sms=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 function dazu(pt,tr,n,gy){const m=tr.src.length,o={};for(const k of['uv','aux','ji','jw','buv']){const a=pt[k];if(!a){o[k]=a;continue}const s=a.length/n,b=new a.constructor((n+m)*s);b.set(a);for(let j=0;j<m;j++)for(let c=0;c<s;c++)b[(n+j)*s+c]=a[tr.src[j]*s+c];o[k]=b}
  o.jg=pt.jg.map(a=>{const b=new Float32Array(n+m);b.set(a);for(let j=0;j<m;j++)b[n+j]=a[tr.src[j]];return b});
  const p=new Float32Array((n+m)*3);p.set(pt.p);for(let j=0;j<m;j++){p[(n+j)*3]=tr.p[j*3];p[(n+j)*3+1]=tr.p[j*3+1]-gy;p[(n+j)*3+2]=tr.p[j*3+2]}o.p=p;
@@ -89,7 +90,7 @@ export async function bau(d){const HOOD=!!(d.oben&&d.oben.t=='hoodie'),HS=d.haar
   // Oberteile der Frau: eng, aber der Stoff spannt sich über den Busen (keine einzeln umwickelten Brüste)
   if(d.sex=='f'){if(HOSE.includes(k)||k=='mma'||k=='boxer')o.s*=k=='leggings'?1:.55;else if(OBEN.includes(k))o.s*=.7;if(ENG.includes(k)&&!OBEN.includes(k))o.taut=1}
   else if(f.it){o.s=Math.min(1.3,o.s*1.25);if(o.drape)o.drape*=1.2;o.min*=1.3}
-  const{P}=anpassen(KK,G,shell,KB(`k.${g}.i`),KB(`k.${g}.w`),KB(`k.${g}.o`),KB(`k.${g}.t`),KB(`k.${g}.aux`),o);if(HOSE.includes(k)){BU[k]=bundHoch(KK,G,P,PY,k=='leggings'?PY+.17:null,true,d.sex=='f'?.004:.006,KB(`k.${g}.t`));saum(KK,G,P,FY)}else if(k=='fshort'){BU[k]=bundHoch(KK,G,P,PY,null,true,.002,KB(`k.${g}.t`));SY[k]=Math.max(PY-.06,CR+.03);WG[k]=saum(KK,G,P,SY[k],.012);{const t0=KB(`k.${g}.t`),w=WG[k],q=[];for(let j=0;j<t0.length;j+=3)if(!(w[t0[j]]&&w[t0[j+1]]&&w[t0[j+2]]))q.push(t0[j],t0[j+1],t0[j+2]);anlegen(KK,G,P,q,.0022,SY[k],PY-.01)}}else if(k=='boxer'||k=='mma')bundHoch(KK,G,P,PY,null,false,d.sex=='f'?.004:.006,KB(`k.${g}.t`));if(k=='tank')TR[k]=traeger(KK,G,P,Math.max(.003,o.min));if(!EIGEN.includes(k)&&f.it)aufHaut(KK,G,P,Math.max(.0025,o.min));KP[k]=P;if(!SOLO.includes(k))schicht(KK,G,shell,P)}
+  const{P}=anpassen(KK,G,shell,KB(`k.${g}.i`),KB(`k.${g}.w`),KB(`k.${g}.o`),KB(`k.${g}.t`),KB(`k.${g}.aux`),o);if(HOSE.includes(k)){BU[k]=bundHoch(KK,G,P,PY,k=='leggings'?PY+.17:null,true,d.sex=='f'?.004:.006,KB(`k.${g}.t`));saum(KK,G,P,FY)}else if(k=='fshort'){BU[k]=bundHoch(KK,G,P,PY,null,true,.002,KB(`k.${g}.t`));{const y0=Math.max(PY-.06,CR+.03),yi=CR-.008;SY[k]=(x,z)=>yi+(y0-yi)*sms(.035,.1,Math.abs(x))}WG[k]=saum(KK,G,P,SY[k],.012);{const t0=KB(`k.${g}.t`),w=WG[k],q=[];for(let j=0;j<t0.length;j+=3)if(!(w[t0[j]]&&w[t0[j+1]]&&w[t0[j+2]]))q.push(t0[j],t0[j+1],t0[j+2]);anlegen(KK,G,P,q,.0022,SY[k],PY-.01)}}else if(k=='boxer'||k=='mma')bundHoch(KK,G,P,PY,null,false,d.sex=='f'?.004:.006,KB(`k.${g}.t`));if(k=='tank')TR[k]=traeger(KK,G,P,Math.max(.003,o.min));if(!EIGEN.includes(k)&&f.it)aufHaut(KK,G,P,Math.max(.0025,o.min));KP[k]=P;if(!SOLO.includes(k))schicht(KK,G,shell,P)}
  if(KP.schuhe)for(let i=1;i<KP.schuhe.length;i+=3)gy=Math.min(gy,KP.schuhe[i]);
  for(let i=1;i<v.length;i+=3)v[i]-=gy;for(const k in KP)for(let i=1;i<KP[k].length;i+=3)KP[k][i]-=gy;
  // Gelenke
@@ -99,9 +100,9 @@ export async function bau(d){const HOOD=!!(d.oben&&d.oben.t=='hoodie'),HS=d.haar
  const c={bones:I.bones,par:I.par,J,T:Tt,morphs:I.morphs,jig:WK.S},parts={},MO=mimik(B);
  // Koerper: verdeckte Dreiecke weglassen
  const nb=vi.length,bp=new Float32Array(nb*3);for(let i=0;i<nb;i++)for(let q=0;q<3;q++)bp[i*3+q]=v[vi[i]*3+q];
- const hide=new Uint8Array(bt.length/3);for(const[k]of kl){const h=KB(`k.${gk(k)}.hide`),ho=HOSE.includes(k);for(let i=0;i<hide.length;i++)if(h[i>>3]&(128>>(i&7))){if(SY[k]!=null&&Math.min(v[vi[bt[i*3]]*3+1],v[vi[bt[i*3+1]]*3+1],v[vi[bt[i*3+2]]*3+1])<SY[k]-gy+.025)continue;if(ho&&Math.min(v[vi[bt[i*3]]*3+1],v[vi[bt[i*3+1]]*3+1],v[vi[bt[i*3+2]]*3+1])<FY-gy+.05)continue;hide[i]=1}
+ const hide=new Uint8Array(bt.length/3);for(const[k]of kl){const h=KB(`k.${gk(k)}.hide`),ho=HOSE.includes(k);for(let i=0;i<hide.length;i++)if(h[i>>3]&(128>>(i&7))){if(SY[k]!=null&&Math.min(v[vi[bt[i*3]]*3+1],v[vi[bt[i*3+1]]*3+1],v[vi[bt[i*3+2]]*3+1])<SY[k]((v[vi[bt[i*3]]*3]+v[vi[bt[i*3+1]]*3]+v[vi[bt[i*3+2]]*3])/3,0)-gy+.025)continue;if(ho&&Math.min(v[vi[bt[i*3]]*3+1],v[vi[bt[i*3+1]]*3+1],v[vi[bt[i*3+2]]*3+1])<FY-gy+.05)continue;hide[i]=1}
   // Haut unter dem hochgezogenen Bund verdecken
-  const bu=BU[k];if(bu)for(let i=0;i<hide.length;i++){if(hide[i])continue;let ok=1;for(let c=0;c<3;c++){const q=vi[bt[i*3+c]]*3,y=v[q+1]+gy;if(y<(SY[k]!=null?Math.max(PY-.12,SY[k]+.03):PY-.12)||y>bu(v[q],v[q+2])-.035){ok=0;break}}if(ok)hide[i]=1}}
+  const bu=BU[k];if(bu)for(let i=0;i<hide.length;i++){if(hide[i])continue;let ok=1;for(let c=0;c<3;c++){const q=vi[bt[i*3+c]]*3,y=v[q+1]+gy;if(y<(SY[k]!=null?Math.max(PY-.12,SY[k](v[q],v[q+2])+.03):PY-.12)||y>bu(v[q],v[q+2])-.035){ok=0;break}}if(ok)hide[i]=1}}
  const t2=new Uint16Array(bt.length-hide.reduce((a,b)=>a+b,0)*3);for(let i=0,j=0;i<hide.length;i++)if(!hide[i]){t2[j++]=bt[i*3];t2[j++]=bt[i*3+1];t2[j++]=bt[i*3+2]}
  parts.body={p:bp,n:normals(bp,bt,vi),uv:A('body.uv'),ji:A('body.ji'),jw:A('body.jw'),t:t2,tAll:bt,mo:MO.map(m=>{const a=new Float32Array(nb*3);for(let i=0;i<nb;i++)for(let q=0;q<3;q++)a[i*3+q]=m[vi[i]*3+q];return a}),jg:WK.W.map(w=>{const a=new Float32Array(nb);for(let i=0;i<nb;i++)a[i]=w[vi[i]];return a})};
  // Aufgesetzte Kapuze aus der Kopfform (js/kapuze.js), Stoff wie der Hoodie

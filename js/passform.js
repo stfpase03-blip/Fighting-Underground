@@ -146,7 +146,7 @@ export function bundHoch(K,G,P,py,vorn,heben,enge,tri){const GW=new Map;const n=
  // neue Oberkante an einer Stelle (damit die Haut darunter verdeckt wird und nicht durchsticht)
  return(x,z)=>{const a=Math.atan2(x-xc,z-zc),t=obenA(a),hb=(1-Math.cos(a))/2,ziel=F+(H-F)*hb*hb*(3-2*hb);return heben===false?t:t+Math.max(0,Math.min(vorn!=null?.2:.09,ziel-t))}}
 // Hosenbeine enden über dem Fuß: alles unter yc+4 cm wird weich auf einen kurzen Saum zusammengeschoben
-export function saum(K,G,P,yc,h=.04){const n=P.length/3,weg=new Uint8Array(n);for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(y>=yc+h)continue;if(y<yc-.03)weg[i]=1;const u=yc+h-y,y2=yc+h-h*(1-Math.exp(-u/h));const f0=flaeche(K,G,x,y,z);legen(K,G,P,i,x,y2,z,f0?Math.max(.0025,Math.min(.02,f0[0])):.004)}return weg}
+export function saum(K,G,P,yf,h=.04){const n=P.length/3,weg=new Uint8Array(n),Y=typeof yf=='function'?yf:()=>yf;for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],yc=Y(x,z);if(y>=yc+h)continue;if(y<yc-.03)weg[i]=1;const u=yc+h-y,y2=yc+h-h*(1-Math.exp(-u/h));const f0=flaeche(K,G,x,y,z);legen(K,G,P,i,x,y2,z,f0?Math.max(.0025,Math.min(.02,f0[0])):.004)}return weg}
 
 // Nichts verschwindet in der Haut: Abstand zur echten (nicht geglätteten) Körperfläche prüfen und Punkte, die zu tief liegen, nach außen schieben.
 // Wichtig für Träger auf Schultern und Schlüsselbein, die sonst im Körper verschwinden
@@ -177,16 +177,16 @@ export function traeger(K,G,P,g){const n=P.length/3,tmp=[],out={p:[],t:[],src:[]
  return out}
 // Kurze Shorts der Frau: Stoff liegt auf der echten Haut (Pobacken und Gesäßfalte bleiben sichtbar), Saum glatt und gerade.
 // t = Dreiecke ohne die weggeschnittenen Beine, yc = Saumhöhe, ytop = ab hier oben bleibt der Bund wie er ist
-export function anlegen(K,G,P,t,gap,yc,ytop){const v=K.v,N=K.N,n=P.length/3,tmp=[],S=Array.from({length:n},()=>new Set),E=new Map,on=new Uint8Array(n);
+export function anlegen(K,G,P,t,gap,yf,ytop){const Y=typeof yf=='function'?yf:()=>yf;const v=K.v,N=K.N,n=P.length/3,tmp=[],S=Array.from({length:n},()=>new Set),E=new Map,on=new Uint8Array(n);
  for(let k=0;k<t.length;k+=3)for(let c=0;c<3;c++){const a=t[k+c],b=t[k+(c+1)%3];S[a].add(b);S[b].add(a);on[a]=1;const key=a<b?a*n+b:b*n+a;E.set(key,(E.get(key)||0)+1)}
  // Randkanten unten = Saum
- const rd=new Uint8Array(n),RN=Array.from({length:n},()=>[]);for(const[key,c]of E)if(c==1){const a=Math.floor(key/n),b=key%n;if(P[a*3+1]<yc+.04&&P[b*3+1]<yc+.04){rd[a]=rd[b]=1;RN[a].push(b);RN[b].push(a)}}
- for(let i=0;i<n;i++)if(rd[i])P[i*3+1]=yc;
+ const rd=new Uint8Array(n),RN=Array.from({length:n},()=>[]);for(const[key,c]of E)if(c==1){const a=Math.floor(key/n),b=key%n;if(P[a*3+1]<Y(P[a*3],P[a*3+2])+.04&&P[b*3+1]<Y(P[b*3],P[b*3+2])+.04){rd[a]=rd[b]=1;RN[a].push(b);RN[b].push(a)}}
+ for(let i=0;i<n;i++)if(rd[i])P[i*3+1]=Y(P[i*3],P[i*3+2]);
  const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},T=new Float32Array(n*3);
  for(let it=0;it<6;it++){
   // glätten: Saum nur entlang des Saums, Rest mit allen Nachbarn
   for(let i=0;i<n;i++){const q=i*3,w=sm(ytop,ytop-.04,P[q+1]);T[q]=P[q];T[q+1]=P[q+1];T[q+2]=P[q+2];if(!on[i]||!w)continue;const nb=rd[i]?RN[i]:[...S[i]];if(!nb.length)continue;let x=0,y=0,z=0;for(const j of nb){x+=P[j*3];y+=P[j*3+1];z+=P[j*3+2]}const k=1/nb.length,l=(rd[i]?.5:.3)*w;
-   T[q]+=(x*k-P[q])*l;T[q+1]+=(y*k-P[q+1])*l;T[q+2]+=(z*k-P[q+2])*l;if(rd[i])T[q+1]=yc}
+   T[q]+=(x*k-P[q])*l;T[q+1]+=(y*k-P[q+1])*l;T[q+2]+=(z*k-P[q+2])*l;if(rd[i])T[q+1]=Y(T[q],T[q+2])}
   P.set(T);
   // auf die Haut legen; nach innen nur hinten (in die Gesäßfalte), vorne nicht in die Leiste ziehen
   for(let i=0;i<n;i++){const q=i*3,x=P[q],y=P[q+1],z=P[q+2],w=sm(ytop,ytop-.04,y);if(!on[i]||!w)continue;G.um(x,y,z,.08,tmp);let W=0,h=0,nx=0,ny=0,nz=0;
