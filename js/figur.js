@@ -46,11 +46,11 @@ const RO=[.42,.8,.88,.86,.88,.85,.9,.4,.62,.9,.5,.85,.22,.3];
 // Stoff-Glanz (Sheen): weicher Schimmer an den Kanten wie bei echten Fasern; Leder, Schuhe, Handschuhe ohne
 const SHEEN=[.3,.15,.2,.12,.18,.15,.22,0,0,.12,0,.12,0,0];
 export function kleidMat(key,c,c2,fab,fal,su){
- const k=KM[key],sh=SHEEN[k],m=new(sh?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:c,normalMap:fal,normalScale:new T.Vector2(.9,.9),roughnessMap:fab,roughness:RO[k],side:T.DoubleSide});if(sh){m.sheen=sh;m.sheenRoughness=.75;m.sheenColor=new T.Color(c).lerp(new T.Color(1,1,1),.1)}m.defines={USE_UV:''};if(k==12)m.metalness=.85;
+ const k=KM[key],sh=SHEEN[k],m=new(sh?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:c,normalMap:fal,normalScale:new T.Vector2(.9,.9),roughnessMap:fab,roughness:RO[k],side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});if(sh){m.sheen=sh;m.sheenRoughness=.75;m.sheenColor=new T.Color(c).lerp(new T.Color(1,1,1),.1)}m.defines={USE_UV:''};if(k==12)m.metalness=.85;
  const u={uC2:{value:new T.Color(c2)},uK:{value:k},uFa:{value:FAL[key]??1},uKn:{value:[0,1,2,3,4].includes(k)&&key!='gijacke'?.44:.29},uDmg:su?su.uDmg:{value:blank},uTat:su?su.uTat:{value:blank},uTone:su?su.uTone:{value:new T.Vector3(1,1,1)},uSkin:{value:su?su.map:blank}};m.userData.u=u;
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
-  s.vertexShader='attribute vec2 aux,buv;varying vec2 vU,vA,vBu;varying vec3 vB;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvU=uv;vA=aux;vB=position;vBu=buv;');
-  s.fragmentShader=`uniform vec3 uC2,uTone;uniform int uK;uniform float uFa,uKn;uniform sampler2D uDmg,uTat,uSkin;varying vec2 vU,vA,vBu;varying vec3 vB;vec3 tonF(vec3 c,vec3 t){float l=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(l)*vec3(1.06,.98,.93),clamp(1.-t.g,0.,1.)*.75);return c*pow(t,vec3(2.2));}
+  s.vertexShader='attribute vec2 aux,buv;varying vec2 vU,vA,vBu,vCS;varying vec3 vB;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvU=uv;vA=aux;vB=position;vBu=buv;vCS=vec2(cos(uv.x*6.2832),sin(uv.x*6.2832));');
+  s.fragmentShader=`uniform vec3 uC2,uTone;uniform int uK;uniform float uFa,uKn;uniform sampler2D uDmg,uTat,uSkin;varying vec2 vU,vA,vBu,vCS;varying vec3 vB;vec3 tonF(vec3 c,vec3 t){float l=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(l)*vec3(1.06,.98,.93),clamp(1.-t.g,0.,1.)*.75);return c*pow(t,vec3(2.2));}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 pnA(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=normalize(dFdx(sp)),sy=normalize(dFdy(sp)),r1=cross(sy,sn),r2=cross(sn,sx);float de=dot(sx,r1)*fd;return normalize(abs(de)*sn-sign(de)*(dH.x*r1+dH.y*r2));}
@@ -58,7 +58,7 @@ float bnd(float d,float w){float f=fwidth(d)+1e-4;return smoothstep(w+f,w-f,d);}
 float lin(float d,float w){float f=fwidth(d)+1e-4;return smoothstep(w+f,w-f*.5,abs(d));}
 float rib(float x,float k){float f=fwidth(x*k)+1e-3;return sin(x*k)*clamp(1.-f*.6,0.,1.);}
 `+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
- float rM=1.,hh=0.;vec3 col=diffuseColor.rgb;float top=vA.x,end=vA.y,FA=uFa*(.3+.9*(1.-smoothstep(0.,.14,end))+.9*exp(-pow((vU.y+uKn)/.1,2.))+.4*(1.-smoothstep(0.,.1,top))),out_=cos(vU.x*6.2832)*sign(-vB.x),front=1.-smoothstep(.0,.12,abs(fract(vU.x)-.25));
+ float rM=1.,hh=0.;vec3 col=diffuseColor.rgb;float top=vA.x,end=vA.y,FA=uFa*(.3+.9*(1.-smoothstep(0.,.14,end))+.9*exp(-pow((vU.y+uKn)/.1,2.))+.4*(1.-smoothstep(0.,.1,top))),out_=normalize(vCS+1e-5).x*sign(-vB.x),front=1.-smoothstep(.0,.12,acos(clamp(normalize(vCS+1e-5).y,-1.,1.))/6.2832);
  if(uK==0){float wb=bnd(top,.075),hm=bnd(end,.022),st=step(.93,abs(out_))*(1.-wb);col=mix(col,uC2,max(max(wb,hm),st));hh=wb*rib(top,700.)*.4+lin(end-.022,.0015)*.5;rM=mix(1.,1.6,wb);}
  else if(uK==1){float wb=bnd(top,.05),pn=smoothstep(.7,.74,out_);col=mix(col,uC2,max(pn,wb));hh=lin(out_-.72,.006)*.6+lin(end-.015,.0012)*.5+wb*rib(top,600.)*.3;}
  else if(uK==2){float cf=bnd(end,.07),wb=bnd(top,.05),st=smoothstep(.965,.975,out_);col=mix(col,uC2,st);col*=mix(1.,.93,max(cf,wb));hh=max(cf,wb)*rib(vU.x,700.)*.5;}
@@ -79,7 +79,7 @@ float rib(float x,float k){float f=fwidth(x*k)+1e-3;return sin(x*k)*clamp(1.-f*.
   float tr=(max(d0.b,.85*dx.b)*1.2+pow(d0.r,3.)*.35)*(.5+tn),hole=smoothstep(.6,.64,tr),fray=smoothstep(.45,.6,tr)-hole;
   col=mix(col,col*1.3+.06,fray*.7);hh+=fray*.5*sin(vB.x*3000.+vB.y*2000.);
   if(hole>.5){if(!gl_FrontFacing)discard;vec3 sk=tonF(texture(uSkin,vBu).rgb,uTone)*(1.-texture(uTat,vBu).rgb*.9);sk=mix(sk,sk*vec3(.55,.06,.05),smoothstep(.1,.5,d0.a));sk=mix(sk,vec3(.07,.003,.003),smoothstep(.55,.85,d0.b));col=sk;rM=.55;hh=0.;}}
- if(!gl_FrontFacing)col*=.35;diffuseColor.rgb=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*rM,.05,1.);')
+ if(!gl_FrontFacing)col*=.6;diffuseColor.rgb=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*rM,.05,1.);')
    .replace('#include <normal_fragment_maps>','vec3 nG=normal;\n#include <normal_fragment_maps>\n normal=normalize(mix(nG,normal,clamp(FA,0.,1.)));normal=pnA(-vViewPosition,normal,vec2(dFdx(hh),dFdy(hh))*.9,faceDirection);')};
  return m}
 export class Figur{

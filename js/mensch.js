@@ -1,6 +1,6 @@
 // Mensch: setzt aus dem Baukasten einen Kaempfer nach Wunsch zusammen (Koerper, Gesicht, Haut, Haare, Kleidung)
 import{Figur,pack}from'./figur.js';
-import{wackel}from'./feder.js';import{kapuzeAuf}from'./kapuze.js';
+import{wackel}from'./feder.js';import{rand,abstand,schneide,glaette,wulst}from'./kante.js';import{kapuzeAuf}from'./kapuze.js';
 import{glatt,koerperNormalen,Gitter,anpassen,schicht,koerperGewichte,haarAuflegen,bundHoch,saum,aufHaut,traeger,anlegen,randGlatt}from'./passform.js';
 const ARR={float32:Float32Array,int8:Int8Array,uint8:Uint8Array,uint16:Uint16Array};
 let BK=null;
@@ -44,6 +44,28 @@ const FIT={boxer:{s:.85,min:.003,it:12},mma:{s:.7,min:.0025,it:10,taut:1},jogger
  ENG=['jeans','jogger','tank','shirt','mma'];
 // neue Punkte (z. B. Träger) an ein Teil hängen: Position neu, alles andere vom nächsten alten Punkt kopiert
 const sms=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+// Teile ohne Kantenpflege (Schuhe, Hände, Gürtel, Bänder) und Abstand, ab dem die Haut unter dem Stoff weg darf
+const ROH=['schuhe','bandage','handschuh','guertel','gende','kapuze','kragen','bhband','bband'],TRIM=.012,TRIMM=['shirt','hoodie','leder','gijacke'];
+// Kanten: Saum (weg) weglassen, Schnitte (cut) genau an einer weichen Linie schneiden, Rand glätten (keine Treppen), Stoffdicke dran
+function kante(pt,o){const{n,I3,W3,v,NB,gy,COV}=o,m=pt.p.length/3,src=[];for(let i=0;i<m;i++)src.push(i<n?i:o.src?o.src[i-n]:-1);
+ const fld=fn=>{const N=pt.p.length/3,f=new Float32Array(N);for(let i=0;i<N;i++)f[i]=fn(i);return f};
+ const unten=new Uint8Array(m);if(o.weg){const w=o.weg,t=pt.t,q=[];for(let j=0;j<t.length;j+=3)if(!(w[t[j]]&&w[t[j+1]]&&w[t[j+2]]))q.push(t[j],t[j+1],t[j+2]);else for(let c=0;c<3;c++)unten[t[j+c]]=1;pt={...pt,t:new Uint32Array(q)}}
+ // Oberteile mit Ärmeln: Halsloch folgt dem groben Körpernetz (Treppe). Rand erst glätten, dann TRIM daneben sauber schneiden
+ if(TRIMM.includes(gk(o.k))){const Q=new Float32Array(pt.p),R=rand(pt.t,m);glaette(Q,pt.t,25,.5);const d=abstand(pt.p,R,m,null,Q);pt=schneide(pt,src,fld(i=>i<m?d[i]-TRIM:1))}
+ if(o.cut){const c=new Float32Array(13380),c2=new Float32Array(13380),{bt,vi}=o;for(let q=0;q<13380;q++)c[q]=o.cut[q];
+  // Schnitt weich machen (Nachbarn mitteln), dann bei 0.5 schneiden: glatte Linie statt Treppe
+  for(let it=0;it<3;it++){c2.fill(0);const cn=new Float32Array(13380);for(let i=0;i<bt.length;i+=3)for(let a=0;a<3;a++){const p=vi[bt[i+a]];for(let b=0;b<3;b++){c2[p]+=c[vi[bt[i+b]]];cn[p]++}}for(let q=0;q<13380;q++)if(cn[q])c[q]=c2[q]/cn[q]}
+  pt=schneide(pt,src,fld(i=>{const s=src[i];if(s<0)return 1;let x=0;for(let a=0;a<3;a++)x+=W3[s*3+a]*c[I3[s*3+a]];return .5-x}))}
+ glaette(pt.p,pt.t,20,.5);
+ // Abstand zum neuen Rand: Bänder im Stoff (aux) und Haut-Deckung
+ const N=pt.p.length/3,R=rand(pt.t,N),ax=pt.aux,top=e=>!unten[e[0]]&&ax[e[0]*2]<=ax[e[0]*2+1],dT=abstand(pt.p,R,N,top),dE=abstand(pt.p,R,N,e=>!top(e)),dA=new Float32Array(N);
+ for(let i=0;i<N;i++){ax[i*2]=Math.min(dT[i],ax[i*2]);ax[i*2+1]=Math.min(dE[i],ax[i*2+1]);dA[i]=Math.min(dT[i],dE[i])}
+ // nächste Hautstelle (wo der Stoff jetzt liegt): Richtung von der Haut weg und Luft bis zur Haut
+ const tmp=[],nah=i=>{const x=pt.p[i*3],y=pt.p[i*3+1],z=pt.p[i*3+2];o.GB.um(x,y,z,.08,tmp);let b=-1,bd=1e9;for(const j of tmp){const dx=v[j*3]-x,dy=v[j*3+1]-y,dz=v[j*3+2]-z,e=dx*dx+dy*dy+dz*dz;if(e<bd){bd=e;b=j}}return b};
+ const nrm=i=>{const q=nah(i);return q<0?[0,1,0]:[NB[q*3],NB[q*3+1],NB[q*3+2]]},luft=i=>{const q=nah(i);if(q<0)return .01;let d=0;for(let c=0;c<3;c++)d+=(pt.p[i*3+c]-v[q*3+c])*NB[q*3+c];return Math.max(0,d)};
+ // Haut-Deckung: Abstand zum Rand minus Sicherheit (lockerer Stoff: man sieht tiefer hinein)
+ const dk=new Float32Array(N);for(let i=0;i<N;i++)dk[i]=dA[i]-(.008+3*Math.min(luft(i),.009));COV.push({p:new Float32Array(pt.p.subarray(0,N*3)),d:dk,G:new Gitter(pt.p,N,.03)});
+ return wulst(pt,src,nrm,luft)}
 function dazu(pt,tr,n,gy){const m=tr.src.length,o={};for(const k of['uv','aux','ji','jw','buv']){const a=pt[k];if(!a){o[k]=a;continue}const s=a.length/n,b=new a.constructor((n+m)*s);b.set(a);for(let j=0;j<m;j++)for(let c=0;c<s;c++)b[(n+j)*s+c]=a[tr.src[j]*s+c];o[k]=b}
  o.jg=pt.jg.map(a=>{const b=new Float32Array(n+m);b.set(a);for(let j=0;j<m;j++)b[n+j]=a[tr.src[j]];return b});
  const p=new Float32Array((n+m)*3);p.set(pt.p);for(let j=0;j<m;j++){p[(n+j)*3]=tr.p[j*3];p[(n+j)*3+1]=tr.p[j*3+1]-gy;p[(n+j)*3+2]=tr.p[j*3+2]}o.p=p;
@@ -127,11 +149,15 @@ export async function bau(d){const HOOD=!!(d.oben&&d.oben.t=='hoodie'),HS=d.haar
  const pm=new Int32Array(13380).fill(-1);for(let i=0;i<nb;i++)if(vi[i]<13380&&pm[vi[i]]<0)pm[vi[i]]=i;const bji=A('body.ji'),bjw=A('body.jw');
  // Koerper-UV fuer jeden Stoffpunkt: Blut, Schmutz und Risse aus der Wundenschicht liegen genau ueber der Haut
  const TM=new Map(),buv=A('body.uv');for(let i=0;i<bt.length/3;i++)TM.set(vi[bt[i*3]]*268435456+vi[bt[i*3+1]]*16384+vi[bt[i*3+2]],i);
+ const COV=[],GB=new Gitter(v,13380,.03);
  for(const[k,o]of kl){const P=KP[k],t=KB(`k.${gk(k)}.t`),I3=KB(`k.${gk(k)}.i`),W3=KB(`k.${gk(k)}.w`),n=I3.length/3,bu=new Float32Array(n*2);
   for(let i=0;i<n;i++){const tr=TM.get(I3[i*3]*268435456+I3[i*3+1]*16384+I3[i*3+2]);if(tr===undefined)continue;for(let c=0;c<3;c++){const m=bt[tr*3+c];bu[i*2]+=W3[i*3+c]*buv[m*2];bu[i*2+1]+=W3[i*3+c]*buv[m*2+1]}}
   const jg=WK.W.map(w=>{const a=new Float32Array(n);for(let i=0;i<n;i++)for(let c=0;c<3;c++)a[i]+=W3[i*3+c]*(w[I3[i*3+c]]||0);return a});
   const sw=EIGEN.includes(k)?{ji:KB(`k.${gk(k)}.ji`),jw:KB(`k.${gk(k)}.jw`)}:koerperGewichte(I3,W3,pm,bji,bjw);
-  let pt={jg,p:P,uv:KB(`k.${gk(k)}.uv`),aux:KB(`k.${gk(k)}.aux`),ji:sw.ji,jw:sw.jw,t,buv:bu};if(TR[k]&&TR[k].src.length)pt=dazu(pt,TR[k],n,gy);if(CW[k]){const w=CW[k],q=[];for(let j=0;j<pt.t.length;j+=3)if((w[pt.t[j]]|0)+(w[pt.t[j+1]]|0)+(w[pt.t[j+2]]|0)<2)q.push(pt.t[j],pt.t[j+1],pt.t[j+2]);pt.t=new Uint32Array(q)}if(WG[k]){const w=WG[k],q=[];for(let j=0;j<t.length;j+=3)if(!(w[t[j]]&&w[t[j+1]]&&w[t[j+2]]))q.push(t[j],t[j+1],t[j+2]);pt.t=new Uint32Array(q)}
+  let pt={jg,p:P,uv:KB(`k.${gk(k)}.uv`),aux:KB(`k.${gk(k)}.aux`),ji:sw.ji,jw:sw.jw,t,buv:bu};if(TR[k]&&TR[k].src.length)pt=dazu(pt,TR[k],n,gy);if(!ROH.includes(gk(k)))pt=kante(pt,{k,n,src:TR[k]&&TR[k].src,I3,W3,v,NB,gy,COV,cut:CB[k],weg:WG[k],bt,vi,GB});
   parts[k]={...pt,n:normals(pt.p,pt.t),kind:KIND[k]||k,c:hex(o.c),c2:hex(k=="leggings"||k=="fshort"?o.c:o.c2||o.c)}}
+ // Haut nur weg, wo Stoff sie sicher deckt: nächster Stoffpunkt (wo der Stoff jetzt liegt) weit genug vom Rand
+ {const cv=new Float32Array(13380).fill(-9),tmp=[],deck=q=>{if(cv[q]>-5)return cv[q];let m=-1;const x=v[q*3],y=v[q*3+1],z=v[q*3+2];for(const C of COV){C.G.um(x,y,z,.07,tmp);let b=-1,bd=1e9;for(const j of tmp){const dx=C.p[j*3]-x,dy=C.p[j*3+1]-y,dz=C.p[j*3+2]-z,e=dx*dx+dy*dy+dz*dz;if(e<bd){bd=e;b=j}}if(b>=0&&C.d[b]>m)m=C.d[b]}return cv[q]=m};
+ let h=0;for(let i=0;i<hide.length;i++)if(hide[i]&&Math.min(deck(vi[bt[i*3]]),deck(vi[bt[i*3+1]]),deck(vi[bt[i*3+2]]))<0)hide[i]=0;else h+=hide[i];const t3=new Uint16Array(bt.length-h*3);for(let i=0,j=0;i<hide.length;i++)if(!hide[i]){t3[j++]=bt[i*3];t3[j++]=bt[i*3+1];t3[j++]=bt[i*3+2]}parts.body.t=t3}
  const f=await Figur.make(c,parts,{skin:d.sex=='f'?'frau':'mann'+(d.bart??1),eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!HS,hairTex:'haar_'+d.haare,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1],bartc:d.bartc});
  f.skin.userData.u.uSweat.value=d.glanz??.25;f.d=d;f.sole=KP.schuhe?1:0;return f}
