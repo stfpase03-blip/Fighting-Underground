@@ -14,12 +14,17 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
   - [x] Nichts sticht durch: Schichten (Schuhe < Hose < Oberteil < Gürtel), äußere Teile mindestens 3 mm über inneren (in mensch.js vor heft)
   - [x] Stoff bekommt Körper-UV (`buv`) und liest die Wundenschicht: Blut zieht in den Stoff, Risse an Platzwunden zeigen Haut, Schmutz (Kanal g) beim Liegen am Boden auf Haut und Stoff
 - [x] Runde nach Schritt 4 (Wunsch des Nutzers): Ruhe-Haltung ruhig (calm() in kaempfer.js, im Editor fast still); Kleidung sitzt wie Stoff (js/passform.js); neue Körper-Regler "Form" (b.*); Bikini und Slip; Frauenkörper wackelt mit (wackel() in feder.js); Haare liegen auf Schultern/Rücken
-- [x] Runde 2 nach Schritt 4: Bikini-Band rund um den Körper, Bikinihose (slip) und Tanga aus dem Körpernetz geschnitten (unterteil() in kleider.py, sitzt starr wie Haut, it:0); Grafik-Schalter Echt/Comic (js/grafik.js); schärfer (Auflösung sinkt nicht mehr unter 70 %, Schatten 2048); Training (kein Leben, keine Zeit); 8 Gegner der Reihe nach (LIGA in spiel.js, Stand in localStorage 'bf3d-liga', danach von vorn und stärker)
-- [x] Massaker-Modus (Wunsch des Nutzers): Waffe wählen (Fäuste, Schlagring, Schlagstock, Messer; js/waffen.js, an beiden Handknochen), Gegner kommen in Wellen von links und rechts, Level werden länger und härter, ab Level 3 haben Gegner auch Waffen; viel mehr Blut, Messer schneidet (schnitt() in wunden.js), Blutlachen unter Besiegten. Code: Abschnitt "Massaker" in spiel.js (MZ, mzStep, mzBau: 2-4 zufällige Gegner je Level, wiederverwendet), bestes Level in localStorage 'bf3d-mbest'
+- [x] Runde 2 nach Schritt 4: Bikini-Band rund um den Körper, Bikinihose (slip) und Tanga aus dem Körpernetz geschnitten (unterteil() in kleider.py, sitzt starr wie Haut, it:0); Grafik-Schalter Echt/Comic (js/grafik.js); schärfer (Auflösung sinkt nicht mehr unter 70 %, Schatten 2048); Training (kein Leben, keine Zeit); 8 Gegner der Reihe nach (LIGA in liga.js, Stand in localStorage 'bf3d-liga', danach von vorn und stärker)
+- [x] Massaker-Modus (Wunsch des Nutzers): Waffe wählen (Fäuste, Schlagring, Schlagstock, Messer; js/waffen.js, an beiden Handknochen), Gegner kommen in Wellen von links und rechts, Level werden länger und härter, ab Level 3 haben Gegner auch Waffen; viel mehr Blut, Messer schneidet (schnitt() in wunden.js), Blutlachen unter Besiegten. Code: js/massaker.js (MZ, mzStep, mzBau: 2-4 zufällige Gegner je Level, wiederverwendet), bestes Level in localStorage 'bf3d-mbest'
 - Nackt-Kämpfe: abgelehnt (knappste Kleidung ist Bikini/Tanga bzw. Shorts)
 - Fehlt noch aus der alten Version: Sprung, Rolle, Feger
 - Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut; Töne (Stöhnen) klingen wie Minecraft-Dorfbewohner
 - Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff); dunkle Hauttöne nur per Faktor aus heller Haut
+
+## Spar-Regeln (verbindlich für alle Sessions)
+1. Arbeite immer im sparsamen Modus und lies niemals das gesamte Projekt neu ein, sondern nur die einzelne Datei, die für die aktuelle Aufgabe nötig ist. Welche Datei das ist, steht unten unter "Aufbau".
+2. Gib am Ende jeder Antwort nur eine kurze Zusammenfassung in 3 Stichpunkten statt langer Erklärungen, um Tokens und Guthaben zu sparen.
+3. Nur gezielt die betroffene kleine Datei lesen und bearbeiten (grep statt ganze Dateien, wenn ein Name gesucht wird).
 
 ## Feste Regeln
 - Nur erwachsene Kämpfer (`body()` in werkzeug/mh.py verlangt age >= .5)
@@ -31,11 +36,24 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - index.html: Menü, Anzeigen, Tasten
 - js/figur.js: lädt Körper, Haut, Haare, Hose, Bewegungen
 - js/kaempfer.js: Bewegungen mischen, Füße setzen, Zielen, Treffer-Federn, Ragdoll
-- js/spiel.js: Regeln, Techniken (`A`), Gegner-KI, Gegner-Liste `LIGA` (Aussehen + KI-Werte), Training, Kamera, Steuerung
+- Spiel (früher alles in spiel.js, jetzt aufgeteilt; gemeinsame Werte liegen in `W` aus kern.js: W.P1, W.P2, W.H, W.BD, W.FOE, W.time, W.touch):
+  - js/kern.js: Helfer ($, clamp, rnd, V), W, G (Spielmodus), cs (Kamerawerte)
+  - js/bild.js: Renderer, Szene S, Kamera cam, Comic-Umschalter GR (hier Grafik-Einstellungen)
+  - js/spiel.js: Start (lädt alles), update() je Takt, Hauptschleife, Bildgröße/Qualität
+  - js/technik.js: Techniken `A` und Reichweiten `RE`
+  - js/kampf.js: Angriff, Bewegung, Treffer, Block, K.o., stepF (Takt je Kämpfer), setFig
+  - js/ki.js: Gegner-KI
+  - js/liga.js: Gegner-Liste `LIGA` (Aussehen + KI-Werte), Stufen, eigener Kämpfer (meiner)
+  - js/kamera.js: Kamera
+  - js/teilchen.js: Schweiß/Staub/Blutspritzer
+  - js/massaker.js: Massaker-Modus
+  - js/menue.js: Menü, HUD, Runden, Kampf/Training/Editor starten, Knöpfe
+  - js/zeigen.js: "Bewegungen ansehen"
+  - js/steuerung.js: Steuerkreuz, Knöpfe, Tastatur
 - js/halle.js: Kampfplatz und Licht
 - js/waffen.js: Waffen (WAFFEN: Schaden, Reichweite, Schnitt, Blut) und Modelle in der Faust
 - js/grafik.js: Comic-Look (Bild in Zwischenspeicher, Umrisse aus Tiefe, Farbstufen), Wahl in localStorage 'bf3d-grafik'
-- js/feder.js: Federpunkte für Haare und Stoff (Pendel, Kugeln am Körper, Boden), Verschiebung im Vertex-Shader (Attribut `fw`, Uniform `uFd`, `uFo` = Stoff-Federn nie nach innen); wackel(): Brust/Po wackeln bei Frauen; Federn baut figur.js, Takt in spiel.js
+- js/feder.js: Federpunkte für Haare und Stoff (Pendel, Kugeln am Körper, Boden), Verschiebung im Vertex-Shader (Attribut `fw`, Uniform `uFd`, `uFo` = Stoff-Federn nie nach innen); wackel(): Brust/Po wackeln bei Frauen; Federn baut figur.js, Takt in spiel.js/massaker.js
 - js/passform.js: passt Kleidung beim Bauen an den Körper an (geglätteter Körper als Fläche, Stoff gespannt oder locker, Oberteile fallen vom Busen, Schichten, Haut-Gewichte vom Körper); haarAuflegen schiebt Haare nach außen und lässt sie mit Hals/Rücken gehen. Werte je Teil: FIT in mensch.js
 - js/wunden.js: Wundenschicht der Haut (r Fleck, g Schmutz, b Platzwunde, a Blut); Stoff liest sie über Körper-UV `buv` (Blut, Schmutz, Risse), gemalt im Ruhe-Koerper; Schwellungen als 8 Punkte (uSw) die Haut, Brauen, Wimpern und Haare nach aussen woelben; Blutspuren wachsen, tropfen vom Kinn, laufen auf die Brust; Blut auf Faust/Fuss des Schlaegers; Boden: Blutstropfen. Heilt bei neuem Kampf, bleibt zwischen Runden
 - js/ton.js: alle Toene mit Web Audio erzeugt (keine Dateien), Ton an/aus im Menue und in der Pause
