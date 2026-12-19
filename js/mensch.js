@@ -1,7 +1,7 @@
 // Mensch: setzt aus dem Baukasten einen Kaempfer nach Wunsch zusammen (Koerper, Gesicht, Haut, Haare, Kleidung)
 import{Figur,pack}from'./figur.js';
 import{wackel}from'./feder.js';
-import{glatt,koerperNormalen,Gitter,anpassen,schicht,koerperGewichte,haarAuflegen,bundHoch,saum}from'./passform.js';
+import{glatt,koerperNormalen,Gitter,anpassen,schicht,koerperGewichte,haarAuflegen,bundHoch,saum,aufHaut,traeger}from'./passform.js';
 const ARR={float32:Float32Array,int8:Int8Array,uint8:Uint8Array,uint16:Uint16Array};
 let BK=null;
 const AC=(I,B)=>n=>{const[o,l,t]=I.a[n];return new ARR[t](B,o,l)};
@@ -12,8 +12,8 @@ const HC={};const haar=n=>HC[n]||(HC[n]=pack('haar_'+n).then(([i,b])=>({I:i,A:AC
 // Auswahl im Editor
 const ORD=['bandage','handschuh','schuhe','bh','bikini','slip','tanga','leggings','boxer','mma','jogger','jeans','gihose','bhband','bband','tank','shirt','hoodie','leder','gijacke','guertel','gende','kapuze','kragen'],SOLO=['gende','kapuze','kragen'],EIGEN=['gende','kapuze','kragen'];
 export const WAHL={
- unten:[['boxer','Boxershorts'],['slip','Bikinihose / Slip'],['tanga','Tanga'],['mma','MMA-Shorts'],['jogger','Jogginghose'],['jeans','Jeans'],['gihose','Kampfsporthose'],['leggings','Leggings']],
- oben:[['','Nichts'],['bh','Sport-BH'],['bikini','Bikini'],['tank','Tanktop'],['shirt','T-Shirt'],['hoodie','Hoodie'],['leder','Lederjacke'],['gijacke','Kampfsportjacke']],
+ unten:[['boxer','Boxershorts'],['mma','MMA-Shorts'],['jogger','Jogginghose'],['jeans','Jeans'],['gihose','Kampfsporthose'],['leggings','Leggings']],
+ oben:[['','Nichts'],['bh','Sport-BH'],['tank','Tanktop'],['shirt','T-Shirt'],['hoodie','Hoodie'],['leder','Lederjacke'],['gijacke','Kampfsportjacke']],
  haende:[['','Nichts'],['bandage','Bandagen'],['handschuh','Handschuhe']],
  fuesse:[['','Barfuß'],['schuhe','Schuhe']],
  haare:[['','Glatze'],['short02','Kurz'],['short01','Kurz glatt'],['short03','Seitenscheitel'],['short04','Strubbelig'],['messy','Wuschelig'],['stufen','Stufen'],['afro','Afro'],['bob1','Bob'],['bob2','Bob glatt'],['bobpony','Bob mit Pony'],['bobrund','Bob rund'],['lang','Lang'],['zopf','Pferdeschwanz'],['flecht','Zopf']],
@@ -37,6 +37,11 @@ const FIT={boxer:{s:.85,min:.003,it:12},mma:{s:.7,min:.0025,it:10,taut:1},jogger
  GEO={leggings:'jogger'},gk=k=>GEO[k]||k,
  // Frauen eng und körperbetont, Männer lockerer
  ENG=['jeans','jogger','tank','shirt','mma'];
+// neue Punkte (z. B. Träger) an ein Teil hängen: Position neu, alles andere vom nächsten alten Punkt kopiert
+function dazu(pt,tr,n,gy){const m=tr.src.length,o={};for(const k of['uv','aux','ji','jw','buv']){const a=pt[k];if(!a){o[k]=a;continue}const s=a.length/n,b=new a.constructor((n+m)*s);b.set(a);for(let j=0;j<m;j++)for(let c=0;c<s;c++)b[(n+j)*s+c]=a[tr.src[j]*s+c];o[k]=b}
+ o.jg=pt.jg.map(a=>{const b=new Float32Array(n+m);b.set(a);for(let j=0;j<m;j++)b[n+j]=a[tr.src[j]];return b});
+ const p=new Float32Array((n+m)*3);p.set(pt.p);for(let j=0;j<m;j++){p[(n+j)*3]=tr.p[j*3];p[(n+j)*3+1]=tr.p[j*3+1]-gy;p[(n+j)*3+2]=tr.p[j*3+2]}o.p=p;
+ const t=new Uint32Array(pt.t.length+tr.t.length);t.set(pt.t);t.set(tr.t,pt.t.length);o.t=t;return o}
 const two=x=>x<.5?[1-2*x,2*x,0]:[0,2-2*x,2*x-1];
 const hex=s=>parseInt(String(s).slice(1),16);
 // Punkte des Koerpers fuer diesen Entwurf
@@ -68,17 +73,20 @@ function weld(P){const M=new Map,G=new Int32Array(P.length/3);for(let i=0;i<G.le
 
 export async function bau(d){const HS=d.haare?await haar(d.haare).catch(()=>null):null,B=await baukasten(),{I,A}=B,K=B.K,KB=B.B,v=punkte(B,d),NU=I.NU;
  // Kleidung waehlen
- const kl=[];for(const s of['unten','oben','haende','fuesse']){let o=d[s];if(s=='oben'&&d.sex=='f'&&!(o&&o.t))o={...o,t:'bh'};if(s=='unten'&&!(o&&o.t))o={c:'#202020',...o,t:'boxer'};if(o&&o.t){kl.push([o.t,o]);if(o.t=='gijacke'&&d.sex=='f')kl.push(['bh',{c:'#1b1b1d',c2:'#1b1b1d'}],['bhband',{c:'#1b1b1d'}]);if(o.t=='gijacke')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:o.c2,c2:o.c2}]);if(o.t=='hoodie')kl.push(['kapuze',o]);if(o.t=='leder')kl.push(['kragen',o]);if(o.t=='bh')kl.push(['bhband',o]);if(o.t=='bikini')kl.push(['bband',o])}}
+ // Bikini, Slip und Tanga gibt es nicht mehr: alte Spielstände bekommen Sport-BH bzw. Shorts
+ const ALT={bikini:'bh',slip:d.sex=='f'?'mma':'boxer',tanga:d.sex=='f'?'mma':'boxer'};
+ const kl=[];for(const s of['unten','oben','haende','fuesse']){let o=d[s];if(o&&ALT[o.t])o={...o,t:ALT[o.t]};if(s=='oben'&&d.sex=='f'&&!(o&&o.t))o={...o,t:'bh'};if(s=='unten'&&!(o&&o.t))o={c:'#202020',...o,t:'boxer'};if(o&&o.t){kl.push([o.t,o]);if(o.t=='gijacke'&&d.sex=='f')kl.push(['bh',{c:'#1b1b1d',c2:'#1b1b1d'}],['bhband',{c:'#1b1b1d'}]);if(o.t=='gijacke')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:o.c2,c2:o.c2}]);if(o.t=='hoodie')kl.push(['kapuze',o]);if(o.t=='leder')kl.push(['kragen',o]);if(o.t=='bh')kl.push(['bhband',o]);if(o.t=='bikini')kl.push(['bband',o])}}
  // Boden: tiefster Punkt der Fuesse (mit Schuhen deren Sohle)
  let gy=1e9;for(let i=0;i<13380;i++)gy=Math.min(gy,v[i*3+1]);
  // Passform: Stoff liegt ueber der Haut und ueber inneren Schichten (nichts sticht durch), spannt sich ueber Mulden
  kl.sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0]));
  // Becken- und Knöchelhöhe aus dem Skelett (für Hosenbund und Saum)
- const gm=b=>{const R=I.rig,ri=A('rig.i');let y=0;for(let k=R[b*2];k<R[b*2+1];k++)y+=v[ri[k]*3+1];return y/(R[b*2+1]-R[b*2])},BU={},PY=gm(0),FY=gm(I.bones.indexOf('foot_l'))+.035;const shell=new Float32Array(13380),KP={},vi=A('body.vi'),bt=A('body.t'),NB=koerperNormalen(v,bt,vi,13380),VS=glatt(v,bt,vi,13380),KK={v,N:NB,vs:VS,NS:koerperNormalen(VS,bt,vi,13380)},G=new Gitter(v,13380);
+ const gm=b=>{const R=I.rig,ri=A('rig.i');let y=0;for(let k=R[b*2];k<R[b*2+1];k++)y+=v[ri[k]*3+1];return y/(R[b*2+1]-R[b*2])},BU={},TR={},PY=gm(0),FY=gm(I.bones.indexOf('foot_l'))+.035;const shell=new Float32Array(13380),KP={},vi=A('body.vi'),bt=A('body.t'),NB=koerperNormalen(v,bt,vi,13380),VS=glatt(v,bt,vi,13380),KK={v,N:NB,vs:VS,NS:koerperNormalen(VS,bt,vi,13380)},G=new Gitter(v,13380);
  for(const[k]of kl){const f=FIT[k]||{s:1,min:.0015,it:0},o={...f},g=gk(k);
-  if(d.sex=='f'){if(OBEN.includes(k)||HOSE.includes(k)||k=='mma'||k=='boxer')o.s*=k=='leggings'?1:.55;if(ENG.includes(k))o.taut=1;if(o.drape)o.drape*=.75}
+  // Oberteile der Frau: eng, aber der Stoff spannt sich über den Busen (keine einzeln umwickelten Brüste)
+  if(d.sex=='f'){if(HOSE.includes(k)||k=='mma'||k=='boxer')o.s*=k=='leggings'?1:.55;else if(OBEN.includes(k))o.s*=.7;if(ENG.includes(k)&&!OBEN.includes(k))o.taut=1}
   else if(f.it){o.s=Math.min(1.3,o.s*1.25);if(o.drape)o.drape*=1.2;o.min*=1.3}
-  const{P}=anpassen(KK,G,shell,KB(`k.${g}.i`),KB(`k.${g}.w`),KB(`k.${g}.o`),KB(`k.${g}.t`),KB(`k.${g}.aux`),o);if(HOSE.includes(k)){BU[k]=bundHoch(KK,G,P,PY,k=='leggings'?PY+.17:null,true,d.sex=='f'?.004:.006,KB(`k.${g}.t`));saum(KK,G,P,FY)}else if(k=='boxer'||k=='mma')bundHoch(KK,G,P,PY,null,false,d.sex=='f'?.004:.006,KB(`k.${g}.t`));KP[k]=P;if(!SOLO.includes(k))schicht(KK,G,shell,P)}
+  const{P}=anpassen(KK,G,shell,KB(`k.${g}.i`),KB(`k.${g}.w`),KB(`k.${g}.o`),KB(`k.${g}.t`),KB(`k.${g}.aux`),o);if(HOSE.includes(k)){BU[k]=bundHoch(KK,G,P,PY,k=='leggings'?PY+.17:null,true,d.sex=='f'?.004:.006,KB(`k.${g}.t`));saum(KK,G,P,FY)}else if(k=='boxer'||k=='mma')bundHoch(KK,G,P,PY,null,false,d.sex=='f'?.004:.006,KB(`k.${g}.t`));if(k=='tank')TR[k]=traeger(KK,G,P,Math.max(.003,o.min));if(!EIGEN.includes(k)&&f.it)aufHaut(KK,G,P,Math.max(.0025,o.min));KP[k]=P;if(!SOLO.includes(k))schicht(KK,G,shell,P)}
  if(KP.schuhe)for(let i=1;i<KP.schuhe.length;i+=3)gy=Math.min(gy,KP.schuhe[i]);
  for(let i=1;i<v.length;i+=3)v[i]-=gy;for(const k in KP)for(let i=1;i<KP[k].length;i+=3)KP[k][i]-=gy;
  // Gelenke
@@ -90,7 +98,7 @@ export async function bau(d){const HS=d.haare?await haar(d.haare).catch(()=>null
  const nb=vi.length,bp=new Float32Array(nb*3);for(let i=0;i<nb;i++)for(let q=0;q<3;q++)bp[i*3+q]=v[vi[i]*3+q];
  const hide=new Uint8Array(bt.length/3);for(const[k]of kl){const h=KB(`k.${gk(k)}.hide`),ho=HOSE.includes(k);for(let i=0;i<hide.length;i++)if(h[i>>3]&(128>>(i&7))){if(ho&&Math.min(v[vi[bt[i*3]]*3+1],v[vi[bt[i*3+1]]*3+1],v[vi[bt[i*3+2]]*3+1])<FY-gy+.05)continue;hide[i]=1}
   // Haut unter dem hochgezogenen Bund verdecken
-  const bu=BU[k];if(bu)for(let i=0;i<hide.length;i++){if(hide[i])continue;let ok=1;for(let c=0;c<3;c++){const q=vi[bt[i*3+c]]*3,y=v[q+1]+gy;if(y<PY-.12||y>bu(v[q],v[q+2])-.012){ok=0;break}}if(ok)hide[i]=1}}
+  const bu=BU[k];if(bu)for(let i=0;i<hide.length;i++){if(hide[i])continue;let ok=1;for(let c=0;c<3;c++){const q=vi[bt[i*3+c]]*3,y=v[q+1]+gy;if(y<PY-.12||y>bu(v[q],v[q+2])-.035){ok=0;break}}if(ok)hide[i]=1}}
  const t2=new Uint16Array(bt.length-hide.reduce((a,b)=>a+b,0)*3);for(let i=0,j=0;i<hide.length;i++)if(!hide[i]){t2[j++]=bt[i*3];t2[j++]=bt[i*3+1];t2[j++]=bt[i*3+2]}
  parts.body={p:bp,n:normals(bp,bt,vi),uv:A('body.uv'),ji:A('body.ji'),jw:A('body.jw'),t:t2,tAll:bt,mo:MO.map(m=>{const a=new Float32Array(nb*3);for(let i=0;i<nb;i++)for(let q=0;q<3;q++)a[i*3+q]=m[vi[i]*3+q];return a}),jg:WK.W.map(w=>{const a=new Float32Array(nb);for(let i=0;i<nb;i++)a[i]=w[vi[i]];return a})};
  // Augen, Brauen, Wimpern, Haare
@@ -104,6 +112,7 @@ export async function bau(d){const HS=d.haare?await haar(d.haare).catch(()=>null
   for(let i=0;i<n;i++){const tr=TM.get(I3[i*3]*268435456+I3[i*3+1]*16384+I3[i*3+2]);if(tr===undefined)continue;for(let c=0;c<3;c++){const m=bt[tr*3+c];bu[i*2]+=W3[i*3+c]*buv[m*2];bu[i*2+1]+=W3[i*3+c]*buv[m*2+1]}}
   const jg=WK.W.map(w=>{const a=new Float32Array(n);for(let i=0;i<n;i++)for(let c=0;c<3;c++)a[i]+=W3[i*3+c]*(w[I3[i*3+c]]||0);return a});
   const sw=EIGEN.includes(k)?{ji:KB(`k.${gk(k)}.ji`),jw:KB(`k.${gk(k)}.jw`)}:koerperGewichte(I3,W3,pm,bji,bjw);
-  parts[k]={jg,p:P,n:normals(P,t),uv:KB(`k.${gk(k)}.uv`),aux:KB(`k.${gk(k)}.aux`),ji:sw.ji,jw:sw.jw,t,buv:bu,kind:k,c:hex(o.c),c2:hex(k=="leggings"?o.c:o.c2||o.c)}}
+  let pt={jg,p:P,uv:KB(`k.${gk(k)}.uv`),aux:KB(`k.${gk(k)}.aux`),ji:sw.ji,jw:sw.jw,t,buv:bu};if(TR[k]&&TR[k].src.length)pt=dazu(pt,TR[k],n,gy);
+  parts[k]={...pt,n:normals(pt.p,pt.t),kind:k,c:hex(o.c),c2:hex(k=="leggings"?o.c:o.c2||o.c)}}
  const f=await Figur.make(c,parts,{skin:d.sex=='f'?'frau':'mann'+(d.bart??1),eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!HS,hairTex:'haar_'+d.haare,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1],bartc:d.bartc});
  f.skin.userData.u.uSweat.value=d.glanz??.25;f.d=d;f.sole=KP.schuhe?1:0;return f}

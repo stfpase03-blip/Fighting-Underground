@@ -120,13 +120,26 @@ export function bundHoch(K,G,P,py,vorn,heben,enge,tri){const GW=new Map;const n=
  // Bund liegt an: oben am Bund (und alles, was hochgezogen wird) darf höchstens gmax von der Haut abstehen, egal wie groß Po oder Bauch sind.
  // Der Stoff folgt dabei der Mulde über dem Po statt abzustehen (keine Hörner, kein abstehender Bund)
  const gmax=vorn!=null?.0022:enge??.006;
+ // feine Oberkante (5°-Fächer): Kerben im Bund (z. B. seitliche Schlitze der Kampfsporthose) werden bis zur Kante aufgefüllt
+ const FN=72,fein=new Array(FN).fill(-9);for(let i=0;i<n;i++){const y=P[i*3+1];if(y<py-.12)continue;const b=((Math.round(win(i)/(2*Math.PI)*FN)%FN)+FN)%FN;fein[b]=Math.max(fein[b],y)}
+ const kerbe=(a,t)=>{const l=fein[((Math.round(a/(2*Math.PI)*FN)%FN)+FN)%FN];return l<-8?0:Math.max(0,Math.min(.06,t-l-.003))};
  for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],a=win(i),t=obenA(a),hb=(1-Math.cos(a))/2,ziel=F+(H-F)*hb*hb*(3-2*hb),dy=heben===false?0:Math.max(0,Math.min(vorn!=null?.2:.09,ziel-t)),
-   w=dy>.003?sm(t-(vorn!=null?.22:.16),t,y):0,wb=sm(t-.14,t-.03,y),k=Math.max(w,wb);if(k<.01)continue;const f0=flaeche(K,G,x,y,z);if(!f0)continue;
-  const g0=Math.max(.003,f0[0]),g=Math.min(g0,g0+(gmax-g0)*k);if(dy*w<.001&&g0-g<.0005)continue;legen(K,G,P,i,x,y+dy*w,z,g);GW.set(i,[k,g])}
+   kd=kerbe(a,t),lt=t-kd,wk=kd>.002?sm(lt-.07,lt,y):0,w=dy>.003?sm(t-(vorn!=null?.22:.16),t,y):0,wb=sm(t-.14,t-.03,y),k=Math.max(w,wb,wk);if(k<.01)continue;const f0=flaeche(K,G,x,y,z);if(!f0)continue;
+  const g0=Math.max(.003,f0[0]),g=Math.min(g0,g0+(gmax-g0)*k);const up=dy*w+kd*wk*(1-w);if(up<.001&&g0-g<.0005)continue;legen(K,G,P,i,x,y+up,z,g);GW.set(i,[k,g])}
  // Bundbereich glätten (Nachbarn mitteln, Nähte bleiben zu), dann wieder anlegen: keine Zacken, Wellen oder Hörner
  if(tri&&GW.size){const key=i=>Math.round(P[i*3]*4000)+','+Math.round(P[i*3+1]*4000)+','+Math.round(P[i*3+2]*4000),gid=new Int32Array(n),M=new Map;for(let i=0;i<n;i++){const q=key(i);let g=M.get(q);if(g===undefined){g=M.size;M.set(q,g)}gid[i]=g}
   const NBR=Array.from({length:M.size},()=>new Set);for(let j=0;j<tri.length;j+=3)for(let e=0;e<3;e++){const a=gid[tri[j+e]],b=gid[tri[j+(e+1)%3]];if(a!=b){NBR[a].add(b);NBR[b].add(a)}}
   const mem=Array.from({length:M.size},()=>[]);for(let i=0;i<n;i++)mem[gid[i]].push(i);const pos=new Float32Array(M.size*3);
+  // Oberkante (Randkanten mit nur einem Dreieck): Kerben bis zur glatten Kante hochziehen, Nachbarn halb mit
+  const EC=new Map;for(let j=0;j<tri.length;j+=3)for(let e=0;e<3;e++){const a=gid[tri[j+e]],b=gid[tri[j+(e+1)%3]];if(a==b)continue;const q=a<b?a*1e7+b:b*1e7+a;EC.set(q,(EC.get(q)||0)+1)}
+  const rand=new Set;for(const[q,c]of EC)if(c==1){rand.add(Math.floor(q/1e7));rand.add(q%1e7)}
+  const hoch=(i,u)=>{const x=P[i*3],y=P[i*3+1],z=P[i*3+2],f0=flaeche(K,G,x,y,z),g=GW.has(i)?GW.get(i)[1]:f0?Math.min(Math.max(.003,f0[0]),gmax):gmax;legen(K,G,P,i,x,y+u,z,g);GW.set(i,[1,g]);for(const j of mem[gid[i]])if(j!==i){P[j*3]=P[i*3];P[j*3+1]=P[i*3+1];P[j*3+2]=P[i*3+2]}};
+  // offene Naht oben (zwei Randkanten dicht nebeneinander, z. B. hinten in der Mitte): zusammenziehen, sonst sieht man ins Innere
+  const RL=[...rand].filter(g=>P[mem[g][0]*3+1]>py-.2),done=new Set;for(const a of RL){if(done.has(a))continue;const i=mem[a][0];let best=-1,bd=.012*.012;const r2=new Set(NBR[a]);for(const c of NBR[a])for(const d of NBR[c])r2.add(d);
+   for(const b of RL){if(b==a||done.has(b)||r2.has(b))continue;const j=mem[b][0],e=(P[i*3]-P[j*3])**2+(P[i*3+1]-P[j*3+1])**2+(P[i*3+2]-P[j*3+2])**2;if(e<bd){bd=e;best=b}}
+   if(best<0)continue;const j=mem[best][0],m=[(P[i*3]+P[j*3])/2,(P[i*3+1]+P[j*3+1])/2,(P[i*3+2]+P[j*3+2])/2];done.add(a);done.add(best);
+   for(const q of[...mem[a],...mem[best]]){P[q*3]=m[0];P[q*3+1]=m[1];P[q*3+2]=m[2]}}
+  for(const g of rand){const i=mem[g][0],y=P[i*3+1];if(y<py-.05)continue;const t=obenA(win(i)),u=t-.002-y;if(u<.003||u>.07)continue;hoch(i,u);for(const b of NBR[g]){if(rand.has(b))continue;const j=mem[b][0];if(P[j*3+1]<y-.08)continue;hoch(j,u*.5)}}
   for(let it=0;it<4;it++){for(let g=0;g<M.size;g++){const i=mem[g][0];pos[g*3]=P[i*3];pos[g*3+1]=P[i*3+1];pos[g*3+2]=P[i*3+2]}
    for(const[i,[k]]of GW){const g=gid[i];if(mem[g][0]!==i||!NBR[g].size)continue;let x=0,y=0,z=0;for(const b of NBR[g]){x+=pos[b*3];y+=pos[b*3+1];z+=pos[b*3+2]}const c=NBR[g].size,m=.5*k;
     const X=P[i*3]+(x/c-P[i*3])*m,Y=P[i*3+1]+(y/c-P[i*3+1])*m,Z=P[i*3+2]+(z/c-P[i*3+2])*m;legen(K,G,P,i,X,Y,Z,GW.get(i)[1]);for(const j of mem[g])if(j!==i){P[j*3]=P[i*3];P[j*3+1]=P[i*3+1];P[j*3+2]=P[i*3+2]}}}}
@@ -134,3 +147,31 @@ export function bundHoch(K,G,P,py,vorn,heben,enge,tri){const GW=new Map;const n=
  return(x,z)=>{const a=Math.atan2(x-xc,z-zc),t=obenA(a),hb=(1-Math.cos(a))/2,ziel=F+(H-F)*hb*hb*(3-2*hb);return heben===false?t:t+Math.max(0,Math.min(vorn!=null?.2:.09,ziel-t))}}
 // Hosenbeine enden über dem Fuß: alles unter yc+4 cm wird weich auf einen kurzen Saum zusammengeschoben
 export function saum(K,G,P,yc){const n=P.length/3,h=.04;for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(y>=yc+h)continue;const u=yc+h-y,y2=yc+h-h*(1-Math.exp(-u/h));const f0=flaeche(K,G,x,y,z);legen(K,G,P,i,x,y2,z,f0?Math.max(.0025,Math.min(.02,f0[0])):.004)}}
+
+// Nichts verschwindet in der Haut: Abstand zur echten (nicht geglätteten) Körperfläche prüfen und Punkte, die zu tief liegen, nach außen schieben.
+// Wichtig für Träger auf Schultern und Schlüsselbein, die sonst im Körper verschwinden
+export function aufHaut(K,G,P,min){const v=K.v,N=K.N,n=P.length/3,tmp=[];let c=0;
+ for(let it=0;it<3;it++)for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];G.um(x,y,z,.1,tmp);let b=-1,bd=1e9;
+  for(const j of tmp){const dx=x-v[j*3],dy=y-v[j*3+1],dz=z-v[j*3+2],e=dx*dx+dy*dy+dz*dz;if(e<bd){bd=e;b=j}}if(b<0)continue;
+  // Nachbarn der nächsten Hautstelle mitteln (glattere Ebene)
+  let W=0,h=0,nx=0,ny=0,nz=0;for(const j of tmp){const dx=x-v[j*3],dy=y-v[j*3+1],dz=z-v[j*3+2],e=dx*dx+dy*dy+dz*dz;if(e>bd+.0004)continue;const w=Math.exp(-(e-bd)*8000);W+=w;h+=w*(dx*N[j*3]+dy*N[j*3+1]+dz*N[j*3+2]);nx+=w*N[j*3];ny+=w*N[j*3+1];nz+=w*N[j*3+2]}
+  const d=min-h/W;if(d<=0)continue;const l=Math.hypot(nx,ny,nz)||1;P[i*3]+=nx/l*d;P[i*3+1]+=ny/l*d;P[i*3+2]+=nz/l*d;if(!it)c++}
+ return c}
+// Punkt genau im Abstand g auf die echte Haut legen (nächste Hautstelle, Ebene aus den Nachbarn)
+function aufFlaeche(K,G,x,y,z,g,tmp){const v=K.v,N=K.N;G.um(x,y,z,.12,tmp);let bd=1e9;for(const j of tmp){const e=(x-v[j*3])**2+(y-v[j*3+1])**2+(z-v[j*3+2])**2;if(e<bd)bd=e}if(bd>1e8)return null;
+ let W=0,px=0,py=0,pz=0,nx=0,ny=0,nz=0;for(const j of tmp){const e=(x-v[j*3])**2+(y-v[j*3+1])**2+(z-v[j*3+2])**2;if(e>bd+.0004)continue;const w=Math.exp(-(e-bd)*8000);W+=w;px+=w*v[j*3];py+=w*v[j*3+1];pz+=w*v[j*3+2];nx+=w*N[j*3];ny+=w*N[j*3+1];nz+=w*N[j*3+2]}
+ const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;px/=W;py/=W;pz/=W;const h=(x-px)*nx+(y-py)*ny+(z-pz)*nz,d=g-h,r=[x+nx*d,y+ny*d,z+nz*d];r.n=[nx,ny,nz];return r}
+// Träger vorne ergänzen (Tanktop): das Schnittmuster hat Träger nur hinten bis oben auf die Schulter.
+// Je Seite ein Band über die Schulter bis zur Oberkante vorne, auf der Haut verlegt. Gibt neue Punkte, Dreiecke und je Punkt den nächsten alten Punkt (für Gewichte, UV) zurück
+export function traeger(K,G,P,g){const n=P.length/3,tmp=[],out={p:[],t:[],src:[]};let ymax=-9,zc=0;for(let i=0;i<n;i++){ymax=Math.max(ymax,P[i*3+1]);zc+=P[i*3+2]}zc/=n;
+ for(const s of[-1,1]){const B=[];for(let i=0;i<n;i++)if(Math.sign(P[i*3])==s&&P[i*3+1]>ymax-.025&&P[i*3+2]<zc)B.push(i);if(!B.length)continue;
+  let xs=0,ya=0,za=0,x0=9,x1=-9;for(const i of B){xs+=P[i*3];ya+=P[i*3+1];za+=P[i*3+2];x0=Math.min(x0,P[i*3]);x1=Math.max(x1,P[i*3])}xs/=B.length;ya/=B.length;za/=B.length;const wd=Math.min(.04,Math.max(.024,x1-x0));
+  let f=-1;for(let i=0;i<n;i++)if(P[i*3+2]>zc&&Math.abs(P[i*3]-xs)<.03&&(f<0||P[i*3+1]>P[f*3+1]))f=i;if(f<0||P[f*3+1]>ya-.03)continue;
+  const A=[xs,ya-.012,za],F=[P[f*3],P[f*3+1]-.012,P[f*3+2]],S=13,pts=[];
+  for(let j=0;j<=S;j++){const u=j/S,q=[A[0]+(F[0]-A[0])*u,A[1]+(F[1]-A[1])*u+.07*Math.sin(Math.PI*u),A[2]+(F[2]-A[2])*u];pts.push(aufFlaeche(K,G,...q,g,tmp)||q)}
+  for(let r=0;r<2;r++)for(let j=1;j<S;j++){const a=pts[j-1],b=pts[j+1];const m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];pts[j]=aufFlaeche(K,G,...m,g,tmp)||m}
+  const o=n+out.p.length/3;for(let j=0;j<=S;j++){for(const e of[-1,1]){const q=aufFlaeche(K,G,pts[j][0]+e*wd/2,pts[j][1],pts[j][2],g,tmp)||[pts[j][0]+e*wd/2,pts[j][1],pts[j][2]];out.p.push(...q)}const sv=j<S/2?B[0]:f;out.src.push(sv,sv)}
+  // Drehsinn so, dass die Vorderseite nach außen zeigt (sonst falsch beleuchtet)
+  const Q=out.p,I=(o-n+S)*3,J=(o-n+S+1)*3,L=(o-n+S+2)*3,ux=Q[J]-Q[I],uy=Q[J+1]-Q[I+1],uz=Q[J+2]-Q[I+2],wx=Q[L]-Q[I],wy=Q[L+1]-Q[I+1],wz=Q[L+2]-Q[I+2],mn=(pts[S>>1].n)||[0,1,0],fl=(uy*wz-uz*wy)*mn[0]+(uz*wx-ux*wz)*mn[1]+(ux*wy-uy*wx)*mn[2]<0;
+  for(let j=0;j<S;j++){const a=o+j*2;if(fl)out.t.push(a,a+2,a+1,a+1,a+2,a+3);else out.t.push(a,a+1,a+2,a+1,a+3,a+2)}}
+ return out}
