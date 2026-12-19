@@ -24,3 +24,8 @@ Bart-Maske a/bart.png: aus den MakeHuman-Hautbildern (CC0) berechnet (Unterschie
 Tattoo-Motive (30) und Gesichtsnarben: eigene Arbeit, im Code gezeichnet. Eigene Bilder in TATTOO_LIBRARY nur mit freier Lizenz und hier eintragen
 
 Frisuren Buzz Cut, Fade, Undercut, Locken, Cornrows, Dreads, Dutt, Zwei Zöpfe, Hoher Pferdeschwanz, Irokese (js/frisur.js): selbst im Code erzeugt (Netze und Textur), keine fremden Dateien.
+
+Waffen-Kampfstile (js/stil.js): Bewegungen selbst erzeugt (Schlüsselhaltungen + Waffenbahnen per IK), keine fremden Bewegungsdaten im Spiel.
+  Geprüft und als Vorlage angesehen (nicht eingebaut): KayKit Character Animations 1.1 von Kay Lousberg (CC0 1.0, www.kaylousberg.com),
+  Quaternius Universal Animation Library 1 Standard (CC0 1.0). Werkzeug zum Übertragen: werkzeug/waffen_anim.py.
+  Faustwaffen (Schlagring, Kette) nutzen die vorhandenen CMU-Boxaufnahmen.

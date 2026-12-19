@@ -13,7 +13,7 @@ function mzWerte(lv){const k=lv-1;return{n:'',ai:{re:Math.max(.16,.5-.03*k),ag:M
 // neue Gegner fuers Level bauen (die alten weg)
 async function mzBau(lv){mzWeg();const n=Math.min(4,maxA(lv)+1),figs=await Promise.all(Array.from({length:n},()=>bau(strolch())));
  for(const fig of figs){const k=new Kaempfer(fig,W.CL,99,-1,mzWerte(lv));S.add(fig.root);k.wd=new Wunden(R,fig);hook(k);tattoos(R,fig,{});fig.root.visible=false;k.aus=1;
-  if(lv>=3&&Math.random()<Math.min(.75,.18*(lv-2))){k.waffe=ZU(['ring','kette','messer','machete','stock','holz','alu','rohr','brech']);bewaffnen(fig,k.waffe)}MZ.pool.push(k)}}
+  if(lv>=3&&Math.random()<Math.min(.75,.18*(lv-2))){k.waffe=ZU(['ring','kette','messer','machete','stock','holz','alu','rohr','brech']);bewaffnen(fig,k.waffe);k.C=W.CS[k.waffe]||W.CL}MZ.pool.push(k)}}
 function mzWeg(){for(const k of MZ.pool){k.f.dispose();k.wd.dispose()}MZ.pool=[];MZ.E=[]}
 function mzSpawn(){const k=MZ.pool.find(e=>e.aus);if(!k)return;let s=Math.random()<.5?-1:1;const n=MZ.E.filter(e=>!e.dead&&Math.sign(e.x-W.P1.x)==s).length,m=MZ.E.filter(e=>!e.dead&&Math.sign(e.x-W.P1.x)==-s).length;if(n>m+1)s=-s;
  k.reset(clamp(W.P1.x+s*5,-9.5,9.5),-s);k.wd.clear();k.f.root.visible=true;k.aus=0;k.dead=0;k.wait=0;MZ.E.push(k);MZ.left--}
@@ -36,10 +36,10 @@ function mzStep(d,dt){const live=MZ.E.filter(e=>!e.dead);
  if(MZ.left<=0&&!live.length&&!MZ.nt&&!MZ.bau){MZ.nt=2.6;msg('Level '+MZ.lv+' geschafft');snd.clang(2);W.P1.hp=W.P1.lag=Math.min(W.P1.max,W.P1.hp+35)}
  if(MZ.nt>0&&(MZ.nt-=d)<=0){MZ.nt=0;MZ.bau=1;localStorage.setItem('bf3d-mbest',Math.max(mzBest(),MZ.lv+1));mzBau(MZ.lv+1).then(()=>{MZ.bau=0;if(!MZ.on)return mzWeg();MZ.lv++;mzLevel()})}}
 function mzLevel(){MZ.left=zahl(MZ.lv);MZ.st=1.2;MZ.nt=0;msg('Level '+MZ.lv);snd.clang(1)}
-async function mzStart(w){if(G.busy)return;G.busy=1;const v=vs(W.P1.f.d.name||'Du','Wellen',WAFFEN[w].n,'Massaker · '+WAFFEN[w].n);for(const e of['menu','end','help','shw','mzw'])$(e).hidden=true;heal();MZ.on=1;MZ.w=w;MZ.lv=1;MZ.kills=0;anwenden(W.P1,false);W.P1.waffe=w=='faust'?null:w;bewaffnen(W.P1.f,w);W.P2.f.root.visible=false;
+async function mzStart(w){if(G.busy)return;G.busy=1;const v=vs(W.P1.f.d.name||'Du','Wellen',WAFFEN[w].n,'Massaker · '+WAFFEN[w].n);for(const e of['menu','end','help','shw','mzw'])$(e).hidden=true;heal();MZ.on=1;MZ.w=w;MZ.lv=1;MZ.kills=0;anwenden(W.P1,false);W.P1.waffe=w=='faust'?null:w;bewaffnen(W.P1.f,w);W.P1.C=W.CS[w]||W.CL;W.P2.f.root.visible=false;
  G.mode='mzko';G.t=-99;$('mzi').textContent='Lade ...';$('hud').hidden=false;$('hud').classList.add('mz');W.P1.reset(0,1);
  try{await mzBau(1);await v.warte()}finally{G.busy=0}v.weg();if(!MZ.on)return mzWeg();G.mode='horde';G.t=0;G.slow=1;G.stop=0;$('ctl').hidden=false;$('n1').textContent=W.P1.f.d.name||'Du';mzLevel()}
-function mzAus(){if(!MZ.on)return;MZ.on=0;mzWeg();bewaffnen(W.P1.f,null);W.P1.waffe=null;W.P1.tg=null;W.P2.f.root.visible=true;$('hud').classList.remove('mz');$('en').textContent='Noch mal'}
+function mzAus(){if(!MZ.on)return;MZ.on=0;mzWeg();bewaffnen(W.P1.f,null);W.P1.waffe=null;W.P1.C=W.CL;W.P1.tg=null;W.P2.f.root.visible=true;$('hud').classList.remove('mz');$('en').textContent='Noch mal'}
 function mzHud(){sc($('b1').children[0],W.P1.lag/W.P1.max);sc($('b1').children[1],W.P1.hp/W.P1.max);sc($('g1').firstChild,W.P1.guard/100);W.P1.lag+=(W.P1.hp-W.P1.lag)*.05;$('tm').textContent=MZ.lv;if(MZ.on&&G.t>-50)$('mzi').textContent='Level '+MZ.lv+' · noch '+(MZ.left+MZ.E.filter(e=>!e.dead).length)+' · '+MZ.kills+' besiegt'}
 $('mz').onclick=async()=>{if(!(await kaempferWahl('Massaker')))return;$('menu').hidden=true;$('mzw').hidden=false;$('mzb').textContent=mzBest()?'Bestes Level: '+mzBest():'';$('mzl').innerHTML=Object.entries(WAFFEN).map(([k,w])=>frei('waffe:'+k)?`<button class="btn" data-w="${k}">${w.n}</button>`:`<button class="btn lk" data-l="${k}" title="${bedingung('waffe:'+k)}">🔒 ${w.n}</button>`).join('')};
 $('mzl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l){$('mzb').textContent='Gesperrt: '+bedingung('waffe:'+b.dataset.l);return}const w=b.dataset.w;if(w)mzStart(w)};$('mzx').onclick=()=>{$('mzw').hidden=true;$('menu').hidden=false};

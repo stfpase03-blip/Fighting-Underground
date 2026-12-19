@@ -8,10 +8,10 @@ export const WAFFEN={
  ring:{n:'Schlagring',art:'faust',dm:1.4,bl:1.6,zwei:1,stumpf:1.4},
  kette:{n:'Kette',art:'faust',dm:1.35,bl:1.5,zwei:1,stumpf:1.3},
  messer:{n:'Kampfmesser',art:'stich',dm:1.35,r:.1,cut:1,bl:2.4,len:.2,sp:1.12},
- machete:{n:'Machete',art:'hieb',dm:1.7,r:.4,cut:1,bl:2.6,len:.5,sp:.92,hs:1.3,kb:1.2},
- stock:{n:'Teleskop-Schlagstock',art:'hieb',dm:1.5,r:.42,kb:1.35,bl:1.3,len:.52,sp:1.02,hs:1.2,stumpf:1.5},
+ machete:{n:'Machete',art:'hieb',dm:1.5,r:.4,cut:1,bl:2.6,len:.5,sp:.92,hs:1.3,kb:1.2},
+ stock:{n:'Teleskop-Schlagstock',art:'hieb',dm:1.35,r:.42,kb:1.35,bl:1.3,len:.52,sp:1.02,hs:1.2,stumpf:1.5},
  holz:{n:'Baseballschläger (Holz)',art:'hieb',dm:1.8,r:.55,kb:1.7,bl:1.4,len:.66,sp:.85,hs:1.5,stumpf:1.8},
- alu:{n:'Baseballschläger (Alu)',art:'hieb',dm:1.7,r:.55,kb:1.6,bl:1.4,len:.66,sp:.92,hs:1.4,stumpf:1.7},
+ alu:{n:'Baseballschläger (Alu)',art:'hieb',dm:1.6,r:.55,kb:1.6,bl:1.4,len:.66,sp:.92,hs:1.4,stumpf:1.7},
  rohr:{n:'Eisenrohr',art:'hieb',dm:1.85,r:.48,kb:1.6,bl:1.5,len:.6,sp:.8,hs:1.6,stumpf:1.8},
  brech:{n:'Brechstange',art:'hieb',dm:1.9,r:.5,kb:1.7,bl:1.6,len:.62,sp:.78,hs:1.6,stumpf:1.6}};
 // Holzmaserung und Rost als kleine gemalte Bilder (keine Dateien)
@@ -27,19 +27,21 @@ function achsen(fig,s){const J=fig.J,ix=fig.ix,h=J[ix['hand'+s]],a=J[ix['middle_
  const b=J[ix['index_01'+s]].clone().sub(J[ix['pinky_01'+s]]);b.addScaledVector(a,-b.dot(a)).normalize();const c=new T.Vector3().crossVectors(a,b);
  const th=J[ix['thumb_01'+s]].clone().sub(h);if(th.dot(c)<0)c.negate();return{a,b,c,L}}
 const basis=(x,y,z)=>new T.Matrix4().makeBasis(x,y,z);
-function teil(k,A){const g=new T.Group(),{a,c,L}=A,b=A.a.clone().addScaledVector(A.b,.25).normalize(),a2=new T.Vector3().crossVectors(b,c);
+// Griff wie in echt: der Stiel liegt quer in der Faust (im Tunnel der gekrümmten Finger), die Spitze zeigt zur Daumenseite und kippt leicht zu den Knöcheln
+export const griff=A=>({b:A.b.clone().addScaledVector(A.a,.35).normalize(),G:A.a.clone().multiplyScalar(A.L*.8).addScaledVector(A.c,.028)});
+function teil(k,A){const g=new T.Group(),{a,c,L}=A,{b,G}=griff(A),a2=new T.Vector3().crossVectors(b,c);
  // Hilfe: Körper entlang der Waffen-Achse b, Griff in der Faust (von -gl/2 bis Länge l)
- const G=a.clone().multiplyScalar(L*.6).addScaledVector(c,.022),lang=(geo,mat,von)=>{const m=new T.Mesh(geo,mat);m.applyMatrix4(basis(a2,b,c));m.position.copy(G).addScaledVector(b,von);g.add(m);return m};
+ const lang=(geo,mat,von)=>{const m=new T.Mesh(geo,mat);m.applyMatrix4(basis(a2,b,c));m.position.copy(G).addScaledVector(b,von);g.add(m);return m};
  const lathe=(pr,mat)=>{const pts=pr.map(([y,r])=>new T.Vector2(r,y));const m=new T.Mesh(new T.LatheGeometry(pts,14),mat);m.applyMatrix4(basis(a2,b,c));m.position.copy(G).addScaledVector(b,-.09);g.add(m);return m};
  if(k=='ring'){// Buegel quer ueber den Knoecheln, 4 Ringe
   const bar=new T.Mesh(new T.BoxGeometry(.095,.016,.022),M.stahl);bar.applyMatrix4(basis(A.b,a,c));bar.position.copy(a).multiplyScalar(L+.004).addScaledVector(c,.03);g.add(bar);
   for(let i=0;i<4;i++){const r=new T.Mesh(new T.TorusGeometry(.011,.0035,6,12),M.stahl);r.applyMatrix4(basis(c,a,A.b).multiply(new T.Matrix4().makeRotationY(Math.PI/2)));r.position.copy(a).multiplyScalar(L-.008).addScaledVector(A.b,(i-1.5)*.022).addScaledVector(c,.026);g.add(r)}}
  if(k=='stock'){// Griff in der Faust, langer Teil zeigt nach vorn ueber den Daumen hinaus
-  for(const[r0,l0,o0]of[[.016,.22,.07],[.012,.2,.26],[.009,.18,.43]]){const st=new T.Mesh(new T.CylinderGeometry(r0*.9,r0,l0,10),M.dunkel);st.applyMatrix4(basis(a2,b,c));st.position.copy(a).multiplyScalar(L*.6).addScaledVector(c,.024).addScaledVector(b,o0);g.add(st)}{const kp=new T.Mesh(new T.SphereGeometry(.012,8,6),M.dunkel);kp.position.copy(a).multiplyScalar(L*.6).addScaledVector(c,.024).addScaledVector(b,.53);g.add(kp)}
-  const gr=new T.Mesh(new T.CylinderGeometry(.018,.018,.12,10),M.gummi);gr.applyMatrix4(basis(a2,b,c));gr.position.copy(a).multiplyScalar(L*.6).addScaledVector(c,.022);g.add(gr)}
- if(k=='messer'){lang(new T.BoxGeometry(.05,.008,.024),M.dunkel,.06);const gr=new T.Mesh(new T.BoxGeometry(.024,.12,.018),M.griff);gr.applyMatrix4(basis(a2,b,c));gr.position.copy(a).multiplyScalar(L*.6).addScaledVector(c,.022);g.add(gr);
+  for(const[r0,l0,o0]of[[.016,.22,.07],[.012,.2,.26],[.009,.18,.43]]){const st=new T.Mesh(new T.CylinderGeometry(r0*.9,r0,l0,10),M.dunkel);st.applyMatrix4(basis(a2,b,c));st.position.copy(G).addScaledVector(b,o0);g.add(st)}{const kp=new T.Mesh(new T.SphereGeometry(.012,8,6),M.dunkel);kp.position.copy(G).addScaledVector(b,.53);g.add(kp)}
+  const gr=new T.Mesh(new T.CylinderGeometry(.018,.018,.12,10),M.gummi);gr.applyMatrix4(basis(a2,b,c));gr.position.copy(G);g.add(gr)}
+ if(k=='messer'){lang(new T.BoxGeometry(.05,.008,.024),M.dunkel,.06);const gr=new T.Mesh(new T.BoxGeometry(.024,.12,.018),M.griff);gr.applyMatrix4(basis(a2,b,c));gr.position.copy(G);g.add(gr);
   const sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(.024,0);sh.quadraticCurveTo(.026,.15,0,.22);sh.lineTo(-.006,.2);sh.lineTo(-.004,.12);sh.lineTo(0,0);
-  const bl=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.002,bevelEnabled:false}),M.klinge);bl.geometry.translate(-.009,0,-.001);bl.applyMatrix4(basis(a2,b,c));bl.position.copy(a).multiplyScalar(L*.6).addScaledVector(c,.024).addScaledVector(b,.05);g.add(bl)}
+  const bl=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.002,bevelEnabled:false}),M.klinge);bl.geometry.translate(-.009,0,-.001);bl.applyMatrix4(basis(a2,b,c));bl.position.copy(G).addScaledVector(b,.05);g.add(bl)}
  if(k=='kette'){// Kette mehrfach um die Faust gewickelt, Ende hängt herab
   for(let w=0;w<3;w++)for(let i=0;i<9;i++){const an=i/9*Math.PI*2,l=new T.Mesh(new T.TorusGeometry(.009,.0028,5,10),M.stahl),ce=a.clone().multiplyScalar(L*(.35+w*.2)),rr=.04;
    l.position.copy(ce).addScaledVector(A.b,Math.cos(an)*rr).addScaledVector(c,Math.sin(an)*rr*.8+.01);l.lookAt(l.position.clone().add(a));l.rotateZ(i%2?Math.PI/2:0);g.add(l)}
@@ -54,4 +56,4 @@ function teil(k,A){const g=new T.Group(),{a,c,L}=A,b=A.a.clone().addScaledVector
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 // an beide Haende haengen; gibt Funktion zum Abnehmen
 export function bewaffnen(fig,k){if(fig.waffe){for(const g of fig.waffe)g.removeFromParent();fig.waffe=null}if(!k||k=='faust')return;
- fig.waffe=['_l','_r'].map(s=>{const g=teil(k,achsen(fig,s));fig.bones[fig.ix['hand'+s]].add(g);return g});fig.waffe.zwei=!!WAFFEN[k].zwei}
+ fig.waffe=['_l','_r'].map(s=>{const A=achsen(fig,s),g=teil(k,A);g.userData.griff={...griff(A),a:A.a,c:A.c};fig.bones[fig.ix['hand'+s]].add(g);return g});fig.waffe.zwei=!!WAFFEN[k].zwei}

@@ -41,3 +41,4 @@ export function akro(C){const b=mittel(C.idle);
  C.feger=clip('feger',b,[[0,[0,0],[]],[.15,[-.4,.08],[...tief,['osR','z',-45],['osR','y',15],['wR','x',35]]],[.26,[-.42,.15],[...tief,...bein(20)]],
   [.4,[-.42,.24],[...tief,...bein(85)]],[.52,[-.42,.25],[...tief,...bein(110)]],[.7,[-.32,.22],[...tief,['osR','z',-35],['osR','y',70],['wR','x',50]]],[.92,[0,.22],[]]],{limb:'RF',hit:.4,frei:[0,1]});
  return C}
+export{clip,mittel,dreh,rueck};

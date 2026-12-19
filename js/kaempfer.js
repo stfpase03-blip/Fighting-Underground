@@ -1,6 +1,6 @@
 // Kaempfer: mischt Bewegungen, setzt Fuesse, zielt Faeuste, federt Treffer ab und faellt als Ragdoll
 import * as T from '../lib/three.module.js';
-import{sample}from'./figur.js';import{WAFFEN}from'./waffen.js';
+import{sample}from'./figur.js';import{WAFFEN}from'./waffen.js';import{STIL,bahnAt}from'./stil.js';import{A}from'./technik.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 const PEL=0,S1=1,S2=2,S3=3,NK=4,HD=5,CL=6,UA=7,LA=8,HA=9,TH=10,CA=11,FO=12,BA=13,R_=8; // rechts = +8
 export const HIP=PEL,HEAD=HD,CHEST=S3;
@@ -19,7 +19,7 @@ export class Kaempfer{
   this.sp={head:[V(),V(),150,11],chest:[V(),V(),115,12],spine:[V(),V(),105,12],hip:[V(),V(),140,14]};
   const J=fig.J,ix=fig.ix;this.fist=['_l','_r'].map(s=>J[ix['middle_01'+s]].clone().sub(J[ix['hand'+s]]));this.ankR=J[ix.foot_l].y;this.balR=J[ix.ball_l].y;this.headC=V(0,.085,.035);
   this.feet=[0,1].map(()=>({w:V(),on:false,s:-1,a:V(),h:0,d:.16}));this.reset(x,dir);this.hp=this.lag=this.max}
- reset(x,dir){Object.assign(this,{x,dir,st:'idle',clip:null,t:0,rate:1,hit:false,bl:0,bT:0,mv:0,ph:Math.random()*1.7,wph:0,cr:0,kb:0,rag:null,guard:100,blink:1,hurt:0,in:{x:0,y:0},buf:null,combo:0,ct:0,bt:0,loc:0,aim:null,lim:0,tm:Math.random()*9,open:0,hit2:0,sta:100,wak:0,wob:0,wimm:0,kon:0,lahm:0,kette:[],zb:9,wb:false,pary:false});
+ reset(x,dir){Object.assign(this,{x,dir,st:'idle',clip:null,t:0,rate:1,hit:false,bl:0,bT:0,mv:0,ph:Math.random()*1.7,wph:0,cr:0,kb:0,rag:null,guard:100,blink:1,hurt:0,in:{x:0,y:0},buf:null,combo:0,ct:0,bt:0,loc:0,aim:null,lim:0,tm:Math.random()*9,open:0,hit2:0,sta:100,wak:0,wob:0,wimm:0,kon:0,lahm:0,kette:[],zb:9,wb:false,pary:false,blt:0,gL:null,gw:1});
   for(const k in this.sp){this.sp[k][0].set(0,0,0);this.sp[k][1].set(0,0,0)}for(const g of this.feet){g.on=false;g.s=-1}this.hp=this.lag=this.max;this.first=true;this.pose(0)}
  get busy(){return this.st!='idle'}
  // in der Luft (Sprung): Füße frei, Boden nicht nachführen
@@ -30,7 +30,7 @@ export class Kaempfer{
  sampleTo(dt){const C=this.C,L=this.f.leg;let p=this.p;
   if(this.clip){sample(this.clip,this.t,this.tq,p,this.clip.name=='win')}
   else{this.ph+=dt*(.8+.3*(1-this.hp/this.max));sample(C.idle,this.ph,this.tq,p,true);calm(C.idle,this.tq,p,this.amp??.4);const a=Math.abs(this.mv);this.loc+=((a>.05?1:0)-this.loc)*Math.min(1,dt*9);
-   if(this.loc>.02){const c=this.mv>=0?C.fwd:C.back;this.wph+=dt*1.55*Math.max(.4,a/.95);const tq=this.lq||(this.lq=Array.from({length:22},Q));sample(c,this.wph,tq,this.p2,true);for(let i=0;i<22;i++)this.tq[i].slerp(tq[i],this.loc);p.y+=(this.p2.y-p.y)*this.loc;p.x*=1-this.loc;p.z*=1-this.loc}}
+   if(this.loc>.02){const c=this.mv>=0?C.fwd:C.back;this.wph+=dt*1.55*Math.max(.4,a/.95)*(C.gang||1);const tq=this.lq||(this.lq=Array.from({length:22},Q));sample(c,this.wph,tq,this.p2,true);for(let i=0;i<22;i++)this.tq[i].slerp(tq[i],this.loc);p.y+=(this.p2.y-p.y)*this.loc;p.x*=1-this.loc;p.z*=1-this.loc}}
   const rm=this.clip&&this.clip.hit?.8:1;this.root=p.z*L*rm;
   if(this.dir<0)for(let i=0;i<22;i++){ // spiegeln: beide zeigen der Kamera die Brust
    const j=i<6?i:i<14?i+8:i-8;if(j<i)continue;const a=this.tq[i],b=this.tq[j];if(i==j)a.set(a.x,-a.y,-a.z,a.w);else{const x=a.x,y=a.y,z=a.z,w=a.w;a.set(b.x,-b.y,-b.z,b.w);b.set(x,-y,-z,w)}}
@@ -70,29 +70,55 @@ export class Kaempfer{
     D.x=g.w.x;D.z=g.w.z;D.y+=g.h}
    g.c=V().copy(D);const bo=V().copy(P[b]).sub(P[a]);this.ik(TH+s*R_,CA+s*R_,a,D,true);P[b].copy(bo).add(P[a])}
   // Faust oder Fuss ins Ziel fuehren
-  if(this.clip&&this.clip.hit&&this.aim){const h=this.clip.hit,w=this.stopAim??(ss(h-.13,h-.01,this.t)*(1-ss(h+.05,h+.2,this.t)));if(w>.01){const l=this.limb(),r=l[0]=='R'?1:0,e=this.end(l),d=t4.copy(this.aim).sub(e),m=l[1]=='H'?.42:.4;if(d.length()>m)d.setLength(m);d.multiplyScalar(w);const base=(l[1]=='H'?UA:TH)+r*R_,tg=V().copy(P[base+2]).add(d);if(l[1]=='H')this.ik(base,base+1,base+2,tg,false);else{const bo=V().copy(P[base+3]).sub(P[base+2]);this.ik(base,base+1,base+2,tg,true);P[base+3].copy(bo).add(P[base+2])}}}
-  this.waffenArm();
-  // Deckung: Unterarme vors Gesicht oder vor den Bauch
-  if(this.bt>0){const k=ss(0,.1,this.bt)*ss(0,.05,this.bage=(this.bage||0)+dt)*.92,H=this.head,lo=this.bz=='torso';for(let r=0;r<2;r++){const zz=(r?1:-1)*(this.dir>0?1:-1)*.075,tg=lo?V(this.belly.x+this.dir*.27,this.belly.y+.12+r*.07,this.belly.z+zz):V(H.x+this.dir*.17,H.y-.12+r*.03,H.z+zz),c=P[HA+r*R_];tg.lerpVectors(c,tg,k);this.ik(UA+r*R_,LA+r*R_,HA+r*R_,tg,false)}}else this.bage=0;
+  if(this.clip&&this.clip.hit&&this.aim&&!this.clip.bahn){const h=this.clip.hit,w=this.stopAim??(ss(h-.13,h-.01,this.t)*(1-ss(h+.05,h+.2,this.t)));if(w>.01){const l=this.limb(),r=l[0]=='R'?1:0,e=this.end(l),d=t4.copy(this.aim).sub(e),m=l[1]=='H'?.42:.4;if(d.length()>m)d.setLength(m);d.multiplyScalar(w);const base=(l[1]=='H'?UA:TH)+r*R_,tg=V().copy(P[base+2]).add(d);if(l[1]=='H')this.ik(base,base+1,base+2,tg,false);else{const bo=V().copy(P[base+3]).sub(P[base+2]);this.ik(base,base+1,base+2,tg,true);P[base+3].copy(bo).add(P[base+2])}}}
+  const wm=this.waffenArm(dt);
+  // Deckung: Unterarme vors Gesicht oder vor den Bauch (Hände mit Waffe hält waffenArm)
+  if(this.bt>0){const k=ss(0,.1,this.bt)*ss(0,.05,this.bage=(this.bage||0)+dt)*.92,H=this.head,lo=this.bz=='torso';for(let r=0;r<2;r++){if(wm>>r&1)continue;const zz=(r?1:-1)*(this.dir>0?1:-1)*.075,tg=lo?V(this.belly.x+this.dir*.27,this.belly.y+.12+r*.07,this.belly.z+zz):V(H.x+this.dir*.17,H.y-.12+r*.03,H.z+zz),c=P[HA+r*R_];tg.lerpVectors(c,tg,k);this.ik(UA+r*R_,LA+r*R_,HA+r*R_,tg,false)}}else this.bage=0;
   // Editor: entspannte Pose, Arme hängen locker neben dem Körper (freie Sicht auf Brust und Arme)
   if(this.locker>.01){const k=this.locker;for(let r=0;r<2;r++){const a=UA+r*R_,s=P[a],o=V().copy(s).sub(P[UA+(1-r)*R_]);o.y=0;o.normalize();const l=s.distanceTo(P[a+1])+P[a+1].distanceTo(P[a+2]),tg=V(s.x+o.x*.07*l+this.dir*.05*l,s.y-l*.95,s.z+o.z*.07*l);tg.lerpVectors(P[a+2],tg,k);this.ik(a,a+1,a+2,tg,false)}}
   this.first=false;this.write();this.face(dt)}
- // Waffen: große Waffen nur in der hinteren Schlaghand sichtbar. Bei Waffen-Techniken folgt die Waffenhand einer eigenen Bahn:
- // ausholen (bis 55 % der Zeit bis zum Treffer), Schwung im Bogen ins Ziel, durchziehen; das Handgelenk kippt die Waffe mit (Schwunggewicht)
- waffenArm(){const fw=this.f.waffe;if(fw&&!fw.zwei){const r=this.dir>0?1:0;fw[0].visible=r==0;fw[1].visible=r==1}
-  if(this.st!='att'||!this.wz||!this.clip||!this.clip.hit)return;
-  const P=this.pos,s=this.dir,h=this.clip.hit,u=this.t/h,r=this.limb()[0]=='R'?1:0,b=UA+r*R_,S=P[b],zs=Math.sign(S.z-P[S3].z)||1,L=(WAFFEN[this.waffe]||{}).len||.08,w=this.wz;
-  const O=(x,y,z)=>V(S.x+s*x,S.y+y,S.z+zs*z),D=(x,y,z)=>V(s*x,y,zs*z);
-  const tg=this.aim?V().copy(this.aim):O(.65,.05,0),I=V().copy(tg);I.x-=s*L*.72;
-  const K={oben:[O(-.14,.44,.06),O(.22,.55,.02),D(.05,-.42,0),[1.2,-1.25,-1.8],'z'],seite:[O(-.3,.06,.34),O(.22,.04,.4),D(.05,0,-.48),[1.3,-.5,-1.2],'y'],seiteT:[O(-.28,-.16,.32),O(.22,-.2,.38),D(.05,0,-.45),[1.3,-.5,-1.2],'y'],
-   tief:[O(-.22,.3,.2),O(.22,-.05,.28),D(.05,-.25,-.3),[1.1,-1.3,-1.8],'z'],stich:[O(-.2,-.24,.08),null,D(.02,0,0),[1.4,1.4,1.4],'y'],stichH:[O(-.06,-.44,.06),null,D(0,.05,0),[1.2,1.3,1.3],'y'],
-   schnitt:[O(-.06,.2,.32),O(.3,.14,.28),D(.04,-.1,-.36),[1,-.5,-1],'y'],schnittB:[O(-.06,-.12,.34),O(.3,-.14,.28),D(.04,0,-.36),[1,-.5,-1],'y']}[w];if(!K)return;
-  if(w=='oben')I.y+=L*.3;if(w=='seite'||w=='seiteT'||w=='schnitt'||w=='schnittB')I.z+=zs*L*.25;
-  let p;if(u<.55)p=K[0].clone();else if(u<=1){const v=Math.pow((u-.55)/.45,1.5),C=K[1]||t1.copy(K[0]).lerp(I,.5),a=1-v;p=V().copy(K[0]).multiplyScalar(a*a).addScaledVector(C,2*a*v).addScaledVector(I,v*v)}else p=I.clone().addScaledVector(K[2],ss(1,1.5,u));
-  const wt=ss(0,.22,u)*(1-ss(1.55,Math.max(1.7,this.clip.T/h*.95),u));if(wt<.01)return;
-  const tg2=V().copy(P[b+2]).lerp(p,wt);this.ik(b,b+1,b+2,tg2,false);
-  // Handgelenk: Waffe zeigt beim Ausholen nach hinten, im Treffer nach vorn, danach kippt sie weiter
-  if(K[3]){const[A0,A1,A2]=K[3],an=u<.55?A0*ss(0,.55,u):u<=1?A0+(A1-A0)*ss(.55,1,u):A1+(A2-A1)*ss(1,1.4,u),ax=K[4]=='z'?t1.set(0,0,s):t1.set(0,zs*s,0);q1.setFromAxisAngle(ax,an*wt);this.W[b+2].premultiply(q1)}}
+ // Waffen: große Waffen nur in der Waffenhand (hinten) sichtbar. Mit Kampfstil (stil.js) führt die Hand die Waffe auf ihrer Bahn:
+ // Griffpunkt + Richtung (Ruhe, Block oder Bahn der Technik), die Hand dreht so, dass der Stiel quer in der Faust liegt (Handgelenk gerade,
+ // Unterarm dreht die Hälfte mit). Zweihänder: die zweite Hand greift am Griff darunter (Block: am anderen Ende).
+ // Gibt zurück, welche Hände geführt sind (Bit 0 links, Bit 1 rechts), die Deckung lässt diese in Ruhe.
+ waffenArm(dt){const fw=this.f.waffe;this.wseg=null;if(!fw)return 0;const rm=this.dir>0?1:0;if(!fw.zwei){fw[0].visible=rm==0;fw[1].visible=rm==1}
+  const S=STIL[this.waffe];if(!S)return 0;
+  const P=this.pos,s=this.dir,ua=UA+rm*R_,uo=UA+(1-rm)*R_,Sh=P[ua],c=this.clip,att=this.st=='att'&&c&&c.bahn,k=1-Math.exp(-dt*(att?45:14));
+  let zs=Math.sign(Sh.z-P[uo].z);if(Math.abs(Sh.z-P[uo].z)<.03)zs=1;
+  const frei=this.st=='getup'||this.st=='akro'||this.st=='win';this.gw=(this.gw??1)+((frei?0:1)-(this.gw??1))*Math.min(1,dt*(frei?20:6));if(this.gw<.02)return 0;
+  if(!this.gL){this.gL=V(...S.g);this.dL=V(...S.gd).normalize();this.zw2=0}
+  let zw=S.zw||0,end=0,u=-1;const gT=t4,dT=t5;
+  if(att){u=this.t/c.hit;bahnAt(c.bahn,u,S,gT,dT);const a=A[this.cn];if(a&&a.zw)zw=a.zw;
+   const la=c.bahn[c.bahn.length-1][0],ue=c.T/c.hit*.94;if(u>la){const w=ss(la,ue,u);gT.lerp(t1.set(...S.g),w);dT.lerp(t2.set(...S.gd),w)}}
+  else if(this.bt>0){gT.set(...S.bl);dT.set(...S.bd);if(S.bo){zw=0;end=S.bo}}else{gT.set(...S.g);dT.set(...S.gd);gT.y+=.008*Math.sin(this.ph*3.1)}
+  if(this.first||(this.gk=(this.gk||0)+dt)<.05&&false){this.gL.copy(gT);this.dL.copy(dT)}else{this.gL.lerp(gT,k);this.dL.lerp(dT,k)}this.dL.normalize();
+  this.zw2+=((zw||end?1:0)-this.zw2)*Math.min(1,dt*(att?30:12));
+  const L2W=(v,o)=>o.set(s*v.x,v.y,zs*v.z),G=L2W(this.gL,V()).add(Sh),D=L2W(this.dL,V()).normalize();
+  // Treffer: die Schlagfläche der Waffe trifft genau den Zielpunkt (Bahn wird um den Unterschied gebogen)
+  if(att&&this.aim){const kk=c.bahn.find(x=>x[0]==1);if(kk){const g1=L2W(V(...(kk[1]||S.g)),V()).add(Sh),d1=L2W(V(...(kk[2]||S.gd)),V()).normalize(),cv=V().copy(this.aim).sub(g1.addScaledVector(d1,S.sw));if(cv.length()>.38)cv.setLength(.38);G.addScaledVector(cv,ss(.4,1,u)*(1-ss(1.12,1.55,u)))}}
+  const wt=this.gw,gr=fw[rm].userData.griff,h=HA+rm*R_,la=LA+rm*R_;
+  const pole=V().copy(Sh).addScaledVector(t1.set(0,0,zs),.35).addScaledVector(t2.set(s,0,0),.1+.3*ss(0,.35,this.gL.y)).add(t3.set(0,-.5+.9*ss(0,.35,this.gL.y),0));
+  this.greif(ua,la,h,gr,G,D,pole,wt);
+  const len=(WAFFEN[this.waffe]||{}).len||.5,sw=S.sw;this.wseg=[V().copy(G).addScaledVector(D,sw*.45),V().copy(G).addScaledVector(D,Math.min(len,sw*1.15))];
+  let mask=1<<rm;
+  if(this.zw2>.02){const ro=1-rm,go=fw[ro].userData.griff,G2=V().copy(G).addScaledVector(D,end?end:-zw),po=V().copy(P[uo]).addScaledVector(t1.set(0,0,-zs),.3).add(t2.set(0,-.5,0));
+   this.greif(uo,LA+ro*R_,HA+ro*R_,go,G2,D,po,wt*this.zw2);mask|=1<<ro}
+  return mask}
+ // Hand mit Waffe an Griffpunkt G, Waffe zeigt nach D: Handdrehung aus Unterarm und Waffe, Arm per IK mit Ellbogen zum Pol
+ greif(a,b,h,gr,G,D,pole,wt){const P=this.pos,W=this.W;
+  for(let it=0;it<2;it++){t1.copy(P[h]).sub(P[b]).normalize();const n=t2.copy(t1).addScaledVector(D,-t1.dot(D));if(n.lengthSq()<1e-4)n.set(0,1,0).addScaledVector(D,-D.y);n.normalize();
+   const aL=t3.copy(gr.a).addScaledVector(gr.b,-gr.a.dot(gr.b)).normalize();m1.makeBasis(gr.b,aL,V().crossVectors(gr.b,aL));const m2=new T.Matrix4().makeBasis(D,n,V().crossVectors(D,n));
+   const qh=Q().setFromRotationMatrix(m2.multiply(m1.transpose()));const tg=V().copy(G).sub(V().copy(gr.G).applyQuaternion(qh)).lerp(P[h],1-wt);
+   this.ikPole(a,b,h,tg,pole);if(it==1){W[h].slerp(qh,wt)}}
+  // Unterarm dreht die Hälfte der Handdrehung mit (sonst verdreht sich das Handgelenk)
+  const rel=Q().copy(W[b]).invert().multiply(W[h]),ax=t1.copy(this.off[h]).normalize(),pr=ax.dot(t2.set(rel.x,rel.y,rel.z)),tw=2*Math.atan2(pr,rel.w),an=((tw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+  const axW=t3.copy(P[h]).sub(P[b]).normalize();q1.setFromAxisAngle(axW,an*.5);W[b].premultiply(q1)}
+ // Zwei-Knochen-IK mit Ellbogen-Richtung (Pol); Drehung der Knochen um sich selbst bleibt
+ ikPole(a,b,c,tg,pole){const P=this.pos,W=this.W,A_=P[a],l1=A_.distanceTo(P[b]),l2=P[b].distanceTo(P[c]),dv=V().copy(tg).sub(A_),D=clamp(dv.length(),Math.abs(l1-l2)+.02,(l1+l2)*.999);dv.normalize();
+  const ca=clamp((l1*l1+D*D-l2*l2)/(2*l1*D),-1,1),pp=V().copy(pole).sub(A_);pp.addScaledVector(dv,-pp.dot(dv));if(pp.lengthSq()<1e-6)pp.copy(P[b]).sub(A_).addScaledVector(dv,-V().copy(P[b]).sub(A_).dot(dv));pp.normalize();
+  const E=V().copy(A_).addScaledVector(dv,l1*ca).addScaledVector(pp,l1*Math.sqrt(1-ca*ca)),Tg=V().copy(A_).addScaledVector(dv,D);
+  q1.setFromUnitVectors(t1.copy(P[b]).sub(A_).normalize(),t2.copy(E).sub(A_).normalize());const ce=V().copy(P[c]).sub(P[b]).applyQuaternion(q1);W[a].premultiply(q1);W[b].premultiply(q1);W[c].premultiply(q1);P[b].copy(E);
+  q2.setFromUnitVectors(ce.normalize(),t2.copy(Tg).sub(E).normalize());W[b].premultiply(q2);W[c].premultiply(q2);P[c].copy(Tg)}
  write(){const f=this.f;for(let i=0;i<22;i++){const p=this.par[i];f.bones[i].quaternion.copy(p<0?this.W[0]:q1.copy(this.W[p]).invert().multiply(this.W[i]))}f.bones[0].position.copy(this.pos[0]);
   f.root.updateMatrixWorld(true)}
  face(dt){const m=this.f.mo,d=1-this.hp/this.max;this.tm+=dt;this.blink-=dt;if(this.blink<-.13)this.blink=1.2+Math.random()*3.4;this.hurt=Math.max(0,this.hurt-dt*2.2);

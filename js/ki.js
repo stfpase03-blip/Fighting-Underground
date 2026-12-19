@@ -1,6 +1,7 @@
 // Gegner-KI: jeder Gegner hat einen Stil (boxer, kicker, konter, wild), merkt sich deine Lieblingsangriffe,
 // haushaltet mit Ausdauer, pariert, kontert, schlägt Serien und nutzt es, wenn du wackelst.
-import{AKRO,rnd}from'./kern.js';import{E}from'./einst.js';import{A}from'./technik.js';import{tag}from'./kampf.js';
+import{AKRO,rnd}from'./kern.js';import{E}from'./einst.js';import{A}from'./technik.js';import{tag}from'./kampf.js';import{STIL as STW,FAUST as FW}from'./stil.js';// mit Waffe: Abstand und Angriffe des Waffenstils
+
 // Schwierigkeit aus den Einstellungen: 0 leicht, 1 normal, 2 schwer
 const DF=[{re:1.4,ag:.75,bl:.6,sk:.6},{re:1,ag:1,bl:1,sk:1},{re:.75,ag:1.15,bl:1.25,sk:1.25}];
 const stark=a=>{const d=DF[E.diff]||DF[1];return{...a,re:a.re*d.re,ag:Math.min(.95,a.ag*d.ag),bl:Math.min(.92,a.bl*d.bl),sk:Math.min(.95,a.sk*d.sk)}};
@@ -19,7 +20,7 @@ const wahl=L=>{let r=Math.random();for(const[k,p]of L){if((r-=p)<0)return k}retu
 // merkt sich, womit du angreifst; gibt zurück, wie gut die KI deinen Angriff schon kennt (0..0.4)
 function lerne(f,cn){const m=f.mem||(f.mem={});let s=0;for(const k in m){m[k]*=.94;s+=m[k]}m[cn]=(m[cn]||0)+1;s+=1;const b=m[cn]>=4?Math.min(.4,m[cn]/s-.25):0;
  if(b>.15&&!(f.ds||(f.ds={}))[cn]){f.ds[cn]=1;tag(f,'Durchschaut')}return Math.max(0,b)}
-function ai(f,e,dt){const c=stark(f.o.ai),d=Math.abs(e.x-f.x),tw=f.dir,s=stil(f),S=STIL[s];f.th=(f.th||0)-dt;if(f.rag)return;
+function ai(f,e,dt){const c=stark(f.o.ai),d=Math.abs(e.x-f.x),tw=f.dir,s=stil(f),WS=f.waffe&&(STW[f.waffe]||FW[f.waffe]),S=WS?{...STIL[s],...WS.ki,kick:.1}:STIL[s];f.th=(f.th||0)-dt;if(f.rag)return;
  if(f.wait){f.buf=null;f.in={x:d<1.6?-tw:d>2.2?tw:0,y:0};return}
  // Angriff des Gegners gesehen: blocken, parieren oder ausweichen
  if(e.st=='att'&&e.t<.12&&e.cn+e.ser!=f.seen){f.seen=e.cn+e.ser;const b=lerne(f,e.cn);f.ab=Math.random()<Math.min(.95,c.bl+b);f.pary=f.ab&&Math.random()<c.sk*S.pa*(1+b*2);
