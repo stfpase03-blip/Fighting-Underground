@@ -58,10 +58,10 @@ float bnd(float d,float w){float f=fwidth(d)+1e-4;return smoothstep(w+f,w-f,d);}
 float lin(float d,float w){float f=fwidth(d)+1e-4;return smoothstep(w+f,w-f*.5,abs(d));}
 float rib(float x,float k){float f=fwidth(x*k)+1e-3;return sin(x*k)*clamp(1.-f*.6,0.,1.);}
 `+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
- float rM=1.,hh=0.;vec3 col=diffuseColor.rgb;float top=vA.x,end=vA.y,FA=uFa*(.3+.9*(1.-smoothstep(0.,.14,end))+.9*exp(-pow((vU.y+uKn)/.1,2.))+.4*(1.-smoothstep(0.,.1,top))),out_=normalize(vCS+1e-5).x*sign(-vB.x),front=1.-smoothstep(.0,.12,acos(clamp(normalize(vCS+1e-5).y,-1.,1.))/6.2832);
- if(uK==0){float wb=bnd(top,.075),hm=bnd(end,.022),st=step(.93,abs(out_))*(1.-wb);col=mix(col,uC2,max(max(wb,hm),st));hh=wb*rib(top,700.)*.4+lin(end-.022,.0015)*.5;rM=mix(1.,1.6,wb);}
- else if(uK==1){float wb=bnd(top,.05),pn=smoothstep(.7,.74,out_);col=mix(col,uC2,max(pn,wb));hh=lin(out_-.72,.006)*.6+lin(end-.015,.0012)*.5+wb*rib(top,600.)*.3;}
- else if(uK==2){float cf=bnd(end,.07),wb=bnd(top,.05),st=smoothstep(.965,.975,out_);col=mix(col,uC2,st);col*=mix(1.,.93,max(cf,wb));hh=max(cf,wb)*rib(vU.x,700.)*.5;}
+ float rM=1.,hh=0.;vec3 col=diffuseColor.rgb;float top=vA.x,end=vA.y,FA=uFa*(.3+.9*(1.-smoothstep(0.,.14,end))+.9*exp(-pow((vU.y+uKn)/.1,2.))+.4*(1.-smoothstep(0.,.1,top))),out_=normalize(vCS+1e-5).x*sign(-vB.x)*smoothstep(.75,.95,length(vCS)),front=1.-smoothstep(.0,.12,acos(clamp(normalize(vCS+1e-5).y,-1.,1.))/6.2832);
+ if(uK==0){float wb=bnd(top,.075),hm=bnd(end,.022),st=step(.93,abs(out_))*(1.-wb)*smoothstep(.09,.11,abs(vB.x));col=mix(col,uC2,max(max(wb,hm),st));hh=wb*rib(top,700.)*.4+lin(end-.022,.0015)*.5;rM=mix(1.,1.6,wb);}
+ else if(uK==1){float wb=bnd(top,.05),pn=smoothstep(.7,.74,out_)*smoothstep(.07,.1,abs(vB.x));col=mix(col,uC2,max(pn,wb));hh=lin(out_-.72,.006)*.6*smoothstep(.07,.1,abs(vB.x))+lin(end-.015,.0012)*.5+wb*rib(top,600.)*.3;}
+ else if(uK==2){float cf=bnd(end,.07),wb=bnd(top,.05),st=smoothstep(.965,.975,out_)*smoothstep(.09,.11,abs(vB.x));col=mix(col,uC2,st);col*=mix(1.,.93,max(cf,wb));hh=max(cf,wb)*rib(vU.x,700.)*.5;}
  else if(uK==3){float tw=fract(vU.x*180.+vU.y*320.);float th=smoothstep(.35,.5,tw)*smoothstep(.9,.75,tw);float fl=clamp(1.-max(fwidth(vU.y*320.),fwidth(vU.x*180.))*1.6,0.,1.);col*=mix(1.,.78+.35*th,fl);col=mix(col,vec3(.75,.47,.18),max(max(lin(out_-.985,.0025)*step(.0,vU.y-1.),lin(end-.013,.0012)),max(lin(top-.006,.001),lin(top-.036,.001))));hh=th*fl*.25+bnd(top,.042)*.4;}
  else if(uK==4){float wv=sin(vU.x*1400.)*sin(vU.y*900.);col*=1.+wv*.04*clamp(1.-fwidth(vU.y*900.)*.5,0.,1.);float lp=bnd(top,.075);hh=lp*.7+lin(end-.012,.001)*.5+lin(end-.024,.001)*.5+lin(top-.075,.002)*.6;col*=mix(1.,.95,lp);}
  else if(uK==5){float cl=bnd(top,.016);col*=mix(1.,.9,cl);hh=cl*rib(vU.x,900.)*.4+lin(end-.016,.001)*.6;}
@@ -82,8 +82,8 @@ float rib(float x,float k){float f=fwidth(x*k)+1e-3;return sin(x*k)*clamp(1.-f*.
   float tr=(max(d0.b,.85*dx.b)*1.2+pow(d0.r,3.)*.35)*(.5+tn),hole=smoothstep(.6,.64,tr),fray=smoothstep(.45,.6,tr)-hole;
   col=mix(col,col*1.3+.06,fray*.7);hh+=fray*.5*sin(vB.x*3000.+vB.y*2000.);
   if(hole>.5){if(!gl_FrontFacing)discard;vec3 sk=tonF(texture(uSkin,vBu).rgb,uTone)*(1.-texture(uTat,vBu).rgb*.9);sk=mix(sk,sk*vec3(.55,.06,.05),smoothstep(.1,.5,d0.a));sk=mix(sk,vec3(.07,.003,.003),smoothstep(.55,.85,d0.b));col=sk;rM=.55;hh=0.;}}
- if(!gl_FrontFacing)col*=.6;diffuseColor.rgb=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*rM,.05,1.);')
-   .replace('#include <normal_fragment_maps>','vec3 nG=normal;\n#include <normal_fragment_maps>\n normal=normalize(mix(nG,normal,clamp(FA,0.,1.)));normal=pnA(-vViewPosition,normal,vec2(dFdx(hh),dFdy(hh))*.9,faceDirection);')};
+ if(!gl_FrontFacing){col*=.55;rM*=1.8;}diffuseColor.rgb=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*rM,.05,1.);')
+   .replace('#include <normal_fragment_maps>','vec3 nG=normal;\n#include <normal_fragment_maps>\n normal=normalize(mix(nG,normal,clamp(FA,0.,1.)));normal=pnA(-vViewPosition,normal,vec2(dFdx(hh),dFdy(hh))*.9,faceDirection);if(!gl_FrontFacing)normal=normalize(normal+vec3(0.,0.,1.2));')};
  return m}
 export class Figur{
  // alte fertige Kaempfer (Datei mit Koerper, Augen, Haar, Hose)

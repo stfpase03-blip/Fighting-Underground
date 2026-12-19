@@ -1,6 +1,6 @@
 // Mensch: setzt aus dem Baukasten einen Kaempfer nach Wunsch zusammen (Koerper, Gesicht, Haut, Haare, Kleidung)
 import{Figur,pack}from'./figur.js';
-import{wackel}from'./feder.js';import{rand,abstand,schneide,glaette,wulst,kordel}from'./kante.js';import{kapuzeAuf}from'./kapuze.js';
+import{wackel}from'./feder.js';import{rand,abstand,schneide,glaette,wulst,kordel,glattGew}from'./kante.js';import{kapuzeAuf}from'./kapuze.js';
 import{glatt,koerperNormalen,Gitter,anpassen,schicht,koerperGewichte,haarAuflegen,bundHoch,saum,aufHaut,traeger,anlegen,randGlatt}from'./passform.js';
 const ARR={float32:Float32Array,int8:Int8Array,uint8:Uint8Array,uint16:Uint16Array};
 let BK=null;
@@ -50,11 +50,15 @@ const KRAGEN={shirt:{t:'rund',h:.03,l:.016},langarm:{t:'rund',h:.03,l:.016},crop
  sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul3=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm3=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
 // alle Hosen-Punkte (für den Mantel darüber)
 const unter=(KP,kl)=>{const L=[];for(const[k]of kl)if(HOSE.includes(k)||['boxer','mma','muay','bball','fshort'].includes(k))L.push(KP[k]);if(!L.length)return null;const n=L.reduce((a,b)=>a+b.length,0),P=new Float32Array(n);let o=0;for(const x of L){P.set(x,o);o+=x.length}return new Gitter(P,n/3,.03)};
+const SHORTS=['boxer','mma','muay','bball','fshort'];
 const ROH=['schuhe','bandage','handschuh','guertel','gende','kapuze','kragen','bhband','bband'],TRIM=.012,TRIMM=['shirt','hoodie','leder','gijacke'];
 // Kanten: Saum (weg) weglassen, Schnitte (cut) genau an einer weichen Linie schneiden, Rand glätten (keine Treppen), Stoffdicke dran
 function kante(pt,o){const{n,I3,W3,v,NB,gy,COV}=o,m=pt.p.length/3,src=[];for(let i=0;i<m;i++)src.push(i<n?i:o.src?o.src[i-n]:-1);
  const fld=fn=>{const N=pt.p.length/3,f=new Float32Array(N);for(let i=0;i<N;i++)f[i]=fn(i);return f};
- const unten=new Uint8Array(m);if(o.weg){const w=o.weg,t=pt.t,q=[];for(let j=0;j<t.length;j+=3)if(!(w[t[j]]&&w[t[j+1]]&&w[t[j+2]]))q.push(t[j],t[j+1],t[j+2]);else for(let c=0;c<3;c++)unten[t[j+c]]=1;pt={...pt,t:new Uint32Array(q)}}
+ // Innere Saum-Reihe (Wand aus kleider.py) weg, sonst klemmt die Kante zwischen Stoff und Haut
+ if(o.wand){const B=new Uint8Array(m);for(const e of rand(pt.t,m)){B[e[0]]=1;B[e[1]]=1}const t=pt.t,q=[];for(let j=0;j<t.length;j+=3)if(!(B[t[j]]||B[t[j+1]]||B[t[j+2]]))q.push(t[j],t[j+1],t[j+2]);pt={...pt,t:new Uint32Array(q)}}
+ let unten=new Uint8Array(m);if(o.weg&&o.weg.d){// Saum: an der echten Höhe (vor dem Zusammenschieben) sauber schneiden
+  const d=o.weg.d,c0=pt.p.length/3;pt=schneide(pt,src,fld(i=>i<d.length?d[i]+.015:1));const u2=new Uint8Array(pt.p.length/3);for(let i=c0;i<u2.length;i++)u2[i]=1;unten=u2}else if(o.weg){const w=o.weg,t=pt.t,q=[];for(let j=0;j<t.length;j+=3)if(!(w[t[j]]&&w[t[j+1]]&&w[t[j+2]]))q.push(t[j],t[j+1],t[j+2]);else for(let c=0;c<3;c++)unten[t[j+c]]=1;pt={...pt,t:new Uint32Array(q)}}
  // Oberteile mit Ärmeln: Halsloch folgt dem groben Körpernetz (Treppe). Rand erst glätten, dann TRIM daneben sauber schneiden
  if(TRIMM.includes(gk(o.k))){const Q=new Float32Array(pt.p),R=rand(pt.t,m);glaette(Q,pt.t,25,.5);const d=abstand(pt.p,R,m,null,Q);pt=schneide(pt,src,fld(i=>i<m?d[i]-TRIM:1))}
  if(o.cut){const c=new Float32Array(13380),c2=new Float32Array(13380),{bt,vi}=o;for(let q=0;q<13380;q++)c[q]=o.cut[q];
@@ -68,6 +72,11 @@ function kante(pt,o){const{n,I3,W3,v,NB,gy,COV}=o,m=pt.p.length/3,src=[];for(let
  // nächste Hautstelle (wo der Stoff jetzt liegt): Richtung von der Haut weg und Luft bis zur Haut
  const tmp=[],nah=i=>{const x=pt.p[i*3],y=pt.p[i*3+1],z=pt.p[i*3+2];o.GB.um(x,y,z,.08,tmp);let b=-1,bd=1e9;for(const j of tmp){const dx=v[j*3]-x,dy=v[j*3+1]-y,dz=v[j*3+2]-z,e=dx*dx+dy*dy+dz*dz;if(e<bd){bd=e;b=j}}return b};
  const nrm=i=>{const q=nah(i);return q<0?[0,1,0]:[NB[q*3],NB[q*3+1],NB[q*3+2]]},luft=i=>{const q=nah(i);if(q<0)return .01;let d=0;for(let c=0;c<3;c++)d+=(pt.p[i*3+c]-v[q*3+c])*NB[q*3+c];return Math.max(0,d)};
+ // Hosenbund: Stoff am oberen Rand glätten (keine Rüschen), danach nicht in die Haut
+ if(o.bund){const P=pt.p,n2=new Map,T=pt.t;for(let k=0;k<T.length;k+=3)for(let c=0;c<3;c++){const a=T[k+c];if(ax[a*2]>.05)continue;let L=n2.get(a);if(!L)n2.set(a,L=new Set);L.add(T[k+(c+1)%3]);L.add(T[k+(c+2)%3])}
+  const rd=new Set(rand(T,P.length/3).flatMap(e=>[e[0],e[1]]));
+  for(let it=0;it<8;it++){const Q=new Float32Array(P);for(const[a,L]of n2){if(rd.has(a))continue;const w=.5*(1-ax[a*2]/.05);for(let c=0;c<3;c++){let m=0;for(const b of L)m+=P[b*3+c];Q[a*3+c]=P[a*3+c]*(1-w)+m/L.size*w}}P.set(Q)}
+  for(const a of n2.keys()){const q=nah(a);if(q<0)continue;let d=0;for(let c=0;c<3;c++)d+=(P[a*3+c]-v[q*3+c])*NB[q*3+c];if(d<.0025)for(let c=0;c<3;c++)P[a*3+c]+=NB[q*3+c]*(.0025-d)}}
  // Haut-Deckung: Abstand zum Rand minus Sicherheit (lockerer Stoff: man sieht tiefer hinein)
  const dk=new Float32Array(N);for(let i=0;i<N;i++)dk[i]=dA[i]-(.008+3*Math.min(luft(i),.009));COV.push({p:new Float32Array(pt.p.subarray(0,N*3)),d:dk,G:new Gitter(pt.p,N,.03)});
  // Querschnitt je Randpunkt: Wulst (Stoffdicke) oder Kragen. Hals-Achse aus dem Skelett
@@ -81,7 +90,7 @@ function kante(pt,o){const{n,I3,W3,v,NB,gy,COV}=o,m=pt.p.length/3,src=[];for(let
  if(art)for(const q of nb2.keys()){const p=[pt.p[q*3],pt.p[q*3+1],pt.p[q*3+2]],h=Math.hypot(p[0]-A0[0],p[2]-A0[2]);
   const hals=p[1]>Y3-(art.v||.03)&&h<(art.v?.2:.15)&&(art.v||ax[q*2]<=ax[q*2+1]);kw[q]=hals?1:istOffen(q)&&p[1]>Y3-.02?1:0}
  for(let it=0;it<3;it++){const k2=new Float32Array(kw);for(const[q,L]of nb2){let m=kw[q]*2;for(const b of L)m+=kw[b];k2[q]=m/(2+L.length)}kw.set(k2)}
- const wul=(q,p,e,N)=>{const r=Math.max(.0012,Math.min(.0035,luft(q)*.7)),f=(u,w)=>[p[0]+e[0]*r*u+N[0]*r*w,p[1]+e[1]*r*u+N[1]*r*w,p[2]+e[2]*r*u+N[2]*r*w,null];
+ const wul=(q,p,e,N)=>{const lq=luft(q),r=Math.max(.0012,Math.min(.0035,lq*.7)),wl=-Math.max(0,(lq-.0015)/r),f=(u,w)=>(w=Math.max(w,wl),[p[0]+e[0]*r*u+N[0]*r*w,p[1]+e[1]*r*u+N[1]*r*w,p[2]+e[2]*r*u+N[2]*r*w,null]);
   if(istOffen(q)&&o.zip)return[[...f(.4,.5).slice(0,3),-1],[...f(2.2,.6).slice(0,3),-1],[...f(2.6,0).slice(0,3),-1],[...f(2.2,-.6).slice(0,3),-1],[...f(.4,-.7).slice(0,3),-1],f(-.9,-1)];
   return[f(.45,.55),f(.75,0),f(.45,-.6),f(-.9,-1),f(-.9,-1),f(-.9,-1)]};
  const kr=(q,p,e,N)=>{const t=dot3(sub3(p,A0),ax_),C=add3(A0,mul3(ax_,t));let d=sub3(p,C);d=sub3(d,mul3(ax_,dot3(d,ax_)));d=norm3(d);
@@ -203,7 +212,8 @@ export async function bau(d){const HOOD=!!(d.oben&&d.oben.t=='hoodie'),HS=d.haar
   for(let i=0;i<n;i++){const tr=TM.get(I3[i*3]*268435456+I3[i*3+1]*16384+I3[i*3+2]);if(tr===undefined)continue;for(let c=0;c<3;c++){const m=bt[tr*3+c];bu[i*2]+=W3[i*3+c]*buv[m*2];bu[i*2+1]+=W3[i*3+c]*buv[m*2+1]}}
   const jg=WK.W.map(w=>{const a=new Float32Array(n);for(let i=0;i<n;i++)for(let c=0;c<3;c++)a[i]+=W3[i*3+c]*(w[I3[i*3+c]]||0);return a});
   const sw=EIGEN.includes(k)?{ji:KB(`k.${gk(k)}.ji`),jw:KB(`k.${gk(k)}.jw`)}:koerperGewichte(I3,W3,pm,bji,bjw);
-  let pt={jg,p:P,uv:KB(`k.${gk(k)}.uv`),aux:KB(`k.${gk(k)}.aux`),ji:sw.ji,jw:sw.jw,t,buv:bu};if(TR[k]&&TR[k].src.length)pt=dazu(pt,TR[k],n,gy);if(!ROH.includes(gk(k)))pt=kante(pt,{k,n,src:TR[k]&&TR[k].src,I3,W3,v,NB,gy,COV,cut:CB[k],weg:WG[k],bt,vi,GB,J,ixb,zip:k=='tjacke_o',AW,mantel:k=='robe'?.28:0,GU:k=='robe'?unter(KP,kl):null});
+  let pt={jg,p:P,uv:KB(`k.${gk(k)}.uv`),aux:KB(`k.${gk(k)}.aux`),ji:sw.ji,jw:sw.jw,t,buv:bu};if(TR[k]&&TR[k].src.length)pt=dazu(pt,TR[k],n,gy);if(HOSE.includes(k)||SHORTS.includes(k)){const y1=CR-gy,y0=y1-.22,y2=PY-gy+.02,P_=pt.p;pt=glattGew(pt,i=>{const y=P_[i*3+1],x=Math.abs(P_[i*3]);return sms(y0,y1,y)*(1-sms(y1+.06,y2+.04,y))*(1-sms(.16,.26,x))},24)}
+  if(!ROH.includes(gk(k)))pt=kante(pt,{k,n,src:TR[k]&&TR[k].src,I3,W3,v,NB,gy,COV,cut:CB[k],weg:WG[k],bt,vi,GB,J,ixb,zip:k=='tjacke_o',AW,bund:HOSE.includes(k)||SHORTS.includes(k),wand:!(TR[k]&&TR[k].src.length),mantel:k=='robe'?.28:0,GU:k=='robe'?unter(KP,kl):null});
   parts[k]={...pt,n:normals(pt.p,pt.t),kind:KIND[k]||k,c:hex(o.c),c2:hex(k=="leggings"||k=="fshort"?o.c:o.c2||o.c)}}
  // Haut nur weg, wo Stoff sie sicher deckt: nächster Stoffpunkt (wo der Stoff jetzt liegt) weit genug vom Rand
  {const cv=new Float32Array(13380).fill(-9),tmp=[],deck=q=>{if(cv[q]>-5)return cv[q];let m=-1;const x=v[q*3],y=v[q*3+1],z=v[q*3+2];for(const C of COV){C.G.um(x,y,z,.07,tmp);let b=-1,bd=1e9;for(const j of tmp){const dx=C.p[j*3]-x,dy=C.p[j*3+1]-y,dz=C.p[j*3+2]-z,e=dx*dx+dy*dy+dz*dz;if(e<bd){bd=e;b=j}}if(b>=0&&C.d[b]>m)m=C.d[b]}return cv[q]=m};

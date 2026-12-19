@@ -60,6 +60,19 @@ export function kordel(pt,src,wege,r=.0026,seg=6){const n=pt.p.length/3,A=arrs(p
    if(prev)for(let s=0;s<seg;s++){const s2=(s+1)%seg;ot.push(prev[s],cur[s],cur[s2],prev[s],cur[s2],prev[s2])}prev=cur}}
  return fertig(A,ot)}
 
+// Haut-Gewichte im Schritt glätten: benachbarte Punkte hängen sonst an verschiedenen Beinen und reißen beim Treten auseinander
+// m(i) = 0..1 wie stark, it Durchgänge
+export function glattGew(pt,m,it=10){const n=pt.p.length/3,S=pt.jw instanceof Uint8Array?255:pt.jw instanceof Uint16Array?65535:1,NB=Array.from({length:n},()=>new Set),t=pt.t;
+ // gleiche Stelle (Naht) = ein Punkt, sonst reißt die Naht auf
+ const RP=new Int32Array(n),key=new Map,P=pt.p;for(let i=0;i<n;i++){const k=Math.round(P[i*3]*2e4)+','+Math.round(P[i*3+1]*2e4)+','+Math.round(P[i*3+2]*2e4);const r=key.get(k);if(r==null){key.set(k,i);RP[i]=i}else RP[i]=r}
+ for(let k=0;k<t.length;k+=3)for(let c=0;c<3;c++){const a=RP[t[k+c]];NB[a].add(RP[t[k+(c+1)%3]]);NB[a].add(RP[t[k+(c+2)%3]])}
+ let W=[];for(let i=0;i<n;i++){const w=new Map;for(let c=0;c<4;c++){const x=pt.jw[i*4+c]/S;if(x>0)w.set(pt.ji[i*4+c],(w.get(pt.ji[i*4+c])||0)+x)}W.push(w)}
+ const M=new Float32Array(n);for(let i=0;i<n;i++)M[i]=m(i);
+ for(let s=0;s<it;s++){const V=W.map((w,i)=>{if(M[i]<=0)return w;const a=new Map;let c=1;for(const[b,x]of w)a.set(b,x);for(const j of NB[i]){c++;for(const[b,x]of W[j])a.set(b,(a.get(b)||0)+x)}const r=new Map;for(const[b,x]of a)r.set(b,(w.get(b)||0)*(1-M[i])+x/c*M[i]);return r});W=V}
+ const ji=new pt.ji.constructor(n*4),jw=new pt.jw.constructor(n*4);
+ for(let i=0;i<n;i++){const L=[...W[RP[i]]].sort((a,b)=>b[1]-a[1]).slice(0,4);let sm=0;for(const x of L)sm+=x[1];const ws=L.map(x=>S==1?x[1]/sm:Math.round(x[1]/sm*S));if(S>1&&ws.length)ws[0]+=S-ws.reduce((a,b)=>a+b,0);for(let c=0;c<4;c++){ji[i*4+c]=L[c]?L[c][0]:0;jw[i*4+c]=L[c]?ws[c]:0}}
+ return{...pt,ji,jw}}
+
 // ---- Helfer: wachsende Listen für alle Werte je Punkt ----
 function arrs(pt,n){const A={n,o:pt};for(const k of['p','uv','aux','buv','ji','jw']){const a=pt[k];if(!a)continue;A[k]=Array.from(a);A['s'+k]=a.length/n}A.jg=pt.jg.map(a=>Array.from(a));
  A.S=pt.jw instanceof Uint8Array?255:pt.jw instanceof Uint16Array?65535:1;return A}
