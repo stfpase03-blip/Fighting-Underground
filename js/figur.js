@@ -42,9 +42,11 @@ const TX={};const ctex=(u,srgb=true,rep=false)=>TX[u]||(TX[u]=tex(u,srgb,rep));
 export const KM={boxer:0,mma:1,jogger:2,jeans:3,gihose:4,gijacke:4,bh:5,tank:5,shirt:5,hoodie:6,kapuze:6,leder:7,kragen:7,schuhe:8,bandage:9,handschuh:10,guertel:11,gende:11,bikini:5,bband:5,bhband:5,slip:5,tanga:5};
 // Falten: wie stark (enge Teile fast keine), am Saum, an Knie/Ellbogen und am Bund mehr
 const FAL={bh:.15,bikini:.1,slip:.1,tanga:.1,bband:0,bhband:0,tank:.35,mma:.45,boxer:.8,shirt:.9,jeans:.8,jogger:1.1,gihose:1.2,gijacke:1.1,hoodie:1.1,leder:.8,kapuze:.6,kragen:.3,schuhe:.5,handschuh:.4,bandage:0,guertel:0,gende:0};
-const RO=[.42,.72,.97,.88,.95,.9,.97,.4,.62,.92,.5,.85];
+const RO=[.42,.8,.88,.86,.88,.85,.9,.4,.62,.9,.5,.85];
+// Stoff-Glanz (Sheen): weicher Schimmer an den Kanten wie bei echten Fasern; Leder, Schuhe, Handschuhe ohne
+const SHEEN=[.3,.15,.2,.12,.18,.15,.22,0,0,.12,0,.12];
 export function kleidMat(key,c,c2,fab,fal,su){
- const k=KM[key],m=new T.MeshStandardMaterial({color:c,normalMap:fal,normalScale:new T.Vector2(.9,.9),roughnessMap:fab,roughness:RO[k],side:T.DoubleSide});m.defines={USE_UV:''};
+ const k=KM[key],sh=SHEEN[k],m=new(sh?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:c,normalMap:fal,normalScale:new T.Vector2(.9,.9),roughnessMap:fab,roughness:RO[k],side:T.DoubleSide});if(sh){m.sheen=sh;m.sheenRoughness=.75;m.sheenColor=new T.Color(c).lerp(new T.Color(1,1,1),.1)}m.defines={USE_UV:''};
  const u={uC2:{value:new T.Color(c2)},uK:{value:k},uFa:{value:FAL[key]??1},uKn:{value:[0,1,2,3,4].includes(k)&&key!='gijacke'?.44:.29},uDmg:su?su.uDmg:{value:blank},uTat:su?su.uTat:{value:blank},uTone:su?su.uTone:{value:new T.Vector3(1,1,1)},uSkin:{value:su?su.map:blank}};m.userData.u=u;
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
   s.vertexShader='attribute vec2 aux,buv;varying vec2 vU,vA,vBu;varying vec3 vB;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvU=uv;vA=aux;vB=position;vBu=buv;');

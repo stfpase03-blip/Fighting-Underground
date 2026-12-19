@@ -9,7 +9,7 @@ function update(dt){W.time+=dt;G.t+=dt;if(G.stop>0){G.stop-=dt;camera(dt);return
  if(G.mode=='intro'&&G.t>1.25){G.mode='fight';msg('Kampf!');snd.clang(1);W.P2.th=.5}
  if(G.mode=='ko'){if(G.t>1.1)G.slow=Math.min(1,G.slow+dt*1.5);const w=G.win;if(G.t>2.1&&w.st!='win'&&!w.busy&&!w.rag)w.go('win','win',.5);if(G.t>5)roundEnd()}
  camera(dt);if(G.mode=='fight'||G.mode=='ko'||G.mode=='intro')hud()}
-let qual=1,lw=0,lh=0,lq=0;function size(){const d=Math.min(devicePixelRatio||1,2.5)*qual;if(innerWidth!=lw||innerHeight!=lh||d!=lq){lw=innerWidth;lh=innerHeight;lq=d;R.setPixelRatio(d);R.setSize(lw,lh,false)}}
+let qual=1,lw=0,lh=0,lq=0;function size(){const d=Math.min(devicePixelRatio||1,2)*qual;if(innerWidth!=lw||innerHeight!=lh||d!=lq){lw=innerWidth;lh=innerHeight;lq=d;R.setPixelRatio(d);R.setSize(lw,lh,false)}}
 let lt=0,sl=0,fc=0;function frame(t){if(!window.TEST)requestAnimationFrame(frame);const dt=Math.min((t-lt)/1000,.05);if(lt&&!document.hidden){sl+=t-lt;if(++fc==60){const a=sl/fc;if(a>24&&qual>.7)qual*=.9;else if(a<15&&qual<1)qual=Math.min(1,qual/.9);fc=0;sl=0}}lt=t;size();for(let r=dt;r>1e-5;r-=1/60)update(Math.min(r,1/60));GR.render(S,cam)}
 (async()=>{try{let n=0;const tick=p=>p.then(v=>{$('ld').firstChild.style.transform=`scaleX(${++n/5})`;return v});
  const[c,a,b,h,bk]=await Promise.all([loadClips(),bau(meiner()),bau(W.FOE.d),halle(S,R),baukasten()].map(tick));W.CL=c;W.BKI=bk.I;

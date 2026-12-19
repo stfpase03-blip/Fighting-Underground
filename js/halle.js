@@ -1,6 +1,6 @@
 // Kampfplatz: leere Fabrikhalle bei Nacht
 import * as T from '../lib/three.module.js';
-import{tex}from'./figur.js';
+import{tex}from'./figur.js';import{RoomEnvironment}from'../lib/RoomEnvironment.js';
 export async function halle(S,R){
  const[bd,bn,br,wd,wn,pt]=await Promise.all([tex('a/boden_d.jpg',true,true),tex('a/boden_n.jpg',false,true),tex('a/boden_r.jpg',false,true),tex('a/wand_d.jpg',true,true),tex('a/wand_n.jpg',false,true),tex('a/punkt.png')]);
  S.background=new T.Color(0x0a0c10);S.fog=new T.Fog(0x10141b,9,24);
@@ -22,13 +22,13 @@ export async function halle(S,R){
   const h=new T.Sprite(new T.SpriteMaterial({map:pt,color:0xffd9a0,blending:T.AdditiveBlending,depthWrite:false,opacity:.55*s,fog:false}));h.scale.setScalar(2.1);h.position.y=-.15;g.add(h);
   const cm=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{o:{value:.085*s}},vertexShader:'varying vec3 n,v;varying float y;void main(){y=uv.y;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n,v;varying float y;uniform float o;void main(){float f=pow(abs(dot(n,v)),2.2);gl_FragColor=vec4(1.,.82,.56,f*o*pow(y,1.4));}'}),k=new T.Mesh(new T.ConeGeometry(2.1,3.7,40,1,true).translate(0,-1.95,0),cm);g.add(k);g.position.set(x,3.75,z);S.add(g);return g};
  lamp(-1.9,-.4);lamp(1.9,-.4);lamp(-6.6,-3.4,.6);lamp(6.6,-3.4,.6);
- const key=new T.SpotLight(0xffd6a4,120,14,.95,.75,1.7);key.position.set(1.2,5.2,2.9);key.target.position.set(0,.6,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.near=2;key.shadow.camera.far=9;key.shadow.bias=-.0012;key.shadow.normalBias=.045;key.shadow.radius=1.4;S.add(key,key.target);
+ const key=new T.SpotLight(0xffd6a4,120,14,.95,.75,1.7);key.position.set(1.2,5.2,2.9);key.target.position.set(0,.6,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.near=2;key.shadow.camera.far=9;key.shadow.bias=-.0012;key.shadow.normalBias=.045;key.shadow.radius=2.2;key.shadow.blurSamples=12;S.add(key,key.target);
  const rim=new T.DirectionalLight(0x86aef0,3);rim.position.set(-4,4,-5);S.add(rim);const rim2=new T.DirectionalLight(0xffb070,1.2);rim2.position.set(5,3,-4);S.add(rim2);
  S.add(new T.HemisphereLight(0x9fb2d4,0x5a4636,1.15));
  for(const x of[-5,5]){const p=new T.PointLight(0xffc88c,30,9,1.8);p.position.set(x,3.1,-3.2);S.add(p)}const pg=new T.PointLight(0xffc88c,20,8,1.8);pg.position.set(0,3.4,-3.2);S.add(pg);
  // Staub im Licht
  const n=90,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=Math.random()*9-4.5;a[i*3+1]=Math.random()*3.2;a[i*3+2]=Math.random()*5-3.5}const dg=new T.BufferGeometry();dg.setAttribute('position',new T.BufferAttribute(a,3));const dust=new T.Points(dg,new T.PointsMaterial({map:pt,size:.028,color:0xffdcb0,transparent:true,opacity:.5,depthWrite:false,blending:T.AdditiveBlending}));S.add(dust);
- // Spiegelungen: kleines Abbild der Lampen
- const E=new T.Scene();E.background=new T.Color(0x0c0f15);const em=(c,i,w,h,p)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(...p);m.lookAt(0,0,0);E.add(m)};em(0xffdcae,14,2.4,1.2,[1.5,4.5,3]);em(0x86aef0,6,4,1.6,[-5,3,-5]);em(0xffb070,4,3,1,[5,2.5,-4]);em(0x6f6558,.6,12,12,[0,-4,0]);em(0x8ea4c8,.5,8,5,[0,2,7]);
- const pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(E,.03).texture;S.environmentIntensity=.55;pm.dispose();
+ // Spiegelungen: Raum (RoomEnvironment) plus Abbild der Lampen in ihren Farben
+ const E=new RoomEnvironment();E.background=new T.Color(0x0c0f15);const em=(c,i,w,h,p)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(...p);m.lookAt(0,0,0);E.add(m)};em(0xffdcae,14,2.4,1.2,[1.5,4.5,3]);em(0x86aef0,6,4,1.6,[-5,3,-5]);em(0xffb070,4,3,1,[5,2.5,-4]);em(0x6f6558,.6,12,12,[0,-4,0]);em(0x8ea4c8,.5,8,5,[0,2,7]);
+ const pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(E,.03).texture;S.environmentIntensity=.16;pm.dispose();E.dispose();
  return{dust,key,pt,tick(t){dust.rotation.y=Math.sin(t*.05)*.12;dust.position.y=Math.sin(t*.13)*.14}}}

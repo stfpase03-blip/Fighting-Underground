@@ -77,6 +77,8 @@ export function stoffFedern(key,P,aux,uv,J,ix,S){const n=P.length/3,fw=new Float
  if(key=='boxer'||key=='mma')for(const[s,sl]of[['_l',0],['_r',1]])pend(sl,ix['thigh'+s],J[ix['thigh'+s]],i=>side(i)==s&&P[i*3+1]<yc?1-ss(0,.12,aux[i*2+1]):0,{max:.035});
  if(key=='gihose'||key=='jogger')for(const[s,sl]of[['_l',0],['_r',1]])pend(sl,ix['calf'+s],J[ix['calf'+s]],i=>side(i)==s&&P[i*3+1]<J[ix['calf'+s]].y?(1-ss(0,.3,aux[i*2+1]))*(key=='jogger'?.4:1):0,{max:key=='jogger'?.015:.05});
  if(key=='gijacke'){const yb=J[ix.spine_01].y+.015,pv=V().copy(J[ix.pelvis]);pv.y=yb;for(const[s,sl]of[['_l',0],['_r',1]])pend(sl,ix.pelvis,pv,i=>side(i)==s?ss(yb,yb-.16,P[i*3+1]):0,{max:.05,k:90})}
+ // Saum von Hoodie, Lederjacke, Shirt: unterer Rand schwingt leicht nach (je Seite eine Feder)
+ if(key=='hoodie'||key=='leder'||key=='shirt'){const yb=J[ix.spine_01].y+.015,pv=V().copy(J[ix.pelvis]),mx={hoodie:.03,leder:.035,shirt:.018}[key];pv.y=yb;for(const[s,sl]of[['_l',0],['_r',1]])pend(sl,ix.pelvis,pv,i=>side(i)==s?ss(yb,yb-.14,P[i*3+1])*(1-ss(0,.12,aux[i*2+1])*.6):0,{max:mx,k:key=='leder'?80:100})}
  if(key=='kapuze')pend(0,ix.spine_03,J[ix.neck_01],()=>.7,{max:.03,k:140,g:.3});
  if(key=='gende'){const kn=V();let c=0;for(let i=0;i<n;i++)if(uv[i*2+1]==0){kn.add(t1.set(P[i*3],P[i*3+1],P[i*3+2]));c++}kn.multiplyScalar(1/(c||1));for(const[sg,sl]of[[1,0],[-1,1]])pend(sl,ix.pelvis,kn,i=>Math.sign(P[i*3]-kn.x||1)==sg?uv[i*2+1]:0,{max:.14,k:60,c:4,g:1,hit:.012})}
  return any?{fw,ix:ix4}:null}
