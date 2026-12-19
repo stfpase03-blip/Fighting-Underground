@@ -4,7 +4,7 @@ function update(dt){W.time+=dt;G.t+=dt;if(G.stop>0&&!E.stop&&G.mode!='ko'&&G.mod
  if(G.mode=='horde'||G.mode=='mzko'){mzStep(d,dt);camera(dt);mzHud();return}
  if(G.mode!='pause'&&G.mode!='edit'){if(G.mode=='fight'){W.P1.in=inp();ai(W.P2,W.P1,d);if(G.train){W.P1.hp=W.P1.max;W.P2.hp=W.P2.max}else G.tm-=d;if(G.tm<=0){G.tm=0;G.win=W.P1.hp/W.P1.max>=W.P2.hp/W.P2.max?W.P1:W.P2;G.mode='ko';G.t=0;msg('Zeit!');snd.clang(2)}}
   stepF(W.P1,W.P2,d);stepF(W.P2,W.P1,d);if(G.mode=='fight'){strike(W.P1,W.P2);if(G.mode=='fight')strike(W.P2,W.P1)}else if(G.mode=='show'){strike(W.P1,W.P2);strike(W.P2,W.P1)}collide();bound(W.P1);bound(W.P2);stepP(d);W.H.tick(W.time);for(const f of[W.P1,W.P2]){f.wd.tick(d,drip);if(f.f.feder)f.f.feder.tick(d)}}
- if(G.mode=='edit'){W.P1.amp=.06;stepF(W.P1,W.P2,d);W.P1.f.root.rotation.y=-Math.PI/2+ED.ed.yaw;W.P1.f.root.updateMatrixWorld(true);if(W.P1.f.feder)W.P1.f.feder.tick(d);W.H.tick(W.time)}
+ if(G.mode=='edit'){W.P1.amp=.06;{const e=ED.ed,k=Math.min(1,d*5);W.P1.locker=(W.P1.locker||0)+((e.pose?1:0)-(W.P1.locker||0))*k;if(e.ziel!=null){e.yaw+=(e.ziel-e.yaw)*k;if(Math.abs(e.ziel-e.yaw)<.003)e.ziel=null}}stepF(W.P1,W.P2,d);W.P1.f.root.rotation.y=-Math.PI/2+ED.ed.yaw;W.P1.f.root.updateMatrixWorld(true);if(W.P1.f.feder)W.P1.f.feder.tick(d);W.H.tick(W.time)}
  if(G.mode=='show')stepShow(d);
  if(G.mode=='intro'&&G.t>1.25){G.mode='fight';msg('Kampf!');snd.clang(1);W.P2.th=.5}
  if(G.mode=='ko'){if(G.t>1.1)G.slow=Math.min(1,G.slow+dt*1.5);const w=G.win;if(G.t>2.1&&w.st!='win'&&!w.busy&&!w.rag)w.go('win','win',.5);if(G.t>5)roundEnd()}

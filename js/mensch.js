@@ -43,7 +43,15 @@ function punkte(B,d){const{I,A}=B,v=new Float32Array(A('v0'));
  {const hg=hoehe(sx,Math.min(2,Math.max(1.6,meter(sx,d.height??.5))));if(hg>.5)add(sx+'.hi',(hg-.5)*2);else add(sx+'.lo',(.5-hg)*2)}
  if(sx=='f'){const cu=d.cup??.5;if(cu<.5)add('f.cup0',1-2*cu);else add('f.cup1',2*cu-1)}
  const kb=d.b||{};for(const k of I.body||[]){const x=((kb[k]??.5)-.5)*2;if(x>0)add(`b.${k}.up`,x);else if(x<0)add(`b.${k}.dn`,-x)}
- return v}
+ kiefer(B,v,d.g||{});return v}
+// Kiefer und Kinn: weiche Verformung rund um den Unterkiefer (Brauen, Augen, Haare hängen an der Haut und gehen mit)
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+function kiefer(B,v,g){const kb=((g.kiefer??.5)-.5)*2,kn=((g.kinn??.5)-.5)*2;if(Math.abs(kb)<.01&&Math.abs(kn)<.01)return;const{I,A}=B,R=I.rig,ri=A('rig.i'),b=I.bones.indexOf('head');
+ let hy=0,hz=0;const n=R[b*2+1]-R[b*2];for(let k=R[b*2];k<R[b*2+1];k++){hy+=v[ri[k]*3+1];hz+=v[ri[k]*3+2]}hy/=n;hz/=n;
+ for(let i=0;i<v.length;i+=3){const r=v[i+1]-hy,z=v[i+2]-hz;if(r<-.11||r>.01||z<0)continue;const x=v[i];if(Math.abs(x)>.1)continue;
+  const wy=sm(-.105,-.075,r)*(1-sm(-.035,.005,r)),wz=sm(.01,.08,z);
+  v[i]+=x*kb*.2*wy*wz; // breiter/schmaler Unterkiefer
+  const wc=wy*sm(.1,.145,z)*(1-sm(.025,.06,Math.abs(x)));v[i+1]-=kn*.009*wc;v[i+2]+=kn*.006*wc}} // Kinn länger/kürzer
 // Mimik als Verschiebung je Punkt (einmal)
 let MOC=null;const mimik=B=>MOC||(MOC=B.I.morphs.map(n=>{const t=B.I.tg['mo.'+n],a=new Float32Array(B.I.NU*3),ix=B.A(`tg.mo.${n}.i`),dd=B.A(`tg.mo.${n}.d`);for(let k=0;k<ix.length;k++)for(let c=0;c<3;c++)a[ix[k]*3+c]=dd[k*3+c]*t.s;return a}));
 // Teil an den Koerper heften: Gewichte auf Dreieck + fester Abstand
@@ -87,5 +95,5 @@ export async function bau(d){const HS=d.haare?await haar(d.haare).catch(()=>null
   const jg=WK.W.map(w=>{const a=new Float32Array(n);for(let i=0;i<n;i++)for(let c=0;c<3;c++)a[i]+=W3[i*3+c]*(w[I3[i*3+c]]||0);return a});
   const sw=EIGEN.includes(k)?{ji:KB(`k.${k}.ji`),jw:KB(`k.${k}.jw`)}:koerperGewichte(I3,W3,pm,bji,bjw);
   parts[k]={jg,p:P,n:normals(P,t),uv:KB(`k.${k}.uv`),aux:KB(`k.${k}.aux`),ji:sw.ji,jw:sw.jw,t,buv:bu,kind:k,c:hex(o.c),c2:hex(o.c2||o.c)}}
- const f=await Figur.make(c,parts,{skin:d.sex=='f'?'frau':'mann'+(d.bart??1),eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!HS,hairTex:'haar_'+d.haare,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1]});
- f.d=d;f.sole=KP.schuhe?1:0;return f}
+ const f=await Figur.make(c,parts,{skin:d.sex=='f'?'frau':'mann'+(d.bart??1),eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!HS,hairTex:'haar_'+d.haare,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1],bartc:d.bartc});
+ f.skin.userData.u.uSweat.value=d.glanz??.25;f.d=d;f.sole=KP.schuhe?1:0;return f}

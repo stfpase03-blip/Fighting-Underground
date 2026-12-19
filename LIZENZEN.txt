@@ -20,3 +20,5 @@ Frisuren (Editor): MakeHuman System Assets (short01-04, afro01, bob01, bob02, lo
 Augenbrauen (eyebrow001/002/003/007/009/011) und Augenfarben (green, grey, lightblue, brownlight): MakeHuman System Assets – CC0 1.0
 Hautbilder Mann und Frau (young caucasian male2 / female): MakeHuman System Assets – CC0 1.0; Bart, Stoppeln und Farbton im Spiel dazugerechnet
 Kleidung, Tattoo-Motive: eigene Arbeit (Formen aus dem MakeHuman-Grundkörper geschnitten, Motive im Code gezeichnet)
+Bart-Maske a/bart.png: aus den MakeHuman-Hautbildern (CC0) berechnet (Unterschied glatt/Stoppeln/Bart)
+Tattoo-Motive (30) und Gesichtsnarben: eigene Arbeit, im Code gezeichnet. Eigene Bilder in TATTOO_LIBRARY nur mit freier Lizenz und hier eintragen

@@ -17,15 +17,15 @@ export function swell(m,u){m.onBeforeCompile=s=>{s.uniforms.uSw=u.uSw;swVert(s,u
 export const blank=new T.DataTexture(new Uint8Array(4),1,1);blank.needsUpdate=true;
 // Haut: Licht dringt ein wenig ein und faerbt die Schattengrenze rot. Dazu Flecken, Wunden und Blut aus der Wundenschicht
 export function skinMat(o){
- const m=new T.MeshStandardMaterial(o);m.userData.u={uSweat:{value:.25},uFl:{value:0},uDmg:{value:blank},uTone:{value:new T.Vector3(1,1,1)},uTat:{value:blank},uSw:{value:Array.from({length:8},()=>new T.Vector4(0,-9,0,0))}};
+ const m=new T.MeshStandardMaterial(o);m.userData.u={uSweat:{value:.25},uFl:{value:0},uDmg:{value:blank},uTone:{value:new T.Vector3(1,1,1)},uTat:{value:blank},uBartM:{value:blank},uBartK:{value:new T.Vector2()},uBartD:{value:new T.Vector3()},uSw:{value:Array.from({length:8},()=>new T.Vector4(0,-9,0,0))}};
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.u);swVert(s,8);
-  s.fragmentShader=`uniform float uSweat,uFl;uniform sampler2D uDmg,uTat;uniform vec3 uTone;varying float vSw;
+  s.fragmentShader=`uniform float uSweat,uFl;uniform sampler2D uDmg,uTat,uBartM;uniform vec3 uTone,uBartD;uniform vec2 uBartK;varying float vSw;
 vec3 pnA(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=normalize(dFdx(sp)),sy=normalize(dFdy(sp)),r1=cross(sy,sn),r2=cross(sn,sx);float de=dot(sx,r1)*fd;return normalize(abs(de)*sn-sign(de)*(dH.x*r1+dH.y*r2));}
 `+s.fragmentShader
    .replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
     'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n float rawL=dot(geometryNormal,directLight.direction);reflectedLight.directDiffuse += directLight.color*vec3(.42,.13,.07)*max(0.,clamp((rawL+.45)/1.45,0.,1.)-max(rawL,0.))*BRDF_Lambert(material.diffuseColor);'))
    .replace('#include <map_fragment>',`#include <map_fragment>
- diffuseColor.rgb*=uTone;diffuseColor.rgb*=1.-texture(uTat,vMapUv).rgb*.9;vec4 dm=texture(uDmg,vMapUv);float swl=clamp(vSw*90.,0.,1.),br=dm.r,cu=dm.b,bd=smoothstep(.1,.5,dm.a),cc=smoothstep(.55,.85,cu);
+ diffuseColor.rgb=max(diffuseColor.rgb+dot(texture(uBartM,vMapUv).rg,uBartK)*uBartD,0.);diffuseColor.rgb*=uTone;diffuseColor.rgb*=1.-texture(uTat,vMapUv).rgb*.9;vec4 dm=texture(uDmg,vMapUv);float swl=clamp(vSw*90.,0.,1.),br=dm.r,cu=dm.b,bd=smoothstep(.1,.5,dm.a),cc=smoothstep(.55,.85,cu);
  diffuseColor.rgb*=mix(vec3(1.),vec3(1.04,.8,.78),swl*.4);
  diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.86,.5,.5),vec3(.4,.24,.4),smoothstep(.3,.85,br)),smoothstep(0.,.45,br)*.92);
  diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.42,.4),smoothstep(.04,.5,cu));
@@ -105,7 +105,7 @@ export class Figur{
    const m=new T.SkinnedMesh(g,mat);m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=true;m.bind(f.skel,new T.Matrix4());m.name=key;f.root.add(m);f.m[key]=m;return m};
   const sk=o.skin||'ben',[d,n,r,eye,brow,lash,hair,fab,fal]=await Promise.all([ctex(`a/${sk}_d.jpg`),ctex(`a/${sk}_n.jpg`,false),ctex(`a/${sk}_r.jpg`,false),ctex(`a/${o.eye}.png`),ctex(`a/${o.brow}.png`),ctex('a/lash.png'),o.hair&&parts.hair?ctex(`a/${o.hairTex||'hair'}.png`):null,ctex('a/stoff.png',false,true),ctex('a/falten.jpg',false,true)]);
   fab.repeat.set(12,6);fal.repeat.set(2.5,2);fal.rotation=Math.PI/2;
-  f.tAll=parts.body.tAll;f.skin=skinMat({map:d,normalMap:n,roughnessMap:r,roughness:1,normalScale:new T.Vector2(1,1)});if(o.tone)f.skin.userData.u.uTone.value.set(...o.tone);mesh('body',f.skin);
+  f.tAll=parts.body.tAll;f.skin=skinMat({map:d,normalMap:n,roughnessMap:r,roughness:1,normalScale:new T.Vector2(1,1)});if(o.tone)f.skin.userData.u.uTone.value.set(...o.tone);if(/^mann[12]$/.test(sk)){const u=f.skin.userData.u;u.uBartM.value=await ctex('a/bart.png',false);u.uBartK.value.set(sk=='mann1'?1:0,sk=='mann2'?1:0);bartFarbe(f,o.bartc)}mesh('body',f.skin);
   mesh('eyes',new T.MeshStandardMaterial({map:eye,roughness:.12,envMapIntensity:1.3}),false);
   const bm=mesh('brows',new T.MeshStandardMaterial({map:brow,color:o.hairc,transparent:true,depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}),false);swell(bm.material,f.skin.userData.u);
   swell(mesh('lash',new T.MeshStandardMaterial({map:lash,color:0x0a0706,transparent:true,depthWrite:false,roughness:.8,side:T.DoubleSide}),false).material,f.skin.userData.u);
@@ -141,3 +141,6 @@ export async function loadClips(n='clips'){const[j,b]=await pack(n),C={};
 export function sample(c,t,q,p,loop){let x=t*60;if(loop)x=((x%c.n)+c.n)%c.n;else x=Math.max(0,Math.min(c.n-1.0001,x));const i=Math.floor(x),j=loop?(i+1)%c.n:Math.min(c.n-1,i+1),w=x-i,Q=c.Q;
  for(let k=0;k<22;k++){const a=i*88+k*4,b=j*88+k*4;qa.set(Q[a]/32767,Q[a+1]/32767,Q[a+2]/32767,Q[a+3]/32767);qb.set(Q[b]/32767,Q[b+1]/32767,Q[b+2]/32767,Q[b+3]/32767);q[k].copy(qa).slerp(qb,w).normalize()}
  const a=i*3,b=j*3,P=c.P;if(loop&&j<i)p.set(P[a],P[a+1],P[a+2]);else p.set(P[a]+(P[b]-P[a])*w,P[a+1]+(P[b+1]-P[a+1])*w,P[a+2]+(P[b+2]-P[a+2])*w);return p}
+
+// Bartfarbe: Haarfarbe im Hautbild (dunkelbraun #3d271c) wird zur gewählten Farbe verschoben, nur wo die Bart-Maske Haare zeigt
+export function bartFarbe(f,c){const u=f.skin&&f.skin.userData.u;if(!u||!u.uBartD)return;if(c==null){u.uBartD.value.set(0,0,0);return}const a=new T.Color(c),b=new T.Color('#3d271c');u.uBartD.value.set(a.r-b.r,a.g-b.g,a.b-b.b)}
