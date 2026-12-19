@@ -15,25 +15,44 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
  for(let it=0;it<6;it++){const Q=R.slice();for(let b=0;b<PB;b++)for(let a=0;a<TB;a++){const k=b*TB+a;let s=0,n=0;for(const[da,db]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const bb=b+db;if(bb<0||bb>=PB)continue;const q=bb*TB+((a+da+TB)%TB);if(Q[q]>0){s+=Q[q]*(da||db?1:2);n+=da||db?1:2}}
   if(R[k]==0&&n)R[k]=s/n}}
  // weich machen (sonst Wellen), aber nie enger als die Haut
- const R0=R.slice();for(let it=0;it<5;it++){const Q=R.slice();for(let b=0;b<PB;b++)for(let a=0;a<TB;a++){const k=b*TB+a;let s=0,n=0;for(const[da,db,w]of[[0,0,4],[1,0,2],[-1,0,2],[0,1,2],[0,-1,2],[1,1,1],[-1,1,1],[1,-1,1],[-1,-1,1]]){const bb=b+db;if(bb<0||bb>=PB)continue;s+=Q[bb*TB+((a+da+TB)%TB)]*w;n+=w}R[k]=Math.max(R0[k]*.985,s/n)}}
+ const R0=R.slice();for(let it=0;it<9;it++){const Q=R.slice();for(let b=0;b<PB;b++)for(let a=0;a<TB;a++){const k=b*TB+a;let s=0,n=0;for(const[da,db,w]of[[0,0,4],[1,0,2],[-1,0,2],[0,1,2],[0,-1,2],[1,1,1],[-1,1,1],[1,-1,1],[-1,-1,1]]){const bb=b+db;if(bb<0||bb>=PB)continue;s+=Q[bb*TB+((a+da+TB)%TB)]*w;n+=w}R[k]=Math.max(R0[k]*.985,s/n)}}
  const rad=(th,ph)=>{const u=((th+Math.PI)/(2*Math.PI)*TB-.5+TB)%TB,v=Math.min(PB-1.001,Math.max(0,(ph-PH0)/(PH1-PH0)*PB-.5)),a=Math.floor(u),b=Math.floor(v),fu=u-a,fv=v-b,g=(A,Bb)=>R[Bb*TB+(A%TB)];
   return(g(a,b)*(1-fu)+g(a+1,b)*fu)*(1-fv)+(g(a,b+1)*(1-fu)+g(a+1,b+1)*fu)*fv};
- // Raster: Spalten von der einen Gesichtskante hinten herum zur anderen, Zeilen vom Hals bis zum Scheitel
- const M=34,RW=18,pb=.32,P=[],UV=[],BUV=[],JI=[],JW=[],T=[],SC=jw instanceof Uint8Array?255:jw instanceof Uint16Array?65535:1,neckR=Math.hypot(N1[0]-C[0],N1[2]-C[2]);
- for(let r=0;r<=RW+1;r++){const last=r==0,ph=PH0+.12+(PH1-PH0-.12)*Math.max(0,r-1)/RW,
-   // Gesichtsloch: unten und an den Wangen offen (±66°), ab der Stirn zu (Mittelnaht)
-   ts=1.15*(1-sm(pb-.15,pb+.12,ph))+.6*sm(-.2,-.65,ph);
-  for(let m=0;m<=M;m++){const th=ts+(2*Math.PI-2*ts)*m/M,thw=th>Math.PI?th-2*Math.PI:th,dk=.028*sm(-.7,-.2,ph)+.012,rr=rad(thw,ph)+dk,
-    // Stirnrand ragt vor: nahe der Gesichtskante, auf Augenbrauenhöhe
-    kante=Math.max(0,1-Math.min(m,M-m)/3),vor=.02*kante*sm(pb-.3,pb-.05,ph)*(1-sm(pb+.1,pb+.3,ph));
-   let x=C[0]+Math.sin(thw)*Math.cos(ph)*rr,y=C[1]+Math.sin(ph)*rr,z=C[2]+Math.cos(thw)*Math.cos(ph)*rr+vor;
-   // unten fällt die Kapuze von den Wangen weit auf den Kragen (nicht eng um den Hals)
-   {const h=Math.hypot(x-C[0],z-C[2]),hm=(last?neckR+.07:ph<-.25?.075+(neckR+.045-.075)*sm(-.25,PH0+.12,ph):0)*(.75+.25*sm(.9,1.7,Math.abs(thw)));const hx=ph<-.3?.105:9;if(h<hm){x=C[0]+(x-C[0])/h*hm;z=C[2]+(z-C[2])/h*hm}else if(h>hx){x=C[0]+(x-C[0])/h*hx;z=C[2]+(z-C[2])/h*hx}}
-   if(last)y=yb-.055;
-   P.push(x,y,z);UV.push(m/M*2,y*2.5);
-   const i=RI[bin(thw,Math.max(PH0,Math.min(PH1-.01,ph)))];BUV.push(i>=0?uv[i*2]:0,i>=0?uv[i*2+1]:0);
-   const wh=sm(C[1]-.12,C[1]-.03,y),wn=(1-wh)*sm(yb-.04,yb+.03,y),ws=1-wh-wn;JI.push(hb,ix.neck_01,ix.spine_03,hb);JW.push(wh*SC,wn*SC,ws*SC,0)}}
- const W=M+1;for(let r=0;r<=RW;r++)for(let m=0;m<M;m++){const a=r*W+m,b=a+1,c2=a+W,d=c2+1;T.push(a,c2,b,b,c2,d)}
+ // Raster: Spalten von der einen Gesichtskante hinten herum zur anderen.
+ // Zeilen: unten der Kragen-Teil (fällt über Hals und Nacken bis auf den Pullover), oben der Kopf-Teil (Kinnhöhe bis Scheitel)
+ const M=34,RH=16,RL=7,pb=.32,PHa=-.5,P=[],UV=[],BUV=[],JI=[],JW=[],T=[],SC=jw instanceof Uint8Array?255:jw instanceof Uint16Array?65535:1,
+  yE=N1[1]-.065,tsK=ph=>1.1*(1-sm(pb-.15,pb+.12,ph)),
+  // Luft zum Kopf: hinten/seitlich gut 2 cm, oben etwas weniger
+  dkK=ph=>.016+.009*(1-sm(.5,1.2,ph));
+ const kopfP=(m,ph)=>{const ts=tsK(ph),th=ts+(2*Math.PI-2*ts)*m/M,thw=th>Math.PI?th-2*Math.PI:th,rr=rad(thw,ph)+dkK(ph),
+   kante=Math.max(0,1-Math.min(m,M-m)/3),vor=.014*kante*sm(pb-.3,pb-.05,ph)*(1-sm(pb+.1,pb+.3,ph));
+  return[C[0]+Math.sin(thw)*Math.cos(ph)*rr,C[1]+Math.sin(ph)*rr,C[2]+Math.cos(thw)*Math.cos(ph)*rr+vor]};
+ // Hautabstand waagrecht (um die Achse durch C) je Winkel und Höhe, für den Kragen-Teil: ganzer Körper, nicht nur Kopf
+ const AB=36,yA=C[1]-.06,HB=12,HR=new Float32Array(AB*HB),hy=y=>Math.min(HB-1,Math.max(0,Math.round((y-yE)/(yA-yE)*(HB-1))));
+ for(let i=0;i<nb;i++){const y=p[i*3+1];if(y<yE-.02||y>yA+.03)continue;const dx=p[i*3]-C[0],dz=p[i*3+2]-C[2],a=((Math.floor((Math.atan2(dx,dz)+Math.PI)/(2*Math.PI)*AB)%AB)+AB)%AB,k=hy(y)*AB+a,h=Math.hypot(dx,dz);if(h<.2&&h>HR[k])HR[k]=h}
+ for(let it=0;it<4;it++){const Q=HR.slice();for(let b=0;b<HB;b++)for(let a=0;a<AB;a++){const k=b*AB+a;let s=0,n=0;for(const[da,db]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const bb=b+db;if(bb<0||bb>=HB)continue;const q=Q[bb*AB+((a+da+AB)%AB)];if(q>0){s+=q;n++}}if(n)HR[k]=Math.max(Q[k],it<2&&Q[k]==0?s/n:Q[k]*.6+s/n*.4)}}
+ const hr=(th,y)=>{const a=((Math.round((th+Math.PI)/(2*Math.PI)*AB-.5)%AB)+AB)%AB;return HR[hy(y)*AB+a]};
+ const rows=[];
+ // Kopf-Teil
+ const KO=[];for(let r=0;r<=RH;r++){const ph=PHa+(PH1-PHa)*r/RH,row=[];for(let m=0;m<=M;m++)row.push(kopfP(m,ph));KO.push(row)}
+ // Kragen-Teil: von der untersten Kopfzeile schräg nach unten auf den Pullover, vorne schließen sich die Ränder unter dem Kinn
+ const UNT=KO[0],UN=[];
+ for(let k=0;k<RL;k++){const t=1-k/RL,row=[]; // t=1 ganz unten
+  const ts=tsK(PHa)*(1-sm(0,.6,t))+.08*sm(0,.6,t);
+  for(let m=0;m<=M;m++){const th=ts+(2*Math.PI-2*ts)*m/M,thw=th>Math.PI?th-2*Math.PI:th,q=UNT[m],
+    y=q[1]+(yE-q[1])*t,r0=Math.hypot(q[0]-C[0],q[2]-C[2]),
+    gap=.022-.01*t,rs=hr(thw,y)+gap,rb=Math.min(.15,hr(thw,yE)+.012),
+    // Stoff-Dreieck: gerade Linie vom Hinterkopf zum Kragen, nie enger als die Haut
+    rl=r0+(rb-r0)*t,rr=Math.max(rl,Math.min(rs,.15+.02*(1-t)));
+   row.push([C[0]+Math.sin(thw)*rr,y,C[2]+Math.cos(thw)*rr])}
+  UN.push(row)}
+ rows.push(...UN,...KO);
+ const RT=rows.length-1;
+ for(let r=0;r<=RT;r++)for(let m=0;m<=M;m++){const[x,y,z]=rows[r][m];P.push(x,y,z);UV.push(m/M*2,y*2.5);
+   const dx=x-C[0],dy=y-C[1],dz=z-C[2],rr=Math.hypot(dx,dy,dz),i=RI[bin(Math.atan2(dx,dz),Math.max(PH0,Math.min(PH1-.01,Math.asin(Math.max(-1,Math.min(1,dy/rr))))))];BUV.push(i>=0?uv[i*2]:0,i>=0?uv[i*2+1]:0);
+   // oben 100 % Kopf, nach unten weich auf Hals und Brustwirbel (unterer Rand hängt am Pullover)
+   const wh=sm(N1[1]+.02,C[1]-.05,y),ws=(1-wh)*sm(N1[1]-.01,yE,y),wn=1-wh-ws;JI.push(hb,ix.neck_01,ix.spine_03,hb);JW.push(wh*SC,wn*SC,ws*SC,0)}
+ const W=M+1;for(let r=0;r<RT;r++)for(let m=0;m<M;m++){const a=r*W+m,b=a+1,c2=a+W,d=c2+1;T.push(a,c2,b,b,c2,d)}
  // Drehsinn: Vorderseite nach außen
  const tp=(i,k)=>P[T[i]*3+k],e1=[0,1,2].map(k=>tp(1,k)-tp(0,k)),e2=[0,1,2].map(k=>tp(2,k)-tp(0,k)),nn=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],o=[0,1,2].map(k=>tp(0,k)-C[k]);
  let sg=0;for(let i=0;i<T.length;i+=3){const a=T[i]*3,b=T[i+1]*3,c3=T[i+2]*3,u=[P[b]-P[a],P[b+1]-P[a+1],P[b+2]-P[a+2]],v=[P[c3]-P[a],P[c3+1]-P[a+1],P[c3+2]-P[a+2]],q=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];sg+=q[0]*(P[a]-C[0])+q[1]*(P[a+1]-C[1])+q[2]*(P[a+2]-C[2])}
