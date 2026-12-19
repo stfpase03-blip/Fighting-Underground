@@ -32,21 +32,32 @@ export function glaette(P,t,it=6,lam=.5){const n=P.length/3,R=rand(t,n),NB=new M
  // Taubin: abwechselnd glätten und zurückschieben, damit schmale Teile (Träger) nicht schrumpfen
  const T=new Float32Array(P.length);for(let s=0;s<it*2;s++){const l=s&1?-lam*1.06:lam;T.set(P);for(const[i,L]of NB){if(L.length!=2)continue;for(let c=0;c<3;c++)T[i*3+c]=P[i*3+c]+((P[L[0]*3+c]+P[L[1]*3+c])/2-P[i*3+c])*l}P.set(T)}}
 
-// Stoffdicke: am Rand ein runder Wulst, der nach innen umschlägt (Innenseite sichtbar, keine Kante wie Papier)
-// nrm(i) = Richtung von der Haut weg, luft(i) = Abstand zur Haut
-export function wulst(pt,src,nrm,luft,dick=.0035){const n=pt.p.length/3,R=rand(pt.t,n),A=arrs(pt,n),P=pt.p,ot=Array.from(pt.t),L=new Map;
- // je Randpunkt: Richtung aus dem Stoff hinaus (in der Fläche)
- const E=new Map;for(const[a,b,c]of R)for(const q of[a,b]){let e=E.get(q);if(!e)E.set(q,e=[0,0,0]);const m=[(P[a*3]+P[b*3])/2,(P[a*3+1]+P[b*3+1])/2,(P[a*3+2]+P[b*3+2])/2];for(let k=0;k<3;k++)e[k]+=m[k]-P[c*3+k]}
- const ring=new Map;for(const[q,e]of E){const N=nrm(q),dn=e[0]*N[0]+e[1]*N[1]+e[2]*N[2];for(let k=0;k<3;k++)e[k]-=N[k]*dn;const l=Math.hypot(...e)||1;for(let k=0;k<3;k++)e[k]/=l;
-  const r=Math.max(.0012,Math.min(dick,luft(q)*.7)),x=P[q*3],y=P[q*3+1],z=P[q*3+2],ids=[];
-  // Querschnitt: oben am Rand, rund über die Kante, unten nach innen zurück
-  for(const[u,w]of[[.45,.55],[.75,0],[.45,-.6],[-.9,-1]]){const j=neu(A,q,q,0);const B=A.p;B[j*3]=x+e[0]*r*u+N[0]*r*w;B[j*3+1]=y+e[1]*r*u+N[1]*r*w;B[j*3+2]=z+e[2]*r*u+N[2]*r*w;A.aux[j*2]=0;A.aux[j*2+1]=Math.min(A.aux[j*2+1],A.aux[q*2+1]);ids.push(j);src.push(-1)}
+// Stoffdicke und Krägen: an jeden Randpunkt einen Querschnitt aus K Punkten hängen und die Nachbarn zu Streifen verbinden.
+// prof(q,p,e,N) gibt K Punkte [x,y,z,auxX] (auxX: 0 Band, -1 Reißverschluss, sonst null = 0). e = aus dem Stoff hinaus, N = von der Haut weg
+export function wulst(pt,src,nrm,prof,K=6){const n=pt.p.length/3,R=rand(pt.t,n),A=arrs(pt,n),P=pt.p,ot=Array.from(pt.t);
+ const E=new Map,NB=new Map;for(const[a,b,c]of R){for(const q of[a,b]){let e=E.get(q);if(!e)E.set(q,e=[0,0,0]);const m=[(P[a*3]+P[b*3])/2,(P[a*3+1]+P[b*3+1])/2,(P[a*3+2]+P[b*3+2])/2];for(let k=0;k<3;k++)e[k]+=m[k]-P[c*3+k]}(NB.get(a)||NB.set(a,[]).get(a)).push(b);(NB.get(b)||NB.set(b,[]).get(b)).push(a)}
+ // Richtungen erst je Punkt, dann entlang des Randes mitteln (kein Zittern)
+ let F=new Map;for(const[q,e]of E){const N=nrm(q),dn=e[0]*N[0]+e[1]*N[1]+e[2]*N[2];const f=[e[0]-N[0]*dn,e[1]-N[1]*dn,e[2]-N[2]*dn];const l=Math.hypot(...f)||1;F.set(q,[f.map(x=>x/l),N])}
+ for(let it=0;it<2;it++){const G=new Map;for(const[q,[e,N]]of F){const L=NB.get(q)||[],ee=[...e],nn=[...N];for(const b of L){const o=F.get(b);for(let k=0;k<3;k++){ee[k]+=o[0][k]*.5;nn[k]+=o[1][k]*.5}}const le=Math.hypot(...ee)||1,ln=Math.hypot(...nn)||1;G.set(q,[ee.map(x=>x/le),nn.map(x=>x/ln)])}F=G}
+ const ring=new Map,top=new Map,flip=new Map;for(const q of E.keys())top.set(q,pt.aux[q*2]<=pt.aux[q*2+1]);
+ for(const[q,[e,N]]of F){const p=[P[q*3],P[q*3+1],P[q*3+2]],L=prof(q,p,e,N),ids=[];flip.set(q,!!L.flip);
+  for(const x of L){const j=neu(A,q,q,0);A.p[j*3]=x[0];A.p[j*3+1]=x[1];A.p[j*3+2]=x[2];
+   if(x[3]!=null){A.aux[j*2]=x[3];A.aux[j*2+1]=x[3]<0?x[3]:Math.max(.05,pt.aux[q*2+1])}else if(top.get(q))A.aux[j*2]=0;else{A.aux[j*2]=pt.aux[q*2];A.aux[j*2+1]=0}ids.push(j);src.push(-1)}
   ring.set(q,ids)}
- // Rand-Art: oben (Kragen/Bund) oder unten (Saum/Ärmel) aus dem alten Abstand
- for(const[q,ids]of ring){const top=pt.aux[q*2]<=pt.aux[q*2+1];for(const j of ids){if(top)A.aux[j*2]=0;else{A.aux[j*2]=pt.aux[q*2];A.aux[j*2+1]=0}}}
- for(const[a,b]of R){const ia=ring.get(a),ib=ring.get(b);if(!ia||!ib)continue;const ca=[a,...ia],cb=[b,...ib];
-  // gleiche Drehrichtung wie das Dreieck am Rand (a->b)
-  for(let s=0;s<4;s++)ot.push(cb[s],ca[s],ca[s+1],cb[s],ca[s+1],cb[s+1])}
+ // Querschnitte entlang des Randes glätten (keine Zacken im Kragen)
+ for(let it=0;it<3;it++){const T=new Map;for(const[q,ids]of ring){const L=(NB.get(q)||[]).filter(b=>ring.has(b));if(L.length!=2)continue;T.set(q,ids.map((j,s)=>{const r=[0,0,0];for(let c=0;c<3;c++)r[c]=A.p[j*3+c]*.5+(A.p[ring.get(L[0])[s]*3+c]+A.p[ring.get(L[1])[s]*3+c])*.25;return r}))}
+  for(const[q,v]of T)ring.get(q).forEach((j,s)=>{for(let c=0;c<3;c++)A.p[j*3+c]=v[s][c]})}
+ for(const[a,b]of R){const ia=ring.get(a),ib=ring.get(b);if(!ia||!ib)continue;const ca=[a,...ia],cb=[b,...ib],fl=flip.get(a)&&flip.get(b);
+  for(let s=0;s<K;s++)if(fl)ot.push(cb[s],ca[s+1],ca[s],cb[s],cb[s+1],ca[s+1]);else ot.push(cb[s],ca[s],ca[s+1],cb[s],ca[s+1],cb[s+1])}
+ return fertig(A,ot)}
+
+// Kordel (Rohr) entlang Punkten: an Stoffpunkt q hängen (Gewichte), auxX = -2 (Farbe 2)
+export function kordel(pt,src,wege,r=.0026,seg=6){const n=pt.p.length/3,A=arrs(pt,n),ot=Array.from(pt.t);
+ for(const{w,q}of wege){let prev=null;for(let i=0;i<w.length;i++){const a=w[Math.max(0,i-1)],b=w[Math.min(w.length-1,i+1)],d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1;for(let k=0;k<3;k++)d[k]/=l;
+   let u=[d[1]*0-d[2]*1,d[2]*0-d[0]*0,d[0]*1-d[1]*0];const lu=Math.hypot(...u)||1;u=u.map(x=>x/lu);const v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]];
+   const rr=i==w.length-1?r*.4:i==w.length-2?r*1.8:r,cur=[];
+   for(let s=0;s<seg;s++){const an=s/seg*6.2832,j=neu(A,q[i],q[i],0);for(let k=0;k<3;k++)A.p[j*3+k]=w[i][k]+(u[k]*Math.cos(an)+v[k]*Math.sin(an))*rr;A.aux[j*2]=-2;A.aux[j*2+1]=-2;src.push(-1);cur.push(j)}
+   if(prev)for(let s=0;s<seg;s++){const s2=(s+1)%seg;ot.push(prev[s],cur[s],cur[s2],prev[s],cur[s2],prev[s2])}prev=cur}}
  return fertig(A,ot)}
 
 // ---- Helfer: wachsende Listen für alle Werte je Punkt ----

@@ -1,6 +1,6 @@
 // Mensch: setzt aus dem Baukasten einen Kaempfer nach Wunsch zusammen (Koerper, Gesicht, Haut, Haare, Kleidung)
 import{Figur,pack}from'./figur.js';
-import{wackel}from'./feder.js';import{rand,abstand,schneide,glaette,wulst}from'./kante.js';import{kapuzeAuf}from'./kapuze.js';
+import{wackel}from'./feder.js';import{rand,abstand,schneide,glaette,wulst,kordel}from'./kante.js';import{kapuzeAuf}from'./kapuze.js';
 import{glatt,koerperNormalen,Gitter,anpassen,schicht,koerperGewichte,haarAuflegen,bundHoch,saum,aufHaut,traeger,anlegen,randGlatt}from'./passform.js';
 const ARR={float32:Float32Array,int8:Int8Array,uint8:Uint8Array,uint16:Uint16Array};
 let BK=null;
@@ -37,14 +37,19 @@ const FIT={boxer:{s:.85,min:.003,it:12},mma:{s:.7,min:.0025,it:10,taut:1},jogger
  stringer:{s:.7,min:.002,it:10,taut:1,drape:1.6},langarm:{s:.5,min:.002,it:12,taut:1},crop:{s:.7,min:.0025,it:12},tjacke:{s:.9,min:.004,it:10,drape:1.1},tjacke_o:{s:.9,min:.004,it:10,drape:1.1},weste:{s:.9,min:.004,it:10,drape:1.1},robe:{s:.9,min:.004,it:12,drape:1.2}},
  OBEN=['bh','tank','shirt','hoodie','leder','gijacke','bikini'],HOSE=['jogger','jeans','gihose','leggings','cargo'],
  // Leggings nutzen die Form der Jogginghose, nur eng (Hautschnitt)
- GEO={leggings:'jogger',fshort:'jogger',muay:'mma',bball:'jogger',cargo:'jogger',stringer:'tank',langarm:'hoodie',crop:'shirt',tjacke:'leder',tjacke_o:'leder',weste:'leder',robe:'gijacke'},gk=k=>GEO[k]||k,
+ GEO={leggings:'jogger',fshort:'jogger',muay:'mma',bball:'jogger',cargo:'jogger',stringer:'tank',langarm:'hoodie',crop:'shirt',tjacke:'leder',tjacke_o:'leder',weste:'leder',robe:'hoodie'},gk=k=>GEO[k]||k,
  // Material (Aussehen im Stoff-Shader) der neuen Teile
- KIND={muay:'mma',bball:'boxer',cargo:'gihose',stringer:'tank',langarm:'shirt',crop:'shirt',tjacke:'jogger',tjacke_o:'jogger',weste:'leder',robe:'shirt'},
+ KIND={muay:'mma',bball:'boxer',cargo:'gihose',stringer:'tank',langarm:'shirt',crop:'shirt',tjacke:'tjacke',tjacke_o:'tjacke',weste:'leder',robe:'shirt'},
  // Frauen eng und körperbetont, Männer lockerer
  ENG=['jeans','jogger','tank','shirt','mma'];
 // neue Punkte (z. B. Träger) an ein Teil hängen: Position neu, alles andere vom nächsten alten Punkt kopiert
 const sms=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 // Teile ohne Kantenpflege (Schuhe, Hände, Gürtel, Bänder) und Abstand, ab dem die Haut unter dem Stoff weg darf
+// Krägen: t Art, h Höhe am Hals, l Länge (Rundbund), w Breite (Revers), v = V-Ausschnitt reicht tiefer, d Dicke
+const KRAGEN={shirt:{t:'rund',h:.03,l:.016},langarm:{t:'rund',h:.03,l:.016},crop:{t:'rund',h:.03,l:.016},tjacke:{t:'steh',h:.05},tjacke_o:{t:'steh',h:.05},leder:{t:'steh',h:.032,d:.004,g:.008},weste:{t:'steh',h:.032,d:.004,g:.008},gijacke:{t:'revers',w:.05,v:.3},robe:{t:'revers',w:.085,v:.4}},
+ sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul3=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm3=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
+// alle Hosen-Punkte (für den Mantel darüber)
+const unter=(KP,kl)=>{const L=[];for(const[k]of kl)if(HOSE.includes(k)||['boxer','mma','muay','bball','fshort'].includes(k))L.push(KP[k]);if(!L.length)return null;const n=L.reduce((a,b)=>a+b.length,0),P=new Float32Array(n);let o=0;for(const x of L){P.set(x,o);o+=x.length}return new Gitter(P,n/3,.03)};
 const ROH=['schuhe','bandage','handschuh','guertel','gende','kapuze','kragen','bhband','bband'],TRIM=.012,TRIMM=['shirt','hoodie','leder','gijacke'];
 // Kanten: Saum (weg) weglassen, Schnitte (cut) genau an einer weichen Linie schneiden, Rand glätten (keine Treppen), Stoffdicke dran
 function kante(pt,o){const{n,I3,W3,v,NB,gy,COV}=o,m=pt.p.length/3,src=[];for(let i=0;i<m;i++)src.push(i<n?i:o.src?o.src[i-n]:-1);
@@ -55,7 +60,7 @@ function kante(pt,o){const{n,I3,W3,v,NB,gy,COV}=o,m=pt.p.length/3,src=[];for(let
  if(o.cut){const c=new Float32Array(13380),c2=new Float32Array(13380),{bt,vi}=o;for(let q=0;q<13380;q++)c[q]=o.cut[q];
   // Schnitt weich machen (Nachbarn mitteln), dann bei 0.5 schneiden: glatte Linie statt Treppe
   for(let it=0;it<3;it++){c2.fill(0);const cn=new Float32Array(13380);for(let i=0;i<bt.length;i+=3)for(let a=0;a<3;a++){const p=vi[bt[i+a]];for(let b=0;b<3;b++){c2[p]+=c[vi[bt[i+b]]];cn[p]++}}for(let q=0;q<13380;q++)if(cn[q])c[q]=c2[q]/cn[q]}
-  pt=schneide(pt,src,fld(i=>{const s=src[i];if(s<0)return 1;let x=0;for(let a=0;a<3;a++)x+=W3[s*3+a]*c[I3[s*3+a]];return .5-x}))}
+  const c0=pt.p.length/3;pt=schneide(pt,src,fld(i=>{const s=src[i];if(s<0)return 1;let x=0;for(let a=0;a<3;a++)x+=W3[s*3+a]*c[I3[s*3+a]];return .5-x}));o.offen=[c0,pt.p.length/3]}
  glaette(pt.p,pt.t,20,.5);
  // Abstand zum neuen Rand: Bänder im Stoff (aux) und Haut-Deckung
  const N=pt.p.length/3,R=rand(pt.t,N),ax=pt.aux,top=e=>!unten[e[0]]&&ax[e[0]*2]<=ax[e[0]*2+1],dT=abstand(pt.p,R,N,top),dE=abstand(pt.p,R,N,e=>!top(e)),dA=new Float32Array(N);
@@ -65,7 +70,45 @@ function kante(pt,o){const{n,I3,W3,v,NB,gy,COV}=o,m=pt.p.length/3,src=[];for(let
  const nrm=i=>{const q=nah(i);return q<0?[0,1,0]:[NB[q*3],NB[q*3+1],NB[q*3+2]]},luft=i=>{const q=nah(i);if(q<0)return .01;let d=0;for(let c=0;c<3;c++)d+=(pt.p[i*3+c]-v[q*3+c])*NB[q*3+c];return Math.max(0,d)};
  // Haut-Deckung: Abstand zum Rand minus Sicherheit (lockerer Stoff: man sieht tiefer hinein)
  const dk=new Float32Array(N);for(let i=0;i<N;i++)dk[i]=dA[i]-(.008+3*Math.min(luft(i),.009));COV.push({p:new Float32Array(pt.p.subarray(0,N*3)),d:dk,G:new Gitter(pt.p,N,.03)});
- return wulst(pt,src,nrm,luft)}
+ // Querschnitt je Randpunkt: Wulst (Stoffdicke) oder Kragen. Hals-Achse aus dem Skelett
+ const J=o.J,X=o.ixb,A0=J[X.neck_01],A1=J[X.head],ax_=norm3(sub3(A1,A0)),art=KRAGEN[o.k],Y3=J[X.spine_03][1],tmp2=[];
+ // Punkt auf die Haut legen: an die Ebene der nächsten Hautstelle, Abstand off
+ const tmp3=[],auf=(x,off)=>{o.GB.um(x[0],x[1],x[2],.06,tmp3);let b=-1,bd=1e9;for(const j of tmp3){const e=(v[j*3]-x[0])**2+(v[j*3+1]-x[1])**2+(v[j*3+2]-x[2])**2;if(e<bd){bd=e;b=j}}if(b<0)return x;const n=[NB[b*3],NB[b*3+1],NB[b*3+2]],t=(x[0]-v[b*3])*n[0]+(x[1]-v[b*3+1])*n[1]+(x[2]-v[b*3+2])*n[2];return add3(x,mul3(n,off-t))};
+ const halsR=(C,d)=>{for(let r=.03;r<.11;r+=.004){const x=C[0]+d[0]*r,y=C[1]+d[1]*r,z=C[2]+d[2]*r;o.GB.um(x,y,z,.009,tmp2);if(!tmp2.length)return r}return .11};
+ // Kragen-Anteil je Randpunkt (weich entlang des Randes, damit Übergänge rund sind)
+ const Nn=pt.p.length/3,RR=rand(pt.t,Nn),kw=new Float32Array(Nn),nb2=new Map;for(const[a,b]of RR){(nb2.get(a)||nb2.set(a,[]).get(a)).push(b);(nb2.get(b)||nb2.set(b,[]).get(b)).push(a)}
+ const istOffen=q=>o.offen&&q>=o.offen[0]&&q<o.offen[1];
+ if(art)for(const q of nb2.keys()){const p=[pt.p[q*3],pt.p[q*3+1],pt.p[q*3+2]],h=Math.hypot(p[0]-A0[0],p[2]-A0[2]);
+  const hals=p[1]>Y3-(art.v||.03)&&h<(art.v?.2:.15)&&(art.v||ax[q*2]<=ax[q*2+1]);kw[q]=hals?1:istOffen(q)&&p[1]>Y3-.02?1:0}
+ for(let it=0;it<3;it++){const k2=new Float32Array(kw);for(const[q,L]of nb2){let m=kw[q]*2;for(const b of L)m+=kw[b];k2[q]=m/(2+L.length)}kw.set(k2)}
+ const wul=(q,p,e,N)=>{const r=Math.max(.0012,Math.min(.0035,luft(q)*.7)),f=(u,w)=>[p[0]+e[0]*r*u+N[0]*r*w,p[1]+e[1]*r*u+N[1]*r*w,p[2]+e[2]*r*u+N[2]*r*w,null];
+  if(istOffen(q)&&o.zip)return[[...f(.4,.5).slice(0,3),-1],[...f(2.2,.6).slice(0,3),-1],[...f(2.6,0).slice(0,3),-1],[...f(2.2,-.6).slice(0,3),-1],[...f(.4,-.7).slice(0,3),-1],f(-.9,-1)];
+  return[f(.45,.55),f(.75,0),f(.45,-.6),f(-.9,-1),f(-.9,-1),f(-.9,-1)]};
+ const kr=(q,p,e,N)=>{const t=dot3(sub3(p,A0),ax_),C=add3(A0,mul3(ax_,t));let d=sub3(p,C);d=sub3(d,mul3(ax_,dot3(d,ax_)));d=norm3(d);
+  const P_=(x,au)=>[x[0],x[1],x[2],au],th=art.d||.003;
+  // Revers: breites Band, nach außen umgeschlagen und auf den Stoff gelegt (links etwas höher: gekreuzt), hinten schmaler Kragen
+  if(art.t=='revers'){const fr=Math.max(0,Math.min(1,(d[2]+.1)/.7)),W=art.w*(.4+.6*fr),h=.004+(p[0]>0?.002:0),g=(u,w)=>P_(add3(p,add3(mul3(e,u),mul3(N,w+u*u*1.2))),0);
+   const r=[g(.0015,h*.7),g(-W*.3,h),g(-W*.75,h),g(-W,h*.8),g(-W-.002,h*.3),g(-W*.8,.001)];r.flip=1;return r}
+  const H=art.h,T0=add3(A0,mul3(ax_,t+H)),rT=halsR(add3(A0,mul3(ax_,t+H)),d)+(art.g||.006),Top0=add3(T0,mul3(d,rT));
+  // Rundbund: nur ein Stück Richtung Hals
+  let Top=Top0;if(art.t=='rund'){const v_=sub3(Top0,p),l=Math.hypot(...v_);Top=add3(p,mul3(v_,Math.min(1,art.l/l)))}
+  const L=(s,o2)=>{const b=add3(mul3(p,1-s),mul3(Top,s)),dd=norm3(add3(mul3(N,1-s),mul3(d,s)));return add3(b,mul3(dd,o2))};
+  // Lederkragen: kurz stehen, oben umschlagen, außen am Stehteil herunter und leicht auf die Schultern legen
+  if(art.t=='leder'){const f1=add3(Top,add3(mul3(d,th+.002),mul3(ax_,.002))),l0=luft(q),end=auf(add3(p,mul3(e,-.03)),l0+.007);
+   return[P_(L(.5,th*.5),0),P_(add3(Top,mul3(d,th*.3)),0),P_(f1,0),P_(L(.5,th+.006),0),P_(auf(add3(p,mul3(e,-.012)),l0+.009),0),P_(end,0)]}
+  return[P_(L(.35,th*.6),0),P_(L(.75,th*.6),0),P_(add3(Top,add3(mul3(ax_,.0015),mul3(d,th*.2))),0),P_(add3(Top,mul3(d,-th*.6)),0),P_(L(.6,-th*.6),0),P_(L(.2,-th*.8),0)]};
+ // Box-Robe: Saum unten als langer Mantel bis übers Knie (fällt gerade, leicht ausgestellt)
+ const PYm=J[X.pelvis][1],arm=q=>{const s_=src[q];if(s_<0)return 0;let w=0;for(let a=0;a<3;a++)w+=W3[s_*3+a]*o.AW[I3[s_*3+a]];return w},mantel=(q,p,e,N)=>{const dn=[0,-1,0],P0=J[X.pelvis],c=[p[0]-P0[0],0,p[2]-P0[2]],lc=Math.hypot(...c)||1,ou=mul3(c,1/lc),L=o.mantel;
+  // Außenkante der Beine in dieser Richtung (Hose mit Luft): der Mantel fällt außen darüber
+  const rs=(G,y)=>{for(let r=.4;r>.02;r-=.01){G.um(P0[0]+ou[0]*r,y,P0[2]+ou[2]*r,.03,tmp2);if(tmp2.length)return r}return 0},
+   f=s=>{const y=p[1]-L*s,R=Math.max(lc+.004+.04*s*s,rs(o.GB,y)+.06,rs(o.GB,y+.05)+.06,o.GU?rs(o.GU,y)+.04:0,o.GU?rs(o.GU,y+.05)+.04:0);return[P0[0]+ou[0]*R,y,P0[2]+ou[2]*R]};const Z=null;return[[...f(.3),Z],[...f(.6),Z],[...f(.98),Z],[...add3(f(1),mul3(ou,-.002)),null],[...add3(f(.96),mul3(ou,-.007)),null],[...add3(f(.85),mul3(ou,-.007)),null]]};
+ if(o.mantel){for(const q of nb2.keys())if(!(ax[q*2]<=ax[q*2+1])&&pt.p[q*3+1]<PYm+.15&&arm(q)<.3)kw[q]=-1}
+ pt=wulst(pt,src,nrm,(q,p,e,N)=>{if(kw[q]<0)return mantel(q,p,e,N);const a=wul(q,p,e,N),w=kw[q];if(!art||w<.02)return a;const b=kr(q,p,e,N);return a.map((x,i)=>{const y=b[i];return[x[0]*(1-w)+y[0]*w,x[1]*(1-w)+y[1]*w,x[2]*(1-w)+y[2]*w,w>.5?y[3]:x[3]]})});
+ // Hoodie: zwei Kordeln vorne am Hals
+ if(o.k=='hoodie'){const M=pt.p.length/3,w=[];for(const sg of[1,-1]){let b=-1,by=-9;const yN=A0[1]-.088;for(let i=0;i<M;i++){if(src[i]<0)continue;const x=pt.p[i*3],y=pt.p[i*3+1],z=pt.p[i*3+2];if(Math.abs(x-sg*.035)<.014&&z>A0[2]&&y<yN&&y>by){by=y;b=i}}if(b<0)continue;
+   const way=[],qs=[];for(let s=0;s<=10;s++){const y=by-s*.015;let c=-1,cd=1e9;for(let i=0;i<M;i++){if(src[i]<0)continue;const dx=pt.p[i*3]-(sg*.035+sg*s*.0015),dy=pt.p[i*3+1]-y,dz=pt.p[i*3+2]>A0[2]?0:1;const e=dx*dx+dy*dy+dz;if(e<cd){cd=e;c=i}}const N=nrm(c);way.push([pt.p[c*3]+N[0]*.007,y,pt.p[c*3+2]+N[2]*.007]);qs.push(c)}
+   w.push({w:way,q:qs})}pt=kordel(pt,src,w)}
+ return pt}
 function dazu(pt,tr,n,gy){const m=tr.src.length,o={};for(const k of['uv','aux','ji','jw','buv']){const a=pt[k];if(!a){o[k]=a;continue}const s=a.length/n,b=new a.constructor((n+m)*s);b.set(a);for(let j=0;j<m;j++)for(let c=0;c<s;c++)b[(n+j)*s+c]=a[tr.src[j]*s+c];o[k]=b}
  o.jg=pt.jg.map(a=>{const b=new Float32Array(n+m);b.set(a);for(let j=0;j<m;j++)b[n+j]=a[tr.src[j]];return b});
  const p=new Float32Array((n+m)*3);p.set(pt.p);for(let j=0;j<m;j++){p[(n+j)*3]=tr.p[j*3];p[(n+j)*3+1]=tr.p[j*3+1]-gy;p[(n+j)*3+2]=tr.p[j*3+2]}o.p=p;
@@ -118,7 +161,9 @@ export async function bau(d){const HOOD=!!(d.oben&&d.oben.t=='hoodie'),HS=d.haar
  const AY=gm(I.bones.indexOf('upperarm_l'))-.03,KN=gm(I.bones.indexOf('calf_l')),CUT={
   stringer:q=>v[q*3+1]>PY+.22&&v[q*3+1]<AY&&Math.abs(NB[q*3])>.72&&Math.abs(v[q*3])>.075&&AW[q]<.3,
   tjacke_o:q=>NB[q*3+2]>.2&&Math.abs(v[q*3])<.045&&v[q*3+1]>PY-.03,
-  weste:q=>AW[q]>.45},CB={},CW={};
+  weste:q=>AW[q]>.45,
+  // Box-Robe: V-Ausschnitt vorne (Mantel aus der Hoodie-Form, ohne Kapuze)
+  robe:q=>NB[q*3+2]>.25&&v[q*3+1]>PY+.15&&Math.abs(v[q*3])<.012+(v[q*3+1]-PY-.15)*.32&&AW[q]<.3},CB={},CW={};
  for(const[k]of kl){const f=FIT[k]||FIT[gk(k)]||{s:1,min:.0015,it:0},o={...f},g=gk(k);
   // Oberteile der Frau: eng, aber der Stoff spannt sich über den Busen (keine einzeln umwickelten Brüste)
   if(d.sex=='f'){if(HOSE.includes(k)||['mma','boxer','muay','bball'].includes(k))o.s*=k=='leggings'?1:.55;else if(OBEN.includes(gk(k)))o.s*=.7;if(ENG.includes(k)&&!OBEN.includes(k))o.taut=1}
@@ -141,7 +186,11 @@ export async function bau(d){const HOOD=!!(d.oben&&d.oben.t=='hoodie'),HS=d.haar
  const t2=new Uint16Array(bt.length-hide.reduce((a,b)=>a+b,0)*3);for(let i=0,j=0;i<hide.length;i++)if(!hide[i]){t2[j++]=bt[i*3];t2[j++]=bt[i*3+1];t2[j++]=bt[i*3+2]}
  parts.body={p:bp,n:normals(bp,bt,vi),uv:A('body.uv'),ji:A('body.ji'),jw:A('body.jw'),t:t2,tAll:bt,mo:MO.map(m=>{const a=new Float32Array(nb*3);for(let i=0;i<nb;i++)for(let q=0;q<3;q++)a[i*3+q]=m[vi[i]*3+q];return a}),jg:WK.W.map(w=>{const a=new Float32Array(nb);for(let i=0;i<nb;i++)a[i]=w[vi[i]];return a})};
  // Aufgesetzte Kapuze aus der Kopfform (js/kapuze.js), Stoff wie der Hoodie
- if(HOOD){const h=kapuzeAuf(bp,bt,A('body.uv'),A('body.ji'),A('body.jw'),J,ixb),o=d.oben;if(h){const n=h.p.length/3;parts.kapuze_auf={...h,n:normals(h.p,h.t),jg:WK.W.map(()=>new Float32Array(n)),kind:'kapuze',c:hex(o.c),c2:hex(o.c2||o.c)}}}
+ if(HOOD){const h=kapuzeAuf(bp,bt,A('body.uv'),A('body.ji'),A('body.jw'),J,ixb),o=d.oben;if(h){{const H=J[ixb.head];h.aux=new Float32Array(h.p.length/3*2).fill(.3);const sr=[];for(let i=0;i<h.p.length/3;i++)sr.push(-1);
+  // Rand der Kapuze mit Stoffdicke (runder Saum statt Papierkante)
+  const nr=i=>{const d=[h.p[i*3]-H[0],h.p[i*3+1]-H[1]+.03,h.p[i*3+2]-H[2]],l=Math.hypot(...d)||1;return d.map(x=>x/l)};
+  Object.assign(h,wulst(h,sr,nr,(q,p,e,N)=>{const r=.004,f=(u,w)=>[p[0]+e[0]*r*u+N[0]*r*w,p[1]+e[1]*r*u+N[1]*r*w,p[2]+e[2]*r*u+N[2]*r*w,.3];return[f(.4,.6),f(1,.1),f(.6,-.7),f(-.5,-1),f(-1.5,-1),f(-1.5,-1)]}))}
+ const n=h.p.length/3;parts.kapuze_auf={...h,n:normals(h.p,h.t),jg:WK.W.map(()=>new Float32Array(n)),kind:'kapuze',c:hex(o.c),c2:hex(o.c2||o.c)}}}
  // Augen, Brauen, Wimpern, Haare
  const px=(key,src,Q)=>{Q=Q||(I.px[src]?{I,A}:B.R);const X=Q.A,i3=X(`px.${src}.i`),w3=X(`px.${src}.w`),o3=X(`px.${src}.o`),P=heft(v,i3,w3,o3),t=X(`px.${src}.t`),p={p:P,n:normals(P,t),uv:X(`px.${src}.uv`),ji:X(`px.${src}.ji`),jw:X(`px.${src}.jw`),t};
   if(Q.I.px[src].mo){const v2=new Float32Array(v.length);p.mo=MO.map(m=>{for(let k=0;k<v.length;k++)v2[k]=v[k]+m[k];const Q=heft(v2,i3,w3,o3);for(let k=0;k<Q.length;k++)Q[k]-=P[k];return Q})}parts[key]=p};
@@ -154,7 +203,7 @@ export async function bau(d){const HOOD=!!(d.oben&&d.oben.t=='hoodie'),HS=d.haar
   for(let i=0;i<n;i++){const tr=TM.get(I3[i*3]*268435456+I3[i*3+1]*16384+I3[i*3+2]);if(tr===undefined)continue;for(let c=0;c<3;c++){const m=bt[tr*3+c];bu[i*2]+=W3[i*3+c]*buv[m*2];bu[i*2+1]+=W3[i*3+c]*buv[m*2+1]}}
   const jg=WK.W.map(w=>{const a=new Float32Array(n);for(let i=0;i<n;i++)for(let c=0;c<3;c++)a[i]+=W3[i*3+c]*(w[I3[i*3+c]]||0);return a});
   const sw=EIGEN.includes(k)?{ji:KB(`k.${gk(k)}.ji`),jw:KB(`k.${gk(k)}.jw`)}:koerperGewichte(I3,W3,pm,bji,bjw);
-  let pt={jg,p:P,uv:KB(`k.${gk(k)}.uv`),aux:KB(`k.${gk(k)}.aux`),ji:sw.ji,jw:sw.jw,t,buv:bu};if(TR[k]&&TR[k].src.length)pt=dazu(pt,TR[k],n,gy);if(!ROH.includes(gk(k)))pt=kante(pt,{k,n,src:TR[k]&&TR[k].src,I3,W3,v,NB,gy,COV,cut:CB[k],weg:WG[k],bt,vi,GB});
+  let pt={jg,p:P,uv:KB(`k.${gk(k)}.uv`),aux:KB(`k.${gk(k)}.aux`),ji:sw.ji,jw:sw.jw,t,buv:bu};if(TR[k]&&TR[k].src.length)pt=dazu(pt,TR[k],n,gy);if(!ROH.includes(gk(k)))pt=kante(pt,{k,n,src:TR[k]&&TR[k].src,I3,W3,v,NB,gy,COV,cut:CB[k],weg:WG[k],bt,vi,GB,J,ixb,zip:k=='tjacke_o',AW,mantel:k=='robe'?.28:0,GU:k=='robe'?unter(KP,kl):null});
   parts[k]={...pt,n:normals(pt.p,pt.t),kind:KIND[k]||k,c:hex(o.c),c2:hex(k=="leggings"||k=="fshort"?o.c:o.c2||o.c)}}
  // Haut nur weg, wo Stoff sie sicher deckt: nächster Stoffpunkt (wo der Stoff jetzt liegt) weit genug vom Rand
  {const cv=new Float32Array(13380).fill(-9),tmp=[],deck=q=>{if(cv[q]>-5)return cv[q];let m=-1;const x=v[q*3],y=v[q*3+1],z=v[q*3+2];for(const C of COV){C.G.um(x,y,z,.07,tmp);let b=-1,bd=1e9;for(const j of tmp){const dx=C.p[j*3]-x,dy=C.p[j*3+1]-y,dz=C.p[j*3+2]-z,e=dx*dx+dy*dy+dz*dz;if(e<bd){bd=e;b=j}}if(b>=0&&C.d[b]>m)m=C.d[b]}return cv[q]=m};

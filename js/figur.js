@@ -39,12 +39,12 @@ vec3 pnA(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=normalize(dFdx(sp)),sy=normal
 const FI=['thumb','index','middle','ring','pinky'];
 const TX={};const ctex=(u,srgb=true,rep=false)=>TX[u]||(TX[u]=tex(u,srgb,rep));
 // Stoffe: je Kleidungsstueck eigenes Muster, Bund, Saum, Naehte (aux = Abstand zum oberen / unteren Rand in Metern)
-export const KM={boxer:0,mma:1,jogger:2,leggings:2,fshort:0,jeans:3,gihose:4,gijacke:4,bh:5,tank:5,shirt:5,hoodie:6,kapuze:6,leder:7,kragen:7,schuhe:8,bandage:9,handschuh:10,guertel:11,gende:11,bikini:5,bband:5,bhband:5,slip:5,tanga:5};
+export const KM={boxer:0,mma:1,jogger:2,leggings:2,fshort:0,jeans:3,gihose:4,gijacke:4,bh:5,tank:5,shirt:5,hoodie:6,kapuze:6,leder:7,kragen:7,schuhe:8,bandage:9,handschuh:10,guertel:11,gende:11,tjacke:14,bikini:5,bband:5,bhband:5,slip:5,tanga:5};
 // Falten: wie stark (enge Teile fast keine), am Saum, an Knie/Ellbogen und am Bund mehr
 const FAL={leggings:.1,fshort:.1,bh:.15,bikini:.1,slip:.1,tanga:.1,bband:0,bhband:0,tank:.35,mma:.45,boxer:.8,shirt:.9,jeans:.8,jogger:1.1,gihose:1.2,gijacke:1.1,hoodie:1.1,leder:.8,kapuze:.12,kragen:.3,schuhe:.5,handschuh:.4,bandage:0,guertel:0,gende:0};
-const RO=[.42,.8,.88,.86,.88,.85,.9,.4,.62,.9,.5,.85,.22,.3];
+const RO=[.42,.8,.88,.86,.88,.85,.9,.4,.62,.9,.5,.85,.22,.3,.86];
 // Stoff-Glanz (Sheen): weicher Schimmer an den Kanten wie bei echten Fasern; Leder, Schuhe, Handschuhe ohne
-const SHEEN=[.3,.15,.2,.12,.18,.15,.22,0,0,.12,0,.12,0,0];
+const SHEEN=[.3,.15,.2,.12,.18,.15,.22,0,0,.12,0,.12,0,0,.2];
 export function kleidMat(key,c,c2,fab,fal,su){
  const k=KM[key],sh=SHEEN[k],m=new(sh?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:c,normalMap:fal,normalScale:new T.Vector2(.9,.9),roughnessMap:fab,roughness:RO[k],side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});if(sh){m.sheen=sh;m.sheenRoughness=.75;m.sheenColor=new T.Color(c).lerp(new T.Color(1,1,1),.1)}m.defines={USE_UV:''};if(k==12)m.metalness=.85;
  const u={uC2:{value:new T.Color(c2)},uK:{value:k},uFa:{value:FAL[key]??1},uKn:{value:[0,1,2,3,4].includes(k)&&key!='gijacke'?.44:.29},uDmg:su?su.uDmg:{value:blank},uTat:su?su.uTat:{value:blank},uTone:su?su.uTone:{value:new T.Vector3(1,1,1)},uSkin:{value:su?su.map:blank}};m.userData.u=u;
@@ -71,6 +71,9 @@ float rib(float x,float k){float f=fwidth(x*k)+1e-3;return sin(x*k)*clamp(1.-f*.
  else if(uK==9){float w=fract(vU.y*36.+vU.x*1.6);hh=smoothstep(0.,.15,w)*smoothstep(1.,.85,w);col*=.84+.16*hh;}
  else if(uK==10){float sp=bnd(end,.04);col=mix(col,uC2,sp);hh=sp*.4+lin(end-.04,.002)*.5;}
  else if(uK==11){hh=lin(fract(vU.x*4.)-.5,.03)*.5;col*=.95+.05*hh;}
+ else if(uK==14){float cf=bnd(end,.07),wb=bnd(top,.05),st=smoothstep(.965,.975,out_);col=mix(col,uC2,st);col*=mix(1.,.93,max(cf,wb));hh=max(cf,wb)*rib(vU.x,700.)*.5;float zp=(1.-smoothstep(.0035,.0055,abs(vB.x)))*step(0.,vB.z);col=mix(col,vec3(.6,.58,.55)*(.75+.25*step(.5,fract(vB.y*420.))),zp);rM=mix(rM,.45,zp);hh+=zp*.4;}
+ // Reißverschluss (aux -1) und Kordel (aux -2) an Krägen und Kanten
+ if(vA.x<-.5){if(vA.x<-1.5){col=uC2*.95;rM=1.1;hh=sin(vB.y*900.+vB.x*700.)*.3;}else{float tz=step(.5,fract((vB.y+vB.x*.3)*420.));col=mix(col*.85,vec3(.62,.6,.56),.75*tz+.15);rM=.45;hh=tz*.5;}}
  // Blut zieht ein, Schmutz, Risse (zeigen die Haut darunter)
  {const float e=.006;vec4 d0=texture(uDmg,vBu),d1=texture(uDmg,vBu+vec2(e,0.)),d2=texture(uDmg,vBu-vec2(e,0.)),d3=texture(uDmg,vBu+vec2(0.,e)),d4=texture(uDmg,vBu-vec2(0.,e));vec4 dx=max(max(d1,d2),max(d3,d4));
   float gn=n3(vB*420.),tn=n3(vB*140.)*.7+n3(vB*400.)*.3;
