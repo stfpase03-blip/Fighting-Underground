@@ -1,5 +1,5 @@
 // Kampflogik: Angriff, Steuerung der Figur, Treffer, Block, K.o., Takt je Kämpfer
-import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{WAFFEN}from'./waffen.js';import{Wunden}from'./wunden.js';import*as snd from'./ton.js';import{R,S}from'./bild.js';import{$,G,V,W,clamp,cs,rnd}from'./kern.js';import{mzKo}from'./massaker.js';import{hud}from'./menue.js';import{A,RE}from'./technik.js';import{spray}from'./teilchen.js';import{sw}from'./zeigen.js';import{E}from'./einst.js';
+import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{WAFFEN}from'./waffen.js';import{Wunden}from'./wunden.js';import*as snd from'./ton.js';import{R,S}from'./bild.js';import{$,AKRO,G,V,W,clamp,cs,rnd}from'./kern.js';import{mzKo}from'./massaker.js';import{hud}from'./menue.js';import{A,RE}from'./technik.js';import{spray}from'./teilchen.js';import{sw}from'./zeigen.js';import{E}from'./einst.js';
 const pan=f=>clamp((f.hip.x-cs.x)/2.6,-1,1)*.7,VO=f=>f===W.P1?1.06:.9;
 function doAtt(f,m,T_){const e=f.tg||(f===W.P1?W.P2:W.P1),r=(!A[m].ft&&f.waffe?WAFFEN[f.waffe].r||0:0)+RE[m]*f.f.leg+(A[m].z=='head'?.1:A[m].z=='leg'?.12:.15);f.go('att',A[m].c||m,T_,A[m].r*(wfn(f,A[m])?.sp||1)*(f.tempo||1)*rnd(.96,1.04));f.cn=m;f.wz=A[m].w||null;{const w=Math.max(0,(f.clip.hit/f.rate-.15)/G.slow),k=A[m].hv?1:.7;snd.whoosh(k*(A[m].ft?1.15:1),pan(f),w,A[m].ft?null:f.waffe,A[m].ft);if(Math.random()<.75)snd.breath(VO(f),k,pan(f))}f.ser=(f.ser||0)+1;const g=Math.abs(e.x-f.x)-r;f.lun=e.rag?0:g>.55?.12:clamp(g+.03,-.12,.5)}
 function attack(f,k,i){if(f.rag)return;const fw=i.x*f.dir;let m;
@@ -8,13 +8,13 @@ function attack(f,k,i){if(f.rag)return;const fw=i.x*f.dir;let m;
  if(k=='p'&&wa=='stich'){if(i.y<-.5)m='stichT';else if(i.y>.5)m='stichH';else if(fw>.5)m='schnitt';else if(fw<-.5)m='schnittB';else m=f.cn=='stich'&&f.busy?'schnitt':'stich'}
  else if(k=='p'&&wa=='hieb'){if(i.y<-.5)m='hiebT';else if(i.y>.5)m='wucht';else if(fw>.5)m='hiebO';else if(fw<-.5)m='hiebB';else m=f.cn=='hiebS'&&f.busy?'hiebO':'hiebS'}
  else if(k=='p'){if(i.y<-.5)m='low';else if(i.y>.5)m='upper';else if(fw>.5)m='over';else if(fw<-.5)m='bolo';else m=f.cn=='jab'&&f.busy?'cross':f.cn=='cross'&&f.busy?'hook':'jab'}
- else m=i.y<-.5?(fw>.5?'lowk':'feger'):i.y>.5?'high':fw>.5?'push':fw<-.5?'side':'kick';
+ else m=i.y<-.5?(fw>.5||!AKRO?'lowk':'feger'):i.y>.5?'high':fw>.5?'push':fw<-.5?'side':'kick';
  doAtt(f,m,f.busy?.11:.1);f.bt=0}
 function control(f,e,dt){const i=f.in;if(f.buf&&(f.buf.t-=dt)<0)f.buf=null;
  if(f.buf){const a=f.st=='att'?A[f.cn]:null,can=!f.busy||a&&f.t>f.clip.hit+(a.nx||.24)||f.st=='akro'&&f.t<.1&&!f.luft;if(can){attack(f,f.buf.k,f.buf.d);f.buf=null;return}}
  if(f.ak&&(f.ak.t-=dt)<0)f.ak=null;
  if(f.busy)return;
- if(f.ak){akro(f,f.ak);f.ak=null;return}
+ if(f.ak){const a=f.ak;f.ak=null;if(AKRO){akro(f,a);return}}
  const want=e.x>=f.x?1:-1;if(want!=f.dir&&Math.abs(e.x-f.x)>.2){f.snap(.3);f.dir=want}
  if(f.dash){f.kb=f.dash*3.4;f.dash=0;f.bt=0}
  const cr=i.y<-.5;f.cr+=((cr?1:0)-f.cr)*Math.min(1,dt*13);

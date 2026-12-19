@@ -1,11 +1,11 @@
 // Gegner-KI
-import{rnd}from'./kern.js';import{E}from'./einst.js';
+import{AKRO,rnd}from'./kern.js';import{E}from'./einst.js';
 // Schwierigkeit aus den Einstellungen: 0 leicht, 1 normal, 2 schwer
 const DF=[{re:1.4,ag:.75,bl:.6,sk:.6},{re:1,ag:1,bl:1,sk:1},{re:.75,ag:1.15,bl:1.25,sk:1.25}];
 const stark=a=>{const d=DF[E.diff]||DF[1];return{...a,re:a.re*d.re,ag:Math.min(.95,a.ag*d.ag),bl:Math.min(.92,a.bl*d.bl),sk:Math.min(.95,a.sk*d.sk)}};import{A}from'./technik.js';
 function ai(f,e,dt){const c=stark(f.o.ai),d=Math.abs(e.x-f.x),tw=f.dir;f.th=(f.th||0)-dt;if(f.rag)return;
  if(f.wait){f.buf=null;f.in={x:d<1.6?-tw:d>2.2?tw:0,y:0};return}
- if(e.st=='att'&&e.t<.12&&e.cn+e.ser!=f.seen){f.seen=e.cn+e.ser;f.ab=Math.random()<c.bl;if(!f.busy){if(A[e.cn].z=='leg'&&Math.random()<c.sk*.55)f.ak={k:'sprung',d:0,t:.2};else if(A[e.cn].hv&&Math.random()<c.sk*.2)Math.random()<.4?f.ak={k:'rolle',d:-tw,t:.2}:f.dash=-tw}}
+ if(e.st=='att'&&e.t<.12&&e.cn+e.ser!=f.seen){f.seen=e.cn+e.ser;f.ab=Math.random()<c.bl;if(!f.busy){if(AKRO&&A[e.cn].z=='leg'&&Math.random()<c.sk*.55)f.ak={k:'sprung',d:0,t:.2};else if(A[e.cn].hv&&Math.random()<c.sk*.2)AKRO&&Math.random()<.4?f.ak={k:'rolle',d:-tw,t:.2}:f.dash=-tw}}
  if(f.st=='att'&&f.hit&&A[f.cn].nx&&!f.buf&&Math.random()<c.sk*dt*13)f.buf={k:'p',t:.3,d:{x:0,y:0}};
  if(f.th>0)return;f.th=c.re*rnd(.6,1.5);const r=Math.random(),i={x:0,y:0};
  if(e.rag||e.st=='getup')i.x=d<1.7?-tw:0;
