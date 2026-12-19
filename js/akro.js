@@ -23,15 +23,21 @@ function rueck(c,name){const n=c.n,Q=new Int16Array(n*88),P=new Float32Array(n*3
 const hock=(g,k)=>[['osL','x',-g],['osR','x',-g],['wL','x',k],['wR','x',k],['fL','x',-k*.35],['fR','x',-k*.35]];
 export function akro(C){const b=mittel(C.idle);
  // Sprung: in die Knie, hoch mit angezogenen Beinen, Landung federt ab. luft = Zeit in der Luft (Füße frei, kein Bodenausgleich)
- C.sprung=clip('sprung',b,[[0,[0,0],[]],[.13,[-.12,0],[...hock(38,70),['w2','x',12]]],[.22,[.3,0],[...hock(20,30),['oaL','x',-25],['oaR','x',-25]]],
-  [.4,[.6,0],[...hock(75,115),['w2','x',10],['oaL','x',-35],['oaR','x',-35]]],[.56,[.25,0],[...hock(30,40),['oaL','x',-20],['oaR','x',-20]]],[.66,[-.12,0],[...hock(40,75),['w2','x',14]]],[.86,[0,0],[]]],{luft:[.2,.62]});
- // Rolle vorwärts: tief, Kopf einziehen, einmal über den Rücken, wieder hoch. lie = Körper bleibt über dem Boden
- const tuck=[...hock(95,135),['w1','x',25],['w2','x',25],['w3','x',15],['hals','x',30],['oaL','x',-50],['oaR','x',-50],['uaL','x',-40],['uaR','x',-40]];
- C.rolle=clip('rolle',b,[[0,[0,0],[]],[.14,[-.3,.12],[...hock(70,110),['w1','x',20],['w2','x',25],['hals','x',25],['oaL','x',-40],['oaR','x',-40]]],
-  [.28,[-.5,.4],[...tuck,['bk','x',90]]],[.42,[-.55,.72],[...tuck,['bk','x',180]]],[.56,[-.5,1.02],[...tuck,['bk','x',270]]],[.7,[-.32,1.28],[...hock(85,125),['w2','x',25],['bk','x',345]]],[.92,[0,1.42],[]]],{lie:1});
+ // Sprung: kurz in die Knie, gestreckt abspringen (Fußspitzen zeigen nach unten), oben Knie nur leicht gebeugt, Landung federt ab.
+ // luft = Zeit in der Luft (Füße frei, kein Bodenausgleich)
+ const spitz=g=>[['fL','x',g],['fR','x',g]],arme=g=>[['oaL','x',-g],['oaR','x',-g]];
+ C.sprung=clip('sprung',b,[[0,[0,0],[]],[.12,[-.1,0],[...hock(32,58),['w2','x',10]]],[.22,[.22,0],[...hock(4,6),...spitz(28),...arme(22)]],
+  [.4,[.42,0],[...hock(28,48),...spitz(18),...arme(15)]],[.54,[.24,0],[...hock(10,16),...spitz(10),...arme(8)]],[.65,[-.1,0],[...hock(34,62),['w2','x',10]]],[.86,[0,0],[]]],{luft:[.2,.62]});
+ // Rolle vorwärts: Hände zum Boden, Kopf einziehen, rund über Schulter und Rücken abrollen, aus der Hocke wieder hoch.
+ // lie = der tiefste Körperpunkt bleibt am Boden (rollt statt zu schweben); Haltung bleibt gleich rund, nur das Becken dreht
+ const rund=[...hock(105,125),['w1','x',28],['w2','x',28],['w3','x',14],['hals','x',38],['oaL','x',-30],['oaR','x',-30],['uaL','x',-30],['uaR','x',-30]];
+ C.rolle=clip('rolle',b,[[0,[0,0],[]],[.14,[-.28,.1],[...hock(60,95),['w1','x',22],['w2','x',22],['hals','x',20],['oaL','x',-45],['oaR','x',-45],['uaL','x',40],['uaR','x',40]]],
+  [.26,[-.45,.32],[...rund,['bk','x',60]]],[.36,[-.5,.52],[...rund,['bk','x',120]]],[.46,[-.5,.74],[...rund,['bk','x',180]]],[.56,[-.5,.95],[...rund,['bk','x',240]]],[.66,[-.45,1.15],[...rund,['bk','x',300]]],
+  [.76,[-.32,1.3],[...hock(70,105),['w2','x',18],['bk','x',350]]],[.94,[0,1.4],[]]],{lie:1});
  C.rolleR=rueck(C.rolle,'rolleR');
- // Feger: tief auf das vordere Bein, Hände am Boden, hinteres Bein gestreckt im Bogen flach über den Boden gegen die Knöchel
- const tief=[['osL','x',-75],['wL','x',135],['fL','x',-45],['w1','x',30],['w2','x',25],['w3','x',10],['hals','x',-25],['oaL','x',-25],['oaR','x',-15],['uaL','x',85],['uaR','x',85],['bk','x',18]];
- C.feger=clip('feger',b,[[0,[0,0],[]],[.16,[-.36,.05],[...tief,['osR','z',-78],['osR','y',-35],['wR','x',8]]],[.3,[-.4,.08],[...tief,['osR','z',-82],['osR','y',25],['bk','y',18]]],
-  [.4,[-.4,.1],[...tief,['osR','z',-84],['osR','y',80],['bk','y',30]]],[.55,[-.38,.1],[...tief,['osR','z',-80],['osR','y',125],['bk','y',36]]],[.72,[-.3,.08],[...tief,['osR','z',-40],['osR','y',90],['bk','y',15]]],[.95,[0,.08],[]]],{limb:'RF',hit:.4,frei:[0,1]});
+ // Feger: tief auf das vordere Bein, Hände am Boden, Becken bleibt ruhig; das hintere Bein liegt gestreckt seitlich am Boden
+ // und fegt im flachen Bogen nach vorn gegen die Knöchel, danach zurück in die Hocke
+ const tief=[['osL','x',-80],['wL','x',130],['fL','x',-40],['w1','x',30],['w2','x',28],['w3','x',10],['hals','x',-30],['oaL','x',-35],['oaR','x',-25],['uaL','x',85],['uaR','x',85]],bein=(y,z=-80)=>[['osR','z',z],['osR','y',y],['wR','x',4]];
+ C.feger=clip('feger',b,[[0,[0,0],[]],[.15,[-.4,.08],[...tief,['osR','z',-45],['osR','y',15],['wR','x',35]]],[.26,[-.42,.15],[...tief,...bein(20)]],
+  [.4,[-.42,.24],[...tief,...bein(85)]],[.52,[-.42,.25],[...tief,...bein(110)]],[.7,[-.32,.22],[...tief,['osR','z',-35],['osR','y',70],['wR','x',50]]],[.92,[0,.22],[]]],{limb:'RF',hit:.4,frei:[0,1]});
  return C}

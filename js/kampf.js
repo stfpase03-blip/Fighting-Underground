@@ -26,7 +26,7 @@ const blocks=(f,a)=>!f.busy&&!(f.in.x*f.dir>.35)&&(f.o.ai?f.ab:true)&&(!a||(a.x-
 const wfn=(f,m)=>!m.ft&&f.waffe?WAFFEN[f.waffe]:null;
 // Zielpunkt am Gegner
 function target(a,d){const m=A[a.cn];if(d.rag||d.st=='getup')return null;if(m.z=='leg'&&d.luft)return null;if(d.st=='akro'&&d.clip&&d.clip.lie&&d.t>.08&&d.t<.8&&m.z!='leg')return null;const s=a.dir;if(m.z=='head'){if(d.cr>.5&&a.cn!='over')return null;const h=d.head;return V(h.x-s*.055,h.y-.015,h.z+(m.F[2]>.5?-.03:m.F[2]<-.5?.03:0))}
- if(m.z=='leg'){const k=d.pos[d.dir>0?11:19];return V(k.x-s*.06,k.y+.12,k.z+.03)}const b=d.belly;return V(b.x-s*.13,b.y+(m.ft?-.02:.06),b.z+.02)}
+ if(m.z=='leg'){if(a.cn=='feger'){const k=d.pos[d.dir>0?12:20];return V(k.x-s*.05,k.y+.04,k.z+.03)}const k=d.pos[d.dir>0?11:19];return V(k.x-s*.06,k.y+.12,k.z+.03)}const b=d.belly;return V(b.x-s*.13,b.y+(m.ft?-.02:.06),b.z+.02)}
 function strike(a,d){if(a.st!='att'||a.rag)return;const m=A[a.cn],h=a.clip.hit;if(a.t<h+.02||a.lim)a.aim=target(a,d);if(a.hit||a.t<h-.015||a.t>h+.075)return;if(!a.aim)return;
  const e=a.end(a.limb()),D=e.distanceTo(a.aim);if(D>(m.ft?.25:.23)+(wfn(a,m)?.r||0))return;a.hit=true;land(a,d,m,a.aim.clone())}
 function land(a,d,m,pt){const s=a.dir,wf=wfn(a,m),mz=G.mode=='horde',q=m.d*a.pw*(a===W.P1?1:[.7,1,1.25][E.diff]??1)*(wf?wf.dm:1),F=V(m.F[0]*s,m.F[1],m.F[2]).multiplyScalar(.45+q*.075);cs.sh=Math.min(1,q/15);
