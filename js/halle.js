@@ -35,8 +35,8 @@ export async function halle(S0,R){
  const pm=new T.PMREMGenerator(R);const envK=pm.fromScene(E,.03).texture;E.dispose();
  // Arenen umschalten: jede wird beim ersten Mal gebaut, dann nur noch sichtbar/unsichtbar
  const A={keller:{g:S,bg:KB.bg,fog:KB.fog,env:.16,key:{c:0xffd6a4,i:120,p:[1.2,5.2,2.9]},dust:true,envT:envK}};let envH=null;
- const H={dust,key,pt,name:'keller',tick(t){dust.rotation.y=Math.sin(t*.05)*.12;dust.position.y=Math.sin(t*.13)*.14},
+ const H={dust,key,pt,name:'keller',tick(t){dust.rotation.y=Math.sin(t*.05)*.12;dust.position.y=Math.sin(t*.13)*.14;const a=A[H.name];if(a&&a.tick)a.tick(t)},
   arena(n){if(!A[n]&&!BAU[n])n='keller';if(!A[n]){A[n]=BAU[n]();S0.add(A[n].g);if(A[n].env>.3){if(!envH){const E2=new RoomEnvironment();envH=pm.fromScene(E2,.04).texture;E2.dispose()}A[n].envT=envH}else A[n].envT=envK}
-   for(const k in A)A[k].g.visible=k==n;const a=A[n];S0.background=a.bg instanceof T.Texture?a.bg:new T.Color(a.bg);S0.fog=new T.Fog(...a.fog);S0.environment=a.envT;S0.environmentIntensity=a.env;
-   key.color.setHex(a.key.c);key.userData.c=a.key.c;key.intensity=a.key.i;key.position.set(...a.key.p);dust.userData.an=a.dust;dust.visible=a.dust&&dust.userData.fx!==false;H.name=n;return n}};
+   for(const k in A)A[k].g.visible=k==n;const a=A[n];S0.background=a.bg instanceof T.Texture?a.bg:new T.Color(a.bg);S0.fog=a.fog.length==2?new T.FogExp2(...a.fog):new T.Fog(...a.fog);S0.environment=a.envT;S0.environmentIntensity=a.env;
+   key.color.setHex(a.key.c);key.userData.c=a.key.c;key.intensity=a.key.i;key.position.set(...a.key.p);key.distance=a.key.d||14;dust.userData.an=a.dust;dust.visible=a.dust&&dust.userData.fx!==false;H.name=n;return n}};
  H.arena('keller');return H}
