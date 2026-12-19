@@ -1,6 +1,6 @@
 // Wunden: blaue Flecken, Schwellungen, Platzwunden und Blut direkt auf der Haut, genau an der Trefferstelle
 // Die Haut bekommt eine eigene Bildschicht (r Fleck, b Wunde, a Blut). Gemalt wird im Ruhe-Koerper (3D), darum gibt es keine Naehte.
-import * as T from '../lib/three.module.js';
+import * as T from '../lib/three.module.js';import{BLUT}from'./einst.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,rnd=(a,b)=>a+Math.random()*(b-a);
 export const NSW=8; // Schwellungen je Kaempfer
 const RES=1024,tw=new T.Vector3(),tm=new T.Matrix4();
@@ -34,7 +34,7 @@ export class Boden{
   for(let i=0;i<9;i++){const a=Math.random()*6.3,r=i?rnd(3,8):17,d=i?rnd(10,22):0;g.beginPath();g.arc(32+Math.cos(a)*d,32+Math.sin(a)*d,r,0,7);g.fill()}
   const t=new T.CanvasTexture(c);this.max=420;this.m=new T.InstancedMesh(new T.CircleGeometry(.5,14).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0x2a0202,alphaMap:t,transparent:true,depthWrite:false,roughness:.14,metalness:0,polygonOffset:true,polygonOffsetFactor:-4}),this.max);
   this.m.receiveShadow=true;this.m.frustumCulled=false;this.n=0;this.m.count=0;this.o=new T.Object3D();S.add(this.m)}
- add(x,z,s){const o=this.o,i=this.n%this.max;o.position.set(x,.003+i*1e-6,z);o.rotation.set(0,Math.random()*6.3,0);o.scale.set(s*rnd(.8,1.3),1,s);o.updateMatrix();this.m.setMatrixAt(i,o.matrix);this.n++;this.m.count=Math.min(this.n,this.max);this.m.instanceMatrix.needsUpdate=true}
+ add(x,z,s){const bf=BLUT();if(!bf)return;s*=Math.sqrt(bf);const o=this.o,i=this.n%this.max;o.position.set(x,.003+i*1e-6,z);o.rotation.set(0,Math.random()*6.3,0);o.scale.set(s*rnd(.8,1.3),1,s);o.updateMatrix();this.m.setMatrixAt(i,o.matrix);this.n++;this.m.count=Math.min(this.n,this.max);this.m.instanceMatrix.needsUpdate=true}
  clear(){this.n=0;this.m.count=0}}
 
 export class Wunden{
@@ -67,7 +67,7 @@ export class Wunden{
   return best>=0?best:cb}
  near(c,r){let s=0;for(const h of this.hits)s+=h.v*Math.exp(-c.distanceToSquared(h.p)/(r*r));return s}
  // Treffer: gibt zurueck, ob Blut spritzt
- hit(zone,pt,F,dm,blocked){if(blocked)zone='arm';const i=this.pick(zone,pt,F,zone=='head'?.03:zone=='arm'?.03:.06);if(i<0)return 0;
+ hit(zone,pt,F,dm,blocked){const bf=BLUT();if(!bf)return 0;dm*=bf;if(blocked)zone='arm';const i=this.pick(zone,pt,F,zone=='head'?.03:zone=='arm'?.03:.06);if(i<0)return 0;
   const c=this.bp(i),n=this.N(i),old=this.near(c,zone=='head'?.025:.05);this.hits.push({p:c,v:dm*(blocked?.25:1)});const now=old+dm*(blocked?.25:1);
   const R={head:.024,torso:.05,leg:.055,arm:.035}[zone];this.paint(0,{c,n,r:R*(blocked?.8:clamp(.8+now/40,.8,1.4)),s:clamp((blocked?.06:.16)+now/(zone=='head'?34:44),0,1)});
   // Stoff reisst bei schweren Treffern (auf nackter Haut: Schuerfung)
@@ -89,14 +89,14 @@ export class Wunden{
   return blood}
  // Messer: Schnitt an Kopf, Bauch oder Arm, blutet lange und laeuft herunter
  // stich: kurze, tiefe Stichwunde (blutet stärker), sonst langer Schnitt; Arme bei Abwehr
- schnitt(zone,pt,F,dm,stich){if(zone=='leg')zone='torso';const i=this.pick(zone,pt,F,zone=='head'||zone=='arm'?.03:.06);if(i<0)return 0;
+ schnitt(zone,pt,F,dm,stich){const bf=BLUT();if(!bf||bf<1&&Math.random()>bf)return 0;dm*=bf;if(zone=='leg')zone='torso';const i=this.pick(zone,pt,F,zone=='head'||zone=='arm'?.03:.06);if(i<0)return 0;
   const c=this.bp(i),n=this.N(i),up=V(0,1,0),side=V().crossVectors(up,n).normalize(),d=side.clone().applyAxisAngle(n,stich?rnd(1.2,1.9):rnd(-.9,.9)),l=stich?rnd(.005,.008):rnd(.014,zone=='head'?.026:.04);
   this.paint(1,{c,n,d,r:stich?rnd(.0024,.0032):rnd(.0013,.0022),l,s:1});if(stich)this.paint(0,{c,n,r:.02,s:.35});
   if(this.cuts.length<16){const k={c,n,d,l,side,L:0,dl:0,rate:(.02+dm*.0012)*(stich?1.6:1),max:rnd(.08,zone=='head'?.13:.2),st:[],chest:zone=='head'?0:1};
    const sn=rnd(1,3.4)|0;for(let q=0;q<sn;q++)k.st.push({o:V().copy(c).addScaledVector(d,rnd(-.7,.7)*l),e:Math.random()*99,w:rnd(.0012,.0022)});this.cuts.push(k)}
   return 2}
  // Blut vom Gegner auf Faust oder Fuss
- smear(zone,pt){this.f.skel.update();const m=this.f.m.body,v=V();let b=-1,bd=1e9;for(const i of this.Z[zone]){m.getVertexPosition(i,v);const e=v.distanceToSquared(pt);if(e<bd){bd=e;b=i}}
+ smear(zone,pt){if(!BLUT())return;this.f.skel.update();const m=this.f.m.body,v=V();let b=-1,bd=1e9;for(const i of this.Z[zone]){m.getVertexPosition(i,v);const e=v.distanceToSquared(pt);if(e<bd){bd=e;b=i}}
   if(b>=0)this.paint(3,{c:this.bp(b),n:this.N(b),r:zone=='fist'?rnd(.011,.018):rnd(.012,.02),s:rnd(.6,1)})}
  // Blut laeuft weiter, wird langsam weniger; tropft vom Kinn
  // Schmutz: was am Boden liegt, wird dreckig

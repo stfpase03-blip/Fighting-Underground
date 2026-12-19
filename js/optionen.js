@@ -27,6 +27,7 @@ const SEITEN={
  Grafik:()=>[zeile('Qualität','Niedrig: schnell, ohne Schatten. Ultra: volle Schärfe, braucht ein neues Handy.',wahl('q',[['niedrig','Niedrig'],['mittel','Mittel'],['hoch','Hoch'],['ultra','Ultra']])),
   zeile('Stil',null,wahl('_st',[[0,'Echt'],[1,'Comic']].map(([v,n])=>[v,n]),v=>{GR.comic=!!v})),
   zeile('Kamera-Wackeln','Bildschirm wackelt bei Treffern',schalter('shake')),zeile('Treffer-Pause','Kurzes Einfrieren bei harten Treffern',schalter('stop'))],
+ Blut:()=>[zeile('Blut und Verletzungen','Aus: keine Wunden, kein Blut. Viel: mehr Blut, schneller Platzwunden, größere Blutlachen. Gilt ab dem nächsten Treffer.',wahl('blut',[[0,'Aus'],[1,'Wenig'],[2,'Normal'],[3,'Viel']]))],
  Steuerung:()=>{const[a,wa]=regler('ks',.7,1.4),[b,wb]=regler('ko',.3,1);return[zeile('Tasten-Größe',null,a,wa),zeile('Tasten-Sichtbarkeit',null,b,wb),zeile('Schwierigkeit',null,wahl('diff',[[0,'Leicht'],[1,'Normal'],[2,'Schwer']]))]},
  Sprache:()=>[zeile('Sprache',null,wahl('lang',[['de','Deutsch'],['en','English']]))]};
 let tab='Ton';

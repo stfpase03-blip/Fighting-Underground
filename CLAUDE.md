@@ -30,6 +30,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - [x] Sprung, Rolle, Feger (Wunsch des Nutzers): eigene Bewegungen aus Schlüsselhaltungen in js/akro.js (akro(C) baut C.sprung, C.rolle, C.rolleR, C.feger beim Laden; Achsen x quer, y hoch, z vorn). Steuerung: Stick hoch = Sprung (schräg mit Weite), schräg runter = Rolle, runter + Tritt = Feger, schräg runter-vor + Tritt = Beintritt. Zustand st 'akro', f.ak = Wunsch (Spieler/KI); luft (Sprung: tiefe Treffer verfehlen, Boden nicht nachführen), lie (Rolle: Körper über Boden, hohe Treffer verfehlen), frei (Fuß nicht festhalten). Feger: z 'leg', nicht zu blocken, wirft um. KI springt über tiefe Tritte, rollt zurück
 - [x] Echte Töne (Wunsch des Nutzers): synthetische Stimmen entfernt, CC0-Aufnahmen in assets/sfx (Quellen in LIZENZEN.txt)
 - Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut
+- [x] Einstellung „Blut und Verletzungen“ (Reiter Blut): E.blut 0 aus/1 wenig/2 normal/3 viel, BLUT() in einst.js = Faktor [0,.5,1,1.8]; wirkt in wunden.js (hit, schnitt, smear, Boden.add) und teilchen.js (rote Spritzer, Tropfen)
 - Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff); dunkle Hauttöne nur per Faktor aus heller Haut
 
 ## Spar-Regeln (verbindlich für alle Sessions)
@@ -46,7 +47,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 ## Aufbau
 - index.html: Menü-Kacheln, Anzeigen, Tasten, Ladebildschirm (#boot), VS-Karte (#vs)
 - css/ui.css: Aussehen von Menü-Kacheln, Ladebildschirm, VS-Karte, Einstellungen, Größe/Sichtbarkeit der Touch-Tasten (--ks, --ko)
-- js/einst.js: Einstellungen E (Ton, Qualität QS, Wackeln, Treffer-Pause, Tasten, Schwierigkeit, Sprache), setze(), beiAenderung()
+- js/einst.js: Einstellungen E (Ton, Qualität QS, Wackeln, Treffer-Pause, Blut, Tasten, Schwierigkeit, Sprache), setze(), beiAenderung()
 - js/optionen.js: Einstellungs-Fenster mit Tabs, wendet Werte an (Ton-Mischpult, Schatten, Staub, Tasten)
 - js/sprache.js: Deutsch/Englisch (t(), uebersetzen())
 - js/laden.js: Ladebildschirm mit Tipps, vs() vor jedem Kampf
