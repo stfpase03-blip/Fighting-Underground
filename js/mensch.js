@@ -1,7 +1,7 @@
 // Mensch: setzt aus dem Baukasten einen Kaempfer nach Wunsch zusammen (Koerper, Gesicht, Haut, Haare, Kleidung)
 import{Figur,pack}from'./figur.js';
 import{wackel}from'./feder.js';
-import{glatt,koerperNormalen,Gitter,anpassen,schicht,koerperGewichte,haarAuflegen}from'./passform.js';
+import{glatt,koerperNormalen,Gitter,anpassen,schicht,koerperGewichte,haarAuflegen,bundHoch}from'./passform.js';
 const ARR={float32:Float32Array,int8:Int8Array,uint8:Uint8Array,uint16:Uint16Array};
 let BK=null;
 const AC=(I,B)=>n=>{const[o,l,t]=I.a[n];return new ARR[t](B,o,l)};
@@ -50,8 +50,8 @@ function kiefer(B,v,g){const kb=((g.kiefer??.5)-.5)*2,kn=((g.kinn??.5)-.5)*2;if(
  let hy=0,hz=0;const n=R[b*2+1]-R[b*2];for(let k=R[b*2];k<R[b*2+1];k++){hy+=v[ri[k]*3+1];hz+=v[ri[k]*3+2]}hy/=n;hz/=n;
  for(let i=0;i<v.length;i+=3){const r=v[i+1]-hy,z=v[i+2]-hz;if(r<-.11||r>.01||z<0)continue;const x=v[i];if(Math.abs(x)>.1)continue;
   const wy=sm(-.105,-.075,r)*(1-sm(-.035,.005,r)),wz=sm(.01,.08,z);
-  v[i]+=x*kb*.2*wy*wz; // breiter/schmaler Unterkiefer
-  const wc=wy*sm(.1,.145,z)*(1-sm(.025,.06,Math.abs(x)));v[i+1]-=kn*.009*wc;v[i+2]+=kn*.006*wc}} // Kinn länger/kürzer
+  v[i]+=x*kb*.13*wy*wz; // breiter/schmaler Unterkiefer
+  const wc=wy*sm(.1,.145,z)*(1-sm(.025,.06,Math.abs(x)));v[i+1]-=kn*.006*wc;v[i+2]+=kn*.004*wc}} // Kinn länger/kürzer
 // Mimik als Verschiebung je Punkt (einmal)
 let MOC=null;const mimik=B=>MOC||(MOC=B.I.morphs.map(n=>{const t=B.I.tg['mo.'+n],a=new Float32Array(B.I.NU*3),ix=B.A(`tg.mo.${n}.i`),dd=B.A(`tg.mo.${n}.d`);for(let k=0;k<ix.length;k++)for(let c=0;c<3;c++)a[ix[k]*3+c]=dd[k*3+c]*t.s;return a}));
 // Teil an den Koerper heften: Gewichte auf Dreieck + fester Abstand
@@ -70,7 +70,7 @@ export async function bau(d){const HS=d.haare?await haar(d.haare).catch(()=>null
  // Passform: Stoff liegt ueber der Haut und ueber inneren Schichten (nichts sticht durch), spannt sich ueber Mulden
  kl.sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0]));const shell=new Float32Array(13380),KP={},vi=A('body.vi'),bt=A('body.t'),NB=koerperNormalen(v,bt,vi,13380),VS=glatt(v,bt,vi,13380),KK={v,N:NB,vs:VS,NS:koerperNormalen(VS,bt,vi,13380)},G=new Gitter(v,13380);
  for(const[k]of kl){const f=FIT[k]||{s:1,min:.0015,it:0},o={...f};if(d.sex=='f'&&OBEN.includes(k))o.s*=.75;
-  const{P}=anpassen(KK,G,shell,KB(`k.${k}.i`),KB(`k.${k}.w`),KB(`k.${k}.o`),KB(`k.${k}.t`),KB(`k.${k}.aux`),o);KP[k]=P;if(!SOLO.includes(k))schicht(KK,G,shell,P)}
+  const{P}=anpassen(KK,G,shell,KB(`k.${k}.i`),KB(`k.${k}.w`),KB(`k.${k}.o`),KB(`k.${k}.t`),KB(`k.${k}.aux`),o);if(['jogger','jeans','gihose'].includes(k))bundHoch(KK,G,P,(()=>{const R=I.rig,ri=A('rig.i');let y=0;for(let k=R[0];k<R[1];k++)y+=v[ri[k]*3+1];return y/(R[1]-R[0])})());KP[k]=P;if(!SOLO.includes(k))schicht(KK,G,shell,P)}
  if(KP.schuhe)for(let i=1;i<KP.schuhe.length;i+=3)gy=Math.min(gy,KP.schuhe[i]);
  for(let i=1;i<v.length;i+=3)v[i]-=gy;for(const k in KP)for(let i=1;i<KP[k].length;i+=3)KP[k][i]-=gy;
  // Gelenke

@@ -96,3 +96,16 @@ export function haarAuflegen(K,G,shell,P,ji,jw,J,ix){const n=P.length/3,yN=J[ix.
   W[hd]=h*(1-tt);W[nk]=(W[nk]||0)+h*tt*.35;W[sp]=(W[sp]||0)+h*tt*.65;
   for(let k=0;k<4;k++){ji2[i*4+k]=0;jw2[i*4+k]=0}pack4(Object.entries(W).map(([b,x])=>[+b,x]),ji2,jw2,i)}
  return{ji:ji2,jw:jw2}}
+// Hosenbund: hinten sitzt der Bund aus dem Baukasten tief (halber Po frei). Obere Punkte hinten nach oben ziehen,
+// bis der Bund hinten so hoch wie vorne sitzt, dann wieder in gleichem Abstand auf die (geglättete) Haut legen
+export function bundHoch(K,G,P,py){const n=P.length/3;let zc=0;for(let i=0;i<n;i++)zc+=P[i*3+2];zc/=n;let yf=-9;
+ for(let i=0;i<n;i++)if(P[i*3+2]>zc+.03)yf=Math.max(yf,P[i*3+1]);
+ // Oberkante hinten je 1-cm-Streifen (x); Ziel: so hoch wie vorne
+ const bx=x=>Math.round(x*100),top=new Map;for(let i=0;i<n;i++){if(P[i*3+2]>zc-.02)continue;const k=bx(P[i*3]);top.set(k,Math.max(top.get(k)??-9,P[i*3+1]))}
+ const ziel=Math.max(yf+.01,py+.13),vs=K.vs,NS=K.NS,tmp=[],sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+ const oben=x=>{const k=bx(x);let m=-9;for(let d=-2;d<=2;d++)m=Math.max(m,top.get(k+d)??-9);return m};
+ // Abstand zur Haut an einer Stelle: gewichtete Ebene der nahen Körperpunkte (wie beim Anpassen)
+ const flaeche=(x,y,z)=>{G.um(x,y,z,.05,tmp);let W=0,h=0,nx=0,ny=0,nz=0;for(const b of tmp){const dx=x-vs[b*3],dy=y-vs[b*3+1],dz=z-vs[b*3+2],w=Math.exp(-(dx*dx+dy*dy+dz*dz)*3500);W+=w;h+=w*(dx*NS[b*3]+dy*NS[b*3+1]+dz*NS[b*3+2]);nx+=w*NS[b*3];ny+=w*NS[b*3+1];nz+=w*NS[b*3+2]}
+  if(W<1e-6)return null;const l=Math.hypot(nx,ny,nz)||1;return[h/W,nx/l,ny/l,nz/l]};
+ for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],t=oben(x),dy=Math.min(.09,ziel-t);if(dy<.004)continue;const w=sm(zc+.01,zc-.05,z)*sm(t-.15,t,y);if(w<.01)continue;
+  const f0=flaeche(x,y,z);if(!f0)continue;const g=Math.max(.003,f0[0]);let X=x,Y=y+dy*w,Z=z;for(let k=0;k<3;k++){const f=flaeche(X,Y,Z);if(!f)break;const d=g-f[0];X+=f[1]*d;Y+=f[2]*d;Z+=f[3]*d}P[i*3]=X;P[i*3+1]=Y;P[i*3+2]=Z}}

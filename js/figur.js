@@ -25,7 +25,7 @@ vec3 pnA(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=normalize(dFdx(sp)),sy=normal
    .replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
     'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n float rawL=dot(geometryNormal,directLight.direction);reflectedLight.directDiffuse += directLight.color*vec3(.42,.13,.07)*max(0.,clamp((rawL+.45)/1.45,0.,1.)-max(rawL,0.))*BRDF_Lambert(material.diffuseColor);'))
    .replace('#include <map_fragment>',`#include <map_fragment>
- diffuseColor.rgb=max(diffuseColor.rgb+dot(texture(uBartM,vMapUv).rg,uBartK)*uBartD,0.);diffuseColor.rgb*=uTone;diffuseColor.rgb*=1.-texture(uTat,vMapUv).rgb*.9;vec4 dm=texture(uDmg,vMapUv);float swl=clamp(vSw*90.,0.,1.),br=dm.r,cu=dm.b,bd=smoothstep(.1,.5,dm.a),cc=smoothstep(.55,.85,cu);
+ diffuseColor.rgb*=1.+min(dot(texture(uBartM,vMapUv).rg,uBartK)*1.15,1.)*uBartD;diffuseColor.rgb*=uTone;diffuseColor.rgb*=1.-texture(uTat,vMapUv).rgb*.9;vec4 dm=texture(uDmg,vMapUv);float swl=clamp(vSw*90.,0.,1.),br=dm.r,cu=dm.b,bd=smoothstep(.1,.5,dm.a),cc=smoothstep(.55,.85,cu);
  diffuseColor.rgb*=mix(vec3(1.),vec3(1.04,.8,.78),swl*.4);
  diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.86,.5,.5),vec3(.4,.24,.4),smoothstep(.3,.85,br)),smoothstep(0.,.45,br)*.92);
  diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.42,.4),smoothstep(.04,.5,cu));
@@ -142,5 +142,5 @@ export function sample(c,t,q,p,loop){let x=t*60;if(loop)x=((x%c.n)+c.n)%c.n;else
  for(let k=0;k<22;k++){const a=i*88+k*4,b=j*88+k*4;qa.set(Q[a]/32767,Q[a+1]/32767,Q[a+2]/32767,Q[a+3]/32767);qb.set(Q[b]/32767,Q[b+1]/32767,Q[b+2]/32767,Q[b+3]/32767);q[k].copy(qa).slerp(qb,w).normalize()}
  const a=i*3,b=j*3,P=c.P;if(loop&&j<i)p.set(P[a],P[a+1],P[a+2]);else p.set(P[a]+(P[b]-P[a])*w,P[a+1]+(P[b+1]-P[a+1])*w,P[a+2]+(P[b+2]-P[a+2])*w);return p}
 
-// Bartfarbe: Haarfarbe im Hautbild (dunkelbraun #3d271c) wird zur gewählten Farbe verschoben, nur wo die Bart-Maske Haare zeigt
-export function bartFarbe(f,c){const u=f.skin&&f.skin.userData.u;if(!u||!u.uBartD)return;if(c==null){u.uBartD.value.set(0,0,0);return}const a=new T.Color(c),b=new T.Color('#3d271c');u.uBartD.value.set(a.r-b.r,a.g-b.g,a.b-b.b)}
+// Bartfarbe: Haarfarbe im Hautbild (dunkelbraun #3d271c) wird mit dem Verhältnis zur gewählten Farbe umgefärbt (Haarstruktur bleibt), nur wo die Bart-Maske Haare zeigt
+export function bartFarbe(f,c){const u=f.skin&&f.skin.userData.u;if(!u||!u.uBartD)return;if(c==null){u.uBartD.value.set(0,0,0);return}const a=new T.Color(c),b=new T.Color('#3d271c'),r=(x,y)=>Math.min(7,Math.max(.15,x/y))-1;u.uBartD.value.set(r(a.r,b.r),r(a.g,b.g),r(a.b,b.b))}
