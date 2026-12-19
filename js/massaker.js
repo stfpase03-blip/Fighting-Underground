@@ -13,7 +13,7 @@ function mzWerte(lv){const k=lv-1;return{n:'',ai:{re:Math.max(.16,.5-.03*k),ag:M
 // neue Gegner fuers Level bauen (die alten weg)
 async function mzBau(lv){mzWeg();const n=Math.min(4,maxA(lv)+1),figs=await Promise.all(Array.from({length:n},()=>bau(strolch())));
  for(const fig of figs){const k=new Kaempfer(fig,W.CL,99,-1,mzWerte(lv));S.add(fig.root);k.wd=new Wunden(R,fig);hook(k);tattoos(R,fig,{});fig.root.visible=false;k.aus=1;
-  if(lv>=3&&Math.random()<Math.min(.75,.18*(lv-2))){k.waffe=ZU(['ring','stock','messer']);bewaffnen(fig,k.waffe)}MZ.pool.push(k)}}
+  if(lv>=3&&Math.random()<Math.min(.75,.18*(lv-2))){k.waffe=ZU(['ring','kette','messer','machete','stock','holz','alu','rohr','brech']);bewaffnen(fig,k.waffe)}MZ.pool.push(k)}}
 function mzWeg(){for(const k of MZ.pool){k.f.dispose();k.wd.dispose()}MZ.pool=[];MZ.E=[]}
 function mzSpawn(){const k=MZ.pool.find(e=>e.aus);if(!k)return;let s=Math.random()<.5?-1:1;const n=MZ.E.filter(e=>!e.dead&&Math.sign(e.x-W.P1.x)==s).length,m=MZ.E.filter(e=>!e.dead&&Math.sign(e.x-W.P1.x)==-s).length;if(n>m+1)s=-s;
  k.reset(clamp(W.P1.x+s*5,-9.5,9.5),-s);k.wd.clear();k.f.root.visible=true;k.aus=0;k.dead=0;k.wait=0;MZ.E.push(k);MZ.left--}

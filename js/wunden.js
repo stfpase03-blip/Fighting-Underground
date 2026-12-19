@@ -88,10 +88,11 @@ export class Wunden{
   if(c.distanceTo(this.nose)<.035&&dm>7&&(this.nb||Math.random()<.45)){if(!this.nb){const n0=V(0,0,1),side=V(1,0,0);this.nb={n:n0,side,L:0,dl:0,rate:.02,max:.065,st:[-1,1].map(s=>({o:V(this.nose.x+s*.0075,this.nose.y-.024,this.nose.z-.008),e:Math.random()*99,w:.0013})),c:this.nose.clone()};this.cuts.push(this.nb)}else this.nb.rate+=.01;blood=Math.max(blood,1)}
   return blood}
  // Messer: Schnitt an Kopf, Bauch oder Arm, blutet lange und laeuft herunter
- schnitt(zone,pt,F,dm){if(zone=='leg')zone='torso';const i=this.pick(zone,pt,F,zone=='head'?.03:.06);if(i<0)return 0;
-  const c=this.bp(i),n=this.N(i),up=V(0,1,0),side=V().crossVectors(up,n).normalize(),d=side.clone().applyAxisAngle(n,rnd(-.9,.9)),l=rnd(.014,zone=='head'?.026:.04);
-  this.paint(1,{c,n,d,r:rnd(.0013,.0022),l,s:1});
-  if(this.cuts.length<16){const k={c,n,d,l,side,L:0,dl:0,rate:.02+dm*.0012,max:rnd(.08,zone=='head'?.13:.2),st:[],chest:zone=='head'?0:1};
+ // stich: kurze, tiefe Stichwunde (blutet stärker), sonst langer Schnitt; Arme bei Abwehr
+ schnitt(zone,pt,F,dm,stich){if(zone=='leg')zone='torso';const i=this.pick(zone,pt,F,zone=='head'||zone=='arm'?.03:.06);if(i<0)return 0;
+  const c=this.bp(i),n=this.N(i),up=V(0,1,0),side=V().crossVectors(up,n).normalize(),d=side.clone().applyAxisAngle(n,stich?rnd(1.2,1.9):rnd(-.9,.9)),l=stich?rnd(.005,.008):rnd(.014,zone=='head'?.026:.04);
+  this.paint(1,{c,n,d,r:stich?rnd(.0024,.0032):rnd(.0013,.0022),l,s:1});if(stich)this.paint(0,{c,n,r:.02,s:.35});
+  if(this.cuts.length<16){const k={c,n,d,l,side,L:0,dl:0,rate:(.02+dm*.0012)*(stich?1.6:1),max:rnd(.08,zone=='head'?.13:.2),st:[],chest:zone=='head'?0:1};
    const sn=rnd(1,3.4)|0;for(let q=0;q<sn;q++)k.st.push({o:V().copy(c).addScaledVector(d,rnd(-.7,.7)*l),e:Math.random()*99,w:rnd(.0012,.0022)});this.cuts.push(k)}
   return 2}
  // Blut vom Gegner auf Faust oder Fuss

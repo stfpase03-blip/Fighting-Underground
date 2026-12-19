@@ -1,6 +1,6 @@
 // Kaempfer: mischt Bewegungen, setzt Fuesse, zielt Faeuste, federt Treffer ab und faellt als Ragdoll
 import * as T from '../lib/three.module.js';
-import{sample}from'./figur.js';
+import{sample}from'./figur.js';import{WAFFEN}from'./waffen.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 const PEL=0,S1=1,S2=2,S3=3,NK=4,HD=5,CL=6,UA=7,LA=8,HA=9,TH=10,CA=11,FO=12,BA=13,R_=8; // rechts = +8
 export const HIP=PEL,HEAD=HD,CHEST=S3;
@@ -69,9 +69,26 @@ export class Kaempfer{
    g.c=V().copy(D);const bo=V().copy(P[b]).sub(P[a]);this.ik(TH+s*R_,CA+s*R_,a,D,true);P[b].copy(bo).add(P[a])}
   // Faust oder Fuss ins Ziel fuehren
   if(this.clip&&this.clip.hit&&this.aim){const h=this.clip.hit,w=this.stopAim??(ss(h-.13,h-.01,this.t)*(1-ss(h+.05,h+.2,this.t)));if(w>.01){const l=this.limb(),r=l[0]=='R'?1:0,e=this.end(l),d=t4.copy(this.aim).sub(e),m=l[1]=='H'?.42:.4;if(d.length()>m)d.setLength(m);d.multiplyScalar(w);const base=(l[1]=='H'?UA:TH)+r*R_,tg=V().copy(P[base+2]).add(d);if(l[1]=='H')this.ik(base,base+1,base+2,tg,false);else{const bo=V().copy(P[base+3]).sub(P[base+2]);this.ik(base,base+1,base+2,tg,true);P[base+3].copy(bo).add(P[base+2])}}}
+  this.waffenArm();
   // Deckung: Unterarme vors Gesicht oder vor den Bauch
   if(this.bt>0){const k=ss(0,.1,this.bt)*ss(0,.05,this.bage=(this.bage||0)+dt)*.92,H=this.head,lo=this.bz=='torso';for(let r=0;r<2;r++){const zz=(r?1:-1)*(this.dir>0?1:-1)*.075,tg=lo?V(this.belly.x+this.dir*.27,this.belly.y+.12+r*.07,this.belly.z+zz):V(H.x+this.dir*.17,H.y-.12+r*.03,H.z+zz),c=P[HA+r*R_];tg.lerpVectors(c,tg,k);this.ik(UA+r*R_,LA+r*R_,HA+r*R_,tg,false)}}else this.bage=0;
   this.first=false;this.write();this.face(dt)}
+ // Waffen: große Waffen nur in der hinteren Schlaghand sichtbar. Bei Waffen-Techniken folgt die Waffenhand einer eigenen Bahn:
+ // ausholen (bis 55 % der Zeit bis zum Treffer), Schwung im Bogen ins Ziel, durchziehen; das Handgelenk kippt die Waffe mit (Schwunggewicht)
+ waffenArm(){const fw=this.f.waffe;if(fw&&!fw.zwei){const r=this.dir>0?1:0;fw[0].visible=r==0;fw[1].visible=r==1}
+  if(this.st!='att'||!this.wz||!this.clip||!this.clip.hit)return;
+  const P=this.pos,s=this.dir,h=this.clip.hit,u=this.t/h,r=this.limb()[0]=='R'?1:0,b=UA+r*R_,S=P[b],zs=Math.sign(S.z-P[S3].z)||1,L=(WAFFEN[this.waffe]||{}).len||.08,w=this.wz;
+  const O=(x,y,z)=>V(S.x+s*x,S.y+y,S.z+zs*z),D=(x,y,z)=>V(s*x,y,zs*z);
+  const tg=this.aim?V().copy(this.aim):O(.65,.05,0),I=V().copy(tg);I.x-=s*L*.72;
+  const K={oben:[O(-.14,.44,.06),O(.22,.55,.02),D(.05,-.42,0),[1.2,-1.25,-1.8],'z'],seite:[O(-.3,.06,.34),O(.22,.04,.4),D(.05,0,-.48),[1.3,-.5,-1.2],'y'],seiteT:[O(-.28,-.16,.32),O(.22,-.2,.38),D(.05,0,-.45),[1.3,-.5,-1.2],'y'],
+   tief:[O(-.22,.3,.2),O(.22,-.05,.28),D(.05,-.25,-.3),[1.1,-1.3,-1.8],'z'],stich:[O(-.2,-.24,.08),null,D(.02,0,0),[1.4,1.4,1.4],'y'],stichH:[O(-.06,-.44,.06),null,D(0,.05,0),[1.2,1.3,1.3],'y'],
+   schnitt:[O(-.06,.2,.32),O(.3,.14,.28),D(.04,-.1,-.36),[1,-.5,-1],'y'],schnittB:[O(-.06,-.12,.34),O(.3,-.14,.28),D(.04,0,-.36),[1,-.5,-1],'y']}[w];if(!K)return;
+  if(w=='oben')I.y+=L*.3;if(w=='seite'||w=='seiteT'||w=='schnitt'||w=='schnittB')I.z+=zs*L*.25;
+  let p;if(u<.55)p=K[0].clone();else if(u<=1){const v=Math.pow((u-.55)/.45,1.5),C=K[1]||t1.copy(K[0]).lerp(I,.5),a=1-v;p=V().copy(K[0]).multiplyScalar(a*a).addScaledVector(C,2*a*v).addScaledVector(I,v*v)}else p=I.clone().addScaledVector(K[2],ss(1,1.5,u));
+  const wt=ss(0,.22,u)*(1-ss(1.55,Math.max(1.7,this.clip.T/h*.95),u));if(wt<.01)return;
+  const tg2=V().copy(P[b+2]).lerp(p,wt);this.ik(b,b+1,b+2,tg2,false);
+  // Handgelenk: Waffe zeigt beim Ausholen nach hinten, im Treffer nach vorn, danach kippt sie weiter
+  if(K[3]){const[A0,A1,A2]=K[3],an=u<.55?A0*ss(0,.55,u):u<=1?A0+(A1-A0)*ss(.55,1,u):A1+(A2-A1)*ss(1,1.4,u),ax=K[4]=='z'?t1.set(0,0,s):t1.set(0,zs*s,0);q1.setFromAxisAngle(ax,an*wt);this.W[b+2].premultiply(q1)}}
  write(){const f=this.f;for(let i=0;i<22;i++){const p=this.par[i];f.bones[i].quaternion.copy(p<0?this.W[0]:q1.copy(this.W[p]).invert().multiply(this.W[i]))}f.bones[0].position.copy(this.pos[0]);
   f.root.updateMatrixWorld(true)}
  face(dt){const m=this.f.mo,d=1-this.hp/this.max;this.tm+=dt;this.blink-=dt;if(this.blink<-.13)this.blink=1.2+Math.random()*3.4;this.hurt=Math.max(0,this.hurt-dt*2.2);
