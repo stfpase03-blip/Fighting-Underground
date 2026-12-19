@@ -51,6 +51,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 ## Feste Regeln
 - Nur erwachsene Kämpfer (`body()` in werkzeug/mh.py verlangt age >= .5)
 - Die alte Version (Artefakt "Blanke Fäuste") nie verändern
+- Nach jedem fertigen Schritt auch nach `main` hochladen (`git push origin HEAD:main`, Wunsch des Nutzers): das Handy holt die App von GitHub `main`
 - Nur Quellen mit geprüfter freier Lizenz, alles in LIZENZEN.txt eintragen
 - Muss auf dem Handy flüssig laufen
 
