@@ -16,7 +16,7 @@ function control(f,e,dt){const i=f.in;if(f.buf&&(f.buf.t-=dt)<0)f.buf=null;
  const want=e.x>=f.x?1:-1;if(want!=f.dir&&Math.abs(e.x-f.x)>.2){f.snap(.3);f.dir=want}
  if(f.dash){f.kb=f.dash*3.4;f.dash=0;f.bt=0}
  const cr=i.y<-.5;f.cr+=((cr?1:0)-f.cr)*Math.min(1,dt*13);
- const fw=Math.abs(i.x)>.35&&!cr?i.x*f.dir:0,t=fw>0?1.15:fw<0?-.95:0;f.mv+=(t-f.mv)*Math.min(1,dt*9);if(Math.abs(f.mv)<.03)f.mv=0;f.x+=f.mv*f.dir*dt}
+ const fw=Math.abs(i.x)>.35&&!cr?i.x*f.dir:0,t=fw>0?1.15:fw<0?-.95:0;f.mv+=(t-f.mv)*Math.min(1,dt*9);if(Math.abs(f.mv)<.03)f.mv=0;f.x+=f.mv*f.dir*dt*(f.tempo||1)}
 const blocks=(f,a)=>!f.busy&&!(f.in.x*f.dir>.35)&&(f.o.ai?f.ab:true)&&(!a||(a.x-f.x)*f.dir>0);
 const wfn=(f,m)=>!m.ft&&f.waffe?WAFFEN[f.waffe]:null;
 // Zielpunkt am Gegner
@@ -36,7 +36,7 @@ function drop(a,d,m,k){const s=a.dir,v=(1.1+m.kb*.42)*k,h=m.z=='head',u=m.F[1]>1
 function ko(a,d,m,pt){d.hp=0;drop(a,d,m,1.15);spray(pt,a.dir,26,4);if(G.mode=='show')return;if(G.mode=='horde'){mzKo(a,d,pt);return}G.slow=.2;G.stop=.13;cs.sh=1;msg('K.O.');snd.clang(3);G.mode='ko';G.t=0;G.win=a;hud()}
 const tt={};function tag(f,s){const e=$(f===W.P1?'t1':'t2');e.textContent=s;e.classList.add('on');clearTimeout(tt[e.id]);tt[e.id]=setTimeout(()=>e.classList.remove('on'),1000)}
 function msg(s){const e=$('msg');e.textContent=s;e.classList.remove('s');void e.offsetWidth;e.classList.add('s')}
-function stepF(f,e,dt){f.dtl=dt;f.lag+=(f.hp-f.lag)*Math.min(1,dt*2.5);f.bt=Math.max(0,f.bt-dt);if(f.bt<=0)f.guard=Math.min(100,f.guard+dt*9);if(f.ct>0&&(f.ct-=dt)<=0)f.combo=0;
+function stepF(f,e,dt){f.dtl=dt;f.lag+=(f.hp-f.lag)*Math.min(1,dt*2.5);f.bt=Math.max(0,f.bt-dt);if(f.bt<=0)f.guard=Math.min(100,f.guard+dt*9*(f.regen||1));if(f.ct>0&&(f.ct-=dt)<=0)f.combo=0;
  const sw=f.f.skin.userData.u.uSweat;sw.value=Math.min(1,sw.value+dt*.008);
  if(f.rag){f.remember();f.ragStep(dt);f.pose(dt);if(f.hp>0&&(f.rag.calm>.12&&f.rag.t>.9||f.rag.t>2.4)){f.rise()}return}
  f.remember();if(G.mode=='fight'||G.mode=='horde')control(f,e,dt);else if(!f.busy){f.mv*=Math.exp(-9*dt);f.cr*=Math.exp(-9*dt)}

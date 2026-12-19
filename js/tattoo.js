@@ -22,7 +22,10 @@ export const TATS=[
  {n:'Dolch',d:g=>{g.fillStyle=INK;g.beginPath();g.moveTo(128,250);g.lineTo(108,110);g.lineTo(148,110);g.closePath();g.fill();g.fillRect(70,96,116,16);g.fillRect(118,28,20,70);g.beginPath();g.arc(128,24,14,0,7);g.fill();g.strokeStyle='#efe2c8';g.lineWidth=3;g.beginPath();g.moveTo(128,120);g.lineTo(128,230);g.stroke()}},
  {n:'Welle',d:g=>{g.strokeStyle=BLU;g.lineWidth=9;for(let k=0;k<4;k++){g.beginPath();for(let x=0;x<=256;x+=4){const y=70+k*42+Math.sin(x/40+k)*14;g.lineTo(x,y)}g.stroke()}g.fillStyle=INK;g.beginPath();g.arc(196,54,28,0,7);g.fill()}},
  {n:'Kompass',d:g=>{g.strokeStyle=INK;g.lineWidth=6;g.beginPath();g.arc(128,128,96,0,7);g.stroke();star(g,128,128,118,22,4);g.fillStyle=INK;g.fill();star(g,128,128,70,16,4,-Math.PI/4);g.fillStyle=RED;g.fill()}},
- {n:'XIII',d:g=>{g.fillStyle=INK;g.font='bold 104px Georgia,serif';g.textAlign='center';g.fillText('XIII',128,166)}}];
+ {n:'XIII',d:g=>{g.fillStyle=INK;g.font='bold 104px Georgia,serif';g.textAlign='center';g.fillText('XIII',128,166)}},
+ // Kampfnarben: helle, wulstige Linien mit Stichspuren (kein Tattoo, sieht verheilt aus)
+ {n:'Kampfnarben',d:g=>{g.lineCap='round';for(const[x0,y0,x1,y1,w]of[[40,60,200,120,14],[70,170,190,210,10],[150,30,120,110,8]]){g.strokeStyle='rgba(205,140,130,.9)';g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo((x0+x1)/2+10,(y0+y1)/2-12,x1,y1);g.stroke();
+  g.strokeStyle='rgba(240,200,190,.8)';g.lineWidth=w*.35;g.stroke();g.strokeStyle='rgba(170,100,95,.8)';g.lineWidth=3;for(let t=.1;t<.95;t+=.12){const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,dx=-(y1-y0),dy=x1-x0,l=Math.hypot(dx,dy);g.beginPath();g.moveTo(x-dx/l*w*.9,y-dy/l*w*.9);g.lineTo(x+dx/l*w*.9,y+dy/l*w*.9);g.stroke()}}}}];
 // Stellen am Koerper: Projektion (eben oder rund um ein Glied)
 export const ORTE=[['brust','Brust'],['bauch','Bauch'],['ruecken','Rücken'],['hals','Hals'],['oarmL','Oberarm links'],['oarmR','Oberarm rechts'],['uarmL','Unterarm links'],['uarmR','Unterarm rechts'],['wade','Wade']];
 let ATL=null;
