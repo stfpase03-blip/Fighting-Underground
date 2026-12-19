@@ -1,5 +1,5 @@
 // Massaker: Gegner kommen in Wellen von links und rechts, Waffen, viel Blut
-import{bau}from'./mensch.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{WAFFEN}from'./waffen.js';import{bewaffnen}from'./waffen.js';import{Wunden}from'./wunden.js';import*as snd from'./ton.js';import{R,S}from'./bild.js';import{bound,heal,hook,msg,stepF,strike,tag}from'./kampf.js';import{$,G,W,clamp,cs,rnd}from'./kern.js';import{ai}from'./ki.js';import{K,O0}from'./liga.js';import{sc}from'./menue.js';import{inp}from'./steuerung.js';import{drip,stepP}from'./teilchen.js';
+import{bau}from'./mensch.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{WAFFEN}from'./waffen.js';import{bewaffnen}from'./waffen.js';import{Wunden}from'./wunden.js';import*as snd from'./ton.js';import{R,S}from'./bild.js';import{bound,heal,hook,msg,stepF,strike,tag}from'./kampf.js';import{$,G,W,clamp,cs,rnd}from'./kern.js';import{ai}from'./ki.js';import{K,O0}from'./liga.js';import{sc}from'./menue.js';import{inp}from'./steuerung.js';import{drip,stepP}from'./teilchen.js';import{vs}from'./laden.js';
 const MZ={on:0,lv:1,E:[],pool:[],left:0,kills:0,w:'faust',st:0,nt:0};
 const ZU=a=>a[Math.random()*a.length|0],rf=()=>'#'+[0,0,0].map(()=>((25+Math.random()*170)|0).toString(16).padStart(2,'0')).join('');
 const maxA=lv=>Math.min(3,1+Math.floor(lv/2)),zahl=lv=>3+2*lv;
@@ -36,9 +36,9 @@ function mzStep(d,dt){const live=MZ.E.filter(e=>!e.dead);
  if(MZ.left<=0&&!live.length&&!MZ.nt&&!MZ.bau){MZ.nt=2.6;msg('Level '+MZ.lv+' geschafft');snd.clang(2);W.P1.hp=W.P1.lag=Math.min(W.P1.max,W.P1.hp+35)}
  if(MZ.nt>0&&(MZ.nt-=d)<=0){MZ.nt=0;MZ.bau=1;localStorage.setItem('bf3d-mbest',Math.max(mzBest(),MZ.lv+1));mzBau(MZ.lv+1).then(()=>{MZ.bau=0;if(!MZ.on)return mzWeg();MZ.lv++;mzLevel()})}}
 function mzLevel(){MZ.left=zahl(MZ.lv);MZ.st=1.2;MZ.nt=0;msg('Level '+MZ.lv);snd.clang(1)}
-async function mzStart(w){if(G.busy)return;G.busy=1;for(const e of['menu','end','help','shw','mzw'])$(e).hidden=true;heal();MZ.on=1;MZ.w=w;MZ.lv=1;MZ.kills=0;W.P1.waffe=w=='faust'?null:w;bewaffnen(W.P1.f,w);W.P2.f.root.visible=false;
+async function mzStart(w){if(G.busy)return;G.busy=1;const v=vs(W.P1.f.d.name||'Du','Wellen',WAFFEN[w].n,'Massaker · '+WAFFEN[w].n);for(const e of['menu','end','help','shw','mzw'])$(e).hidden=true;heal();MZ.on=1;MZ.w=w;MZ.lv=1;MZ.kills=0;W.P1.waffe=w=='faust'?null:w;bewaffnen(W.P1.f,w);W.P2.f.root.visible=false;
  G.mode='mzko';G.t=-99;$('mzi').textContent='Lade ...';$('hud').hidden=false;$('hud').classList.add('mz');W.P1.reset(0,1);
- try{await mzBau(1)}finally{G.busy=0}if(!MZ.on)return mzWeg();G.mode='horde';G.t=0;G.slow=1;G.stop=0;$('ctl').hidden=false;mzLevel()}
+ try{await mzBau(1);await v.warte()}finally{G.busy=0}v.weg();if(!MZ.on)return mzWeg();G.mode='horde';G.t=0;G.slow=1;G.stop=0;$('ctl').hidden=false;$('n1').textContent=W.P1.f.d.name||'Du';mzLevel()}
 function mzAus(){if(!MZ.on)return;MZ.on=0;mzWeg();bewaffnen(W.P1.f,null);W.P1.waffe=null;W.P1.tg=null;W.P2.f.root.visible=true;$('hud').classList.remove('mz');$('en').textContent='Noch mal'}
 function mzHud(){sc($('b1').children[0],W.P1.lag/W.P1.max);sc($('b1').children[1],W.P1.hp/W.P1.max);sc($('g1').firstChild,W.P1.guard/100);W.P1.lag+=(W.P1.hp-W.P1.lag)*.05;$('tm').textContent=MZ.lv;if(MZ.on&&G.t>-50)$('mzi').textContent='Level '+MZ.lv+' · noch '+(MZ.left+MZ.E.filter(e=>!e.dead).length)+' · '+MZ.kills+' besiegt'}
 $('mz').onclick=()=>{$('menu').hidden=true;$('mzw').hidden=false;$('mzb').textContent=mzBest()?'Bestes Level: '+mzBest():'';$('mzl').innerHTML=Object.entries(WAFFEN).map(([k,w])=>`<button class="btn" data-w="${k}">${w.n}</button>`).join('')};

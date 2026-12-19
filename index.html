@@ -2,14 +2,20 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Blanke Fäuste 3D</title>
-<meta name="claude:search" content="Realistisches 3D-Kampfspiel fürs Handy mit Kamera von der Seite. Zwei erwachsene Kämpfer mit echten Körpern, Haut und aufgenommenen Bewegungen kämpfen nachts in einer leeren Fabrikhalle: schlagen, treten, blocken, Treffer und K.o. Links ein Steuerkreuz, rechts Schlag und Tritt. Ein Bildschirm zeigt alle Bewegungen in Zeitlupe. Fighting Game, Prügelspiel, Martial Arts, ähnlich wie Shadow Fight 3.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap">
+<title>Fighting Underground</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Fighting Underground">
+<meta name="theme-color" content="#0b0c0f"><link rel="apple-touch-icon" href="a/icon-180.png"><link rel="icon" href="a/icon-192.png">
+<meta name="claude:search" content="Fighting Underground: realistisches 3D-Kampfspiel fürs Handy mit Kamera von der Seite. Zwei erwachsene Kämpfer mit echten Körpern, Haut und aufgenommenen Bewegungen kämpfen nachts in einer leeren Fabrikhalle: schlagen, treten, blocken, Treffer und K.o. Links ein Steuerkreuz, rechts Schlag und Tritt. Ein Bildschirm zeigt alle Bewegungen in Zeitlupe. Fighting Game, Prügelspiel, Martial Arts, ähnlich wie Shadow Fight 3.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Teko:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/ui.css">
 <style>
 :root{color-scheme:dark;--bone:#efe6d8;--red:#b3261e;--soot:#0c0d10;--dim:#b5aa9b}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--soot);color:var(--bone);font:500 18px/1.35 "Barlow Condensed","Arial Narrow",sans-serif;touch-action:manipulation;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:var(--soot);color:var(--bone);font:500 20px/1.3 Teko,"Arial Narrow",sans-serif;touch-action:manipulation;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #c,#ctl,#ctl *{touch-action:none}#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #vg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#0000 52%,#000a 100%)}
 [hidden]{display:none!important}
@@ -26,16 +32,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button
 .nm{display:flex;justify-content:space-between;font-weight:700;font-size:19px;margin-top:3px}.nm.r{flex-direction:row-reverse}
 .dots{display:flex;gap:6px;align-items:center}.dots s{width:10px;height:10px;border:2px solid var(--bone);border-radius:50%}.dots s.on{background:var(--bone)}
 #tm{font-weight:800;font-size:38px;line-height:.9;text-align:center;font-variant-numeric:tabular-nums}
-#mzi{display:none;position:fixed;left:0;right:0;top:56px;text-align:center;font-weight:700;font-size:20px;pointer-events:none;text-shadow:0 2px 6px #000}#hud.mz~#mzi{display:block}#hud.mz>div:last-child,#hud.mz .dots{visibility:hidden}
+#mzi{display:none;position:fixed;left:0;right:0;top:56px;text-align:center;font-weight:700;font-size:20px;pointer-events:none;text-shadow:0 2px 6px #000}#hud.mz~#mzi{display:block}#hud[hidden]~#wz{display:none}#hud.mz>div:last-child,#hud.mz .dots{visibility:hidden}
 #msg{position:fixed;left:0;right:0;top:13%;text-align:center;font-weight:800;font-size:clamp(44px,12vmin,96px);line-height:1;pointer-events:none;opacity:0;text-shadow:0 4px 26px #000}#msg.s{animation:pop 1.3s both}
 @keyframes pop{0%{opacity:0;transform:scale(1.35)}12%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0}}
 .tag{position:fixed;top:84px;font-weight:700;font-size:24px;pointer-events:none;opacity:0;text-shadow:0 2px 6px #000;transition:opacity .25s}.tag.on{opacity:1}#t1{left:18px}#t2{right:18px;text-align:right}
 </style>
 <div id="hud" hidden>
- <div><div class="bar" id="b1"><i></i><b></b></div><div class="gd" id="g1"><b></b></div><div class="nm"><span>Du</span><span class="dots" id="d1"><s></s><s></s></span></div></div>
+ <div><div class="bar" id="b1"><i></i><b></b></div><div class="gd" id="g1"><b></b></div><div class="nm"><span id="n1">Du</span><span class="dots" id="d1"><s></s><s></s></span></div></div>
  <div id="tm">90</div>
  <div><div class="bar" id="b2"><i></i><b></b></div><div class="gd" id="g2"><b></b></div><div class="nm r"><span id="n2">Amboss</span><span class="dots" id="d2"><s></s><s></s></span></div></div>
 </div>
+<div id="wz">Fighting Underground</div>
 <div id="mzi"></div><div id="msg" aria-live="polite"></div><div class="tag" id="t1"></div><div class="tag" id="t2"></div>
 <style>
 .ctl{position:fixed;bottom:max(22px,env(safe-area-inset-bottom))}
@@ -54,24 +61,37 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button
 <style>
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px max(24px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:linear-gradient(0deg,#08090bf2 0,#08090ba8 34%,#08090b00 72%);gap:12px}.ov.full{background:#08090be8;justify-content:center;overflow:auto;touch-action:pan-y}.ov>*{max-width:640px}
 h1{font-weight:800;font-size:clamp(56px,17vmin,120px);line-height:.86;text-shadow:0 4px 30px #000}h2{font-weight:800;font-size:38px;line-height:1}p{color:#d5cab9}
-#mm{display:grid;gap:12px}.row{display:flex;flex-wrap:wrap;gap:10px}.btn{min-height:50px;padding:0 18px;font-weight:700;font-size:21px;border:1px solid #efe6d8aa;background:#0006}.btn.m{background:var(--red);border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px}.btn{min-height:50px;padding:0 18px;font-weight:700;font-size:21px;border:1px solid #efe6d8aa;background:#0006}.btn.m{background:var(--red);border-color:var(--red)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 18px}dt{font-weight:700}dd{color:#d5cab9}.nt{font-size:15px;color:var(--dim)}
-#ld{height:4px;width:260px;background:#efe6d833}#ld b{display:block;height:100%;background:var(--bone);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s}
+
 #shw{position:fixed;left:0;right:0;bottom:0;padding:14px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(0deg,#08090bee 60%,#08090b00);display:grid;gap:10px}
 #sl{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}#sl button{flex:none;min-height:46px;padding:0 13px;font-weight:700;background:#efe6d81c}#sl button[aria-pressed=true]{background:var(--red)}
 @media(min-aspect-ratio:1/1){#rot{display:none}}
 @media(max-height:430px){.ov.full{justify-content:flex-start;padding-top:12px;gap:7px}.ov.full h2{font-size:28px}.btn{min-height:44px}dl{font-size:16px;line-height:1.2;grid-template-columns:auto 1fr auto 1fr}.ov>*{max-width:760px}.nt{font-size:14px;line-height:1.2}}
 </style>
-<div class="ov" id="menu"><h1>Blanke<br>Fäuste</h1><div id="ld"><b></b></div>
- <div id="mm" hidden><div class="row"><button class="btn m" id="go">Kämpfen</button><button class="btn" id="tr">Training</button><button class="btn" id="mz">Massaker</button><button class="btn" id="kf">Kämpfer</button><button class="btn" id="bw">Bewegungen</button><button class="btn" id="hw">Steuerung</button><button class="btn" id="ts"></button><button class="btn" id="gf"></button></div><p><span id="lg"></span> <button class="nt" id="lr">(von vorn)</button></p><p id="rot">Quer gehalten ist das Bild größer.</p></div></div>
+<div id="menu" class="mnu" hidden>
+ <header class="mtop"><div class="logo"><b>Fighting</b><span>Underground</span></div>
+  <div class="mico"><button class="ib" id="hw" aria-label="Steuerung"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".6"/><circle cx="18" cy="13.5" r=".6"/></svg></button><button class="ib" id="st" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
+ <div id="mm" class="grid">
+  <button class="tile big" id="go"><svg class="art" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="gl1" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#e0362b" stop-opacity=".55"/><stop offset="1" stop-color="#e0362b" stop-opacity="0"/></radialGradient></defs><rect width="300" height="300" fill="url(#gl1)"/><g fill="#0b0c0f" opacity=".92"><path class="zk" d="M70 250l18-70-14-40 10-40c4-14 18-22 30-16l18 10 26-8c6-2 10 6 4 10l-28 18-12 24 16 30 12 82h-20l-14-70-18 18-8 52z"/><circle cx="108" cy="72" r="16"/><path d="M230 250l-10-74 12-44-8-38c-3-14-17-20-29-14l-16 10-20-2c-7 0-8 9-2 11l22 10 6 22-14 34-2 85h20l6-70 14 20 4 50z"/><circle cx="196" cy="62" r="15"/></g><g class="pl" stroke="#c9a227" stroke-width="3" fill="none" stroke-linecap="round"><path d="M170 92l14-6M172 104l16 2M168 80l10-12"/></g></svg><div class="tt"><small>1 gegen 1 · Liga</small><b>Kampf starten</b><span id="lg"></span><em class="go">Los</em></div></button>
+  <button class="tile" id="mz"><svg class="art" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="120" fill="#2a0b0a"/><g fill="#0b0c0f"><path d="M20 120l6-40 10-14 8 10 4 44zM60 120l4-34 8-12 7 8 3 38zM180 120l-6-40-10-14-8 10-4 44zM140 120l-4-34-8-12-7 8-3 38z"/></g><g transform="rotate(-35 100 50)"><rect x="96" y="14" width="8" height="58" rx="2" fill="#d8d8de"/><rect x="92" y="70" width="16" height="6" fill="#c9a227"/><rect x="96" y="76" width="8" height="22" rx="2" fill="#1b1b1d"/></g><circle class="pl" cx="128" cy="30" r="3" fill="#e0362b"/><circle class="pl" cx="138" cy="44" r="2" fill="#e0362b"/></svg><div class="tt"><small>Wellen</small><b>Massaker</b><span>Gegner in Wellen, Waffen, viel Blut</span></div></button>
+  <button class="tile" id="kf"><svg class="art" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="120" fill="#1b1d23"/><circle cx="100" cy="38" r="17" fill="#2d3039"/><path d="M68 120c0-30 14-46 32-46s32 16 32 46z" fill="#2d3039"/><g stroke="#c9a227" stroke-width="2"><path d="M30 30h30M30 50h22M30 70h26"/><circle cx="50" cy="30" r="4" fill="#1b1d23"/><circle cx="40" cy="50" r="4" fill="#1b1d23"/><circle cx="48" cy="70" r="4" fill="#1b1d23"/></g><g fill="#b3261e"><circle cx="160" cy="30" r="7"/><circle cx="160" cy="52" r="7" fill="#c9a227"/><circle cx="160" cy="74" r="7" fill="#efe6d8"/></g></svg><div class="tt"><small>Editor</small><b>Kämpfer-Editor</b><span>Körper, Gesicht, Outfit</span></div></button>
+  <button class="tile" id="tr"><svg class="art" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="120" fill="#16181d"/><path d="M92 10h16v8c10 2 14 10 14 18v44c0 12-8 18-22 18s-22-6-22-18V36c0-8 4-16 14-18z" fill="#3a1210"/><path d="M100 10v-10" stroke="#555" stroke-width="3"/><g stroke="#c9a227" stroke-width="2" fill="none" class="pl"><path d="M140 50h18M145 62h22M140 74h16"/></g></svg><div class="tt"><small>Üben</small><b>Training</b><span>Ohne Leben, ohne Zeit</span></div></button>
+  <button class="tile" id="bw"><svg class="art" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="120" fill="#141519"/><g fill="none" stroke="#2f323b" stroke-width="10" stroke-linecap="round"><path d="M40 100l30-30 20 10 30-40"/></g><g fill="none" stroke="#c9a227" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 8"><path d="M120 40c20-10 40-6 50 6"/></g><circle cx="120" cy="40" r="7" fill="#b3261e"/></svg><div class="tt"><small>Technik</small><b>Bewegungen</b><span>Alle Techniken in Zeitlupe</span></div></button>
+ </div>
+ <div class="mfoot"><button id="lr">Liga von vorn</button><button id="st2">Einstellungen</button><span id="rot">Quer gehalten ist das Bild größer.</span></div>
+</div>
+<div id="boot"><div class="in"><div class="logo"><b>Fighting</b><span>Underground</span></div><div id="ld"><b></b></div><p id="tip"></p></div></div>
+<div id="vs" hidden><div class="sd l"><small id="vs1s">Du</small><div class="vsn" id="vs1"></div></div><div class="vv">VS</div><div class="sd r"><small id="vs2s"></small><div class="vsn" id="vs2"></div></div><div class="md" id="vsm"></div></div>
 <div id="shw" hidden><div id="sl" aria-label="Bewegung"></div><div class="row"><button class="btn" id="sz"></button><button class="btn m" id="sx">Fertig</button></div></div>
 <div class="ov full" id="help" hidden><h2>Steuerung</h2>
  <dl><dt>Schlag</dt><dd>Führhand, weiter tippen: Gerade, Haken</dd><dt>Vor + Schlag</dt><dd>Schwinger</dd><dt>Zurück + Schlag</dt><dd>Leberhaken</dd><dt>Hoch + Schlag</dt><dd>Aufwärtshaken</dd><dt>Runter + Schlag</dt><dd>Tiefer Körpertreffer</dd><dt>Tritt</dt><dd>Tritt zum Bauch</dd><dt>Vor + Tritt</dt><dd>Stoßtritt</dd><dt>Zurück + Tritt</dt><dd>Seittritt</dd><dt>Hoch + Tritt</dt><dd>Kopftritt</dd><dt>Runter + Tritt</dt><dd>Beintritt</dd><dt>Runter</dt><dd>Ducken, hohe Treffer gehen vorbei</dd><dt>2× vor / zurück</dt><dd>Schneller Schritt</dd></dl>
  <p>Blocken geht von allein, solange du stehst oder zurückgehst. Ist der schmale Balken leer, bricht deine Deckung. Am Computer: Pfeiltasten, J und K.</p>
  <p class="nt">Bewegungen: CMU Motion Capture Database (mocap.cs.cmu.edu, gefördert durch NSF EIA-0196217), Universal Animation Library 2 von Quaternius (CC0). Körper und Haut: MakeHuman, Mindfront (CC0). Technik: three.js (MIT). Töne: im Spiel erzeugt.</p>
- <div class="row"><button class="btn m" id="hx">Zurück</button><button class="btn" id="hm" hidden>Menü</button><button class="btn" id="ts2"></button></div></div>
+ <div class="row"><button class="btn m" id="hx">Zurück</button><button class="btn" id="hm" hidden>Menü</button><button class="btn" id="st3">Einstellungen</button></div></div>
 <div class="ov full" id="mzw" hidden><h2>Massaker</h2><p>Sie kommen von links und rechts, Welle um Welle. Wie weit schaffst du es? Wähle deine Waffe.</p><div class="row" id="mzl"></div><p id="mzb" class="nt"></p><div class="row"><button class="btn" id="mzx">Zurück</button></div></div>
 <div class="ov" id="end" hidden><h2 id="et"></h2><p id="ep"></p><div class="row"><button class="btn m" id="en">Noch mal</button><button class="btn" id="em">Menü</button></div></div>
+<script type="module" src="js/sprache.js"></script>
 <script type="module" src="js/spiel.js"></script>
 </body>
 </html>

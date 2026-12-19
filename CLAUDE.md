@@ -1,4 +1,4 @@
-# Blanke Fäuste 3D
+# Fighting Underground (früher "Blanke Fäuste 3D")
 
 Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 3). Mit dem Nutzer Deutsch sprechen: kurz, einfach, kein Fachchinesisch. Nach jedem Schritt zeigen und warten.
 
@@ -18,6 +18,8 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - [x] Massaker-Modus (Wunsch des Nutzers): Waffe wählen (Fäuste, Schlagring, Schlagstock, Messer; js/waffen.js, an beiden Handknochen), Gegner kommen in Wellen von links und rechts, Level werden länger und härter, ab Level 3 haben Gegner auch Waffen; viel mehr Blut, Messer schneidet (schnitt() in wunden.js), Blutlachen unter Besiegten. Code: js/massaker.js (MZ, mzStep, mzBau: 2-4 zufällige Gegner je Level, wiederverwendet), bestes Level in localStorage 'bf3d-mbest'
 - [x] Grafik-Upgrade (Wunsch des Nutzers): Code aufgeteilt (siehe Aufbau); Belichtung 1.15, Pixeldichte max. 2; Umgebung aus RoomEnvironment (lib/RoomEnvironment.js) plus farbige Lampen, schwach (.16), sonst zu blass; weichere Schatten (PCFSoftShadowMap gibt es in r187 nicht mehr, darum PCF mit radius/blurSamples); Stoffe MeshPhysical mit leichtem Sheen (SHEEN in figur.js; zu stark = blasse Farben); Saum von Hoodie/Leder/Shirt schwingt mit (stoffFedern in feder.js)
 - [x] Größe nur 1,60 m bis 2,00 m (Wunsch des Nutzers): Regler im Editor in Metern; meter()/hoehe() in mensch.js rechnen Regler <-> Meter, bau() begrenzt jede Figur darauf
+- [x] Umbenannt in „Fighting Underground“ (Titel, Logo, Wasserzeichen #wz, manifest.json, package.json, README.md); localStorage-Schlüssel bleiben 'bf3d-*' (sonst gehen Spielstände verloren)
+- [x] Konsolen-Menü (Kacheln) über der 3D-Szene: Spieler steht rechts in Kampfhaltung (menu() in menue.js, Kamera 'menu' in kamera.js); Einstellungen (js/optionen.js, Werte js/einst.js, localStorage 'fu-einst'); Sprache DE/EN (js/sprache.js übersetzt jeden neuen Text automatisch über eine Wörterliste EN + Muster PM; neue deutsche Texte dort eintragen); Ladebildschirm + VS-Karte (js/laden.js)
 - Nackt-Kämpfe: abgelehnt (knappste Kleidung ist Bikini/Tanga bzw. Shorts)
 - Fehlt noch aus der alten Version: Sprung, Rolle, Feger
 - Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut; Töne (Stöhnen) klingen wie Minecraft-Dorfbewohner
@@ -35,7 +37,12 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - Muss auf dem Handy flüssig laufen
 
 ## Aufbau
-- index.html: Menü, Anzeigen, Tasten
+- index.html: Menü-Kacheln, Anzeigen, Tasten, Ladebildschirm (#boot), VS-Karte (#vs)
+- css/ui.css: Aussehen von Menü-Kacheln, Ladebildschirm, VS-Karte, Einstellungen, Größe/Sichtbarkeit der Touch-Tasten (--ks, --ko)
+- js/einst.js: Einstellungen E (Ton, Qualität QS, Wackeln, Treffer-Pause, Tasten, Schwierigkeit, Sprache), setze(), beiAenderung()
+- js/optionen.js: Einstellungs-Fenster mit Tabs, wendet Werte an (Ton-Mischpult, Schatten, Staub, Tasten)
+- js/sprache.js: Deutsch/Englisch (t(), uebersetzen())
+- js/laden.js: Ladebildschirm mit Tipps, vs() vor jedem Kampf
 - js/figur.js: lädt Körper, Haut, Haare, Hose, Bewegungen
 - js/kaempfer.js: Bewegungen mischen, Füße setzen, Zielen, Treffer-Federn, Ragdoll
 - Spiel (früher alles in spiel.js, jetzt aufgeteilt; gemeinsame Werte liegen in `W` aus kern.js: W.P1, W.P2, W.H, W.BD, W.FOE, W.time, W.touch):

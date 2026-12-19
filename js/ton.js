@@ -1,20 +1,28 @@
 // Toene: alles wird im Browser erzeugt (Web Audio), es gibt keine Tondateien
-let C=null,M,RV,N,on=localStorage.getItem('bf3d-ton')!=='0';
+// Mischpult: M Gesamt, FX Schläge/Treffer/Stimmen, AMB Atmosphäre (Hallenrauschen, Brummen, dunkler Klangteppich)
+let C=null,M,FX,AMB,RV,N,on=true;const MX={vol:.9,volOn:1,fx:1,fxOn:1,amb:.7,ambOn:1};
+const setG=(g,v)=>{if(g&&C)g.gain.setTargetAtTime(v,C.currentTime,.05)};
+// Lautstärken aus den Einstellungen (0..1, An/Aus)
+export function mix(m){Object.assign(MX,m);on=!!(MX.volOn&&MX.fxOn);setG(M,MX.volOn?MX.vol:0);setG(FX,MX.fxOn?MX.fx:0);setG(AMB,MX.ambOn?MX.amb:0)}
 const rnd=(a,b)=>a+Math.random()*(b-a);
-export const ton={get on(){return on},set on(v){on=v;try{localStorage.setItem('bf3d-ton',v?'1':'0')}catch(_){}if(M)M.gain.setTargetAtTime(v?.9:0,C.currentTime,.05)}};
+
 // Der Browser erlaubt Ton erst nach einer Beruehrung
 export function unlock(){try{if(!C){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;C=new A();build()}if(C.state!='running')C.resume()}catch(_){}}
-function build(){M=C.createGain();M.gain.value=on?.9:0;const cp=C.createDynamicsCompressor();cp.threshold.value=-12;cp.knee.value=8;cp.ratio.value=5;cp.attack.value=.002;cp.release.value=.15;M.connect(cp).connect(C.destination);
+function build(){M=C.createGain();M.gain.value=MX.volOn?MX.vol:0;FX=C.createGain();FX.gain.value=MX.fxOn?MX.fx:0;AMB=C.createGain();AMB.gain.value=MX.ambOn?MX.amb:0;FX.connect(M);AMB.connect(M);const cp=C.createDynamicsCompressor();cp.threshold.value=-12;cp.knee.value=8;cp.ratio.value=5;cp.attack.value=.002;cp.release.value=.15;M.connect(cp).connect(C.destination);
  // Hall der leeren Fabrikhalle
  const sr=C.sampleRate,len=sr*2.4|0,ir=C.createBuffer(2,len,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const t=i/sr;lp+=(Math.random()*2-1-lp)*(.6*Math.exp(-t*2.2)+.04);d[i]=lp*Math.exp(-t*2.4)*Math.min(1,t/.015)*(t>.03&&t<.05&&c?1.6:1)}}
- RV=C.createConvolver();RV.buffer=ir;const wet=C.createGain();wet.gain.value=.5;RV.connect(wet).connect(M);
+ RV=C.createConvolver();RV.buffer=ir;const wet=C.createGain();wet.gain.value=.5;RV.connect(wet).connect(FX);
  N=C.createBuffer(1,sr*2,sr);const d=N.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  // Raumrauschen und Brummen der Lampen
  const b=C.createBuffer(1,sr*4,sr),bd=b.getChannelData(0);let l=0;for(let i=0;i<bd.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;bd[i]=l*3.5}
- const s=C.createBufferSource();s.buffer=b;s.loop=true;const f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=220;const g=C.createGain();g.gain.value=.035;s.connect(f).connect(g).connect(M);s.start();
- const h=C.createOscillator();h.frequency.value=100;const hg=C.createGain();hg.gain.value=.004;h.connect(hg).connect(M);h.start()}
+ const s=C.createBufferSource();s.buffer=b;s.loop=true;const f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=220;const g=C.createGain();g.gain.value=.035;s.connect(f).connect(g).connect(AMB);s.start();
+ const h=C.createOscillator();h.frequency.value=100;const hg=C.createGain();hg.gain.value=.004;h.connect(hg).connect(AMB);h.start();
+ // dunkler Klangteppich: zwei tiefe, leicht verstimmte Töne, Filter atmet langsam
+ const pf=C.createBiquadFilter();pf.type='lowpass';pf.frequency.value=260;pf.Q.value=2;const pg=C.createGain();pg.gain.value=.022;pf.connect(pg).connect(AMB);
+ for(const[fq,dt]of[[55,-6],[82.4,5],[110,3]]){const o=C.createOscillator();o.type='sawtooth';o.frequency.value=fq;o.detune.value=dt;o.connect(pf);o.start()}
+ const lf=C.createOscillator(),lg=C.createGain();lf.frequency.value=.05;lg.gain.value=140;lf.connect(lg).connect(pf.frequency);lf.start()}
 // Ausgang mit Richtung links/rechts und Hallanteil
-function out(pan,wet){const g=C.createGain();let n=g;if(C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan||0));g.connect(p);n=p}n.connect(M);if(wet){const w=C.createGain();w.gain.value=wet;n.connect(w).connect(RV)}return g}
+function out(pan,wet){const g=C.createGain();let n=g;if(C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan||0));g.connect(p);n=p}n.connect(FX);if(wet){const w=C.createGain();w.gain.value=wet;n.connect(w).connect(RV)}return g}
 // Rauschen durch einen Filter, kurz angeschlagen
 function noise(o,dst){const t=C.currentTime+(o.at||0),s=C.createBufferSource();s.buffer=N;s.playbackRate.value=o.pr||1;const f=C.createBiquadFilter();f.type=o.ft||'bandpass';f.frequency.setValueAtTime(o.f,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+(o.ft2||o.d));f.Q.value=o.q||1;
  const g=C.createGain(),a=o.a||.002;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.g,t+a);g.gain.setTargetAtTime(0,t+a+(o.h||0),o.d/3);let n=s.connect(f);if(o.sh){const w=C.createWaveShaper();w.curve=crv;n=n.connect(w)}n.connect(g).connect(dst);s.start(t,Math.random()*1.5);s.stop(t+a+(o.h||0)+o.d*2.5)}

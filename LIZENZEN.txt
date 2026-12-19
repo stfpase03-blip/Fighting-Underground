@@ -1,10 +1,11 @@
-Blanke Fäuste 3D – Quellen und Lizenzen
+Fighting Underground – Quellen und Lizenzen
 Körper, Skelett, Mimik, Augen, Haare, Brauen: MakeHuman / MPFB2 Assets – CC0 1.0
 Haut "African Middleage" und Muskel-Relief "Aksel": Mindfront, MakeHuman Skins 02 – CC0 1.0
 Schläge, Tritte, Deckung, Schritte: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu – frei nutzbar. The database was created with funding from NSF EIA-0196217.
 Aufstehen und Siegerpose: Quaternius, Universal Animation Library 2 – CC0 1.0
 3D-Technik: three.js – MIT (siehe lib/three-LICENSE.txt), auch lib/RoomEnvironment.js (three.js r187, examples/jsm/environments)
-Schrift: Barlow Condensed – SIL Open Font License
+Schriften: Teko (Indian Type Foundry) und Inter (Rasmus Andersson) – SIL Open Font License 1.1, geladen über Google Fonts
+Logo, App-Symbol, Menü-Bilder (SVG): eigene Arbeit
 Wunden, Blut, Schwellungen: im Spiel berechnet (eigener Code), keine fremden Bilder
 Töne (Treffer, Luftzug, Schritte, Sturz, Atem, Stöhnen, Stahlrohr, Hallenrauschen): im Browser erzeugt mit Web Audio (eigener Code), keine Tondateien
 Frisuren (Editor): MakeHuman System Assets (short01-04, afro01, bob01, bob02, long01, ponytail01, braid01) – CC0 1.0; aus dem Paket "hair01" von files.makehumancommunity.org nur Dateien mit CC0-Vermerk: Cortu Johnstone "short messy hair", culturalibre "hair 05", Toigo "blunt bob with bangs" und "curled under bob" – CC0 1.0
