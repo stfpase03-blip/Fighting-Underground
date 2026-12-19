@@ -175,3 +175,21 @@ export function traeger(K,G,P,g){const n=P.length/3,tmp=[],out={p:[],t:[],src:[]
   const Q=out.p,I=(o-n+S)*3,J=(o-n+S+1)*3,L=(o-n+S+2)*3,ux=Q[J]-Q[I],uy=Q[J+1]-Q[I+1],uz=Q[J+2]-Q[I+2],wx=Q[L]-Q[I],wy=Q[L+1]-Q[I+1],wz=Q[L+2]-Q[I+2],mn=(pts[S>>1].n)||[0,1,0],fl=(uy*wz-uz*wy)*mn[0]+(uz*wx-ux*wz)*mn[1]+(ux*wy-uy*wx)*mn[2]<0;
   for(let j=0;j<S;j++){const a=o+j*2;if(fl)out.t.push(a,a+2,a+1,a+1,a+2,a+3);else out.t.push(a,a+1,a+2,a+1,a+3,a+2)}}
  return out}
+// Kurze Shorts der Frau: Stoff liegt auf der echten Haut (Pobacken und Gesäßfalte bleiben sichtbar), Saum glatt und gerade.
+// t = Dreiecke ohne die weggeschnittenen Beine, yc = Saumhöhe, ytop = ab hier oben bleibt der Bund wie er ist
+export function anlegen(K,G,P,t,gap,yc,ytop){const v=K.v,N=K.N,n=P.length/3,tmp=[],S=Array.from({length:n},()=>new Set),E=new Map,on=new Uint8Array(n);
+ for(let k=0;k<t.length;k+=3)for(let c=0;c<3;c++){const a=t[k+c],b=t[k+(c+1)%3];S[a].add(b);S[b].add(a);on[a]=1;const key=a<b?a*n+b:b*n+a;E.set(key,(E.get(key)||0)+1)}
+ // Randkanten unten = Saum
+ const rd=new Uint8Array(n),RN=Array.from({length:n},()=>[]);for(const[key,c]of E)if(c==1){const a=Math.floor(key/n),b=key%n;if(P[a*3+1]<yc+.04&&P[b*3+1]<yc+.04){rd[a]=rd[b]=1;RN[a].push(b);RN[b].push(a)}}
+ for(let i=0;i<n;i++)if(rd[i])P[i*3+1]=yc;
+ const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},T=new Float32Array(n*3);
+ for(let it=0;it<6;it++){
+  // glätten: Saum nur entlang des Saums, Rest mit allen Nachbarn
+  for(let i=0;i<n;i++){const q=i*3,w=sm(ytop,ytop-.04,P[q+1]);T[q]=P[q];T[q+1]=P[q+1];T[q+2]=P[q+2];if(!on[i]||!w)continue;const nb=rd[i]?RN[i]:[...S[i]];if(!nb.length)continue;let x=0,y=0,z=0;for(const j of nb){x+=P[j*3];y+=P[j*3+1];z+=P[j*3+2]}const k=1/nb.length,l=(rd[i]?.5:.3)*w;
+   T[q]+=(x*k-P[q])*l;T[q+1]+=(y*k-P[q+1])*l;T[q+2]+=(z*k-P[q+2])*l;if(rd[i])T[q+1]=yc}
+  P.set(T);
+  // auf die Haut legen; nach innen nur hinten (in die Gesäßfalte), vorne nicht in die Leiste ziehen
+  for(let i=0;i<n;i++){const q=i*3,x=P[q],y=P[q+1],z=P[q+2],w=sm(ytop,ytop-.04,y);if(!on[i]||!w)continue;G.um(x,y,z,.08,tmp);let W=0,h=0,nx=0,ny=0,nz=0;
+   for(const j of tmp){const dx=x-v[j*3],dy=y-v[j*3+1],dz=z-v[j*3+2],e=dx*dx+dy*dy+dz*dz,g=Math.exp(-e*12000);W+=g;h+=g*(dx*N[j*3]+dy*N[j*3+1]+dz*N[j*3+2]);nx+=g*N[j*3];ny+=g*N[j*3+1];nz+=g*N[j*3+2]}
+   if(W<1e-6)continue;const l=Math.hypot(nx,ny,nz)||1,hw=h/W,d=(gap-hw)*(hw<gap?1:nz/l<-.25?w:0);P[q]+=nx/l*d;P[q+1]+=ny/l*d;P[q+2]+=nz/l*d}}
+}
