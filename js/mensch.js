@@ -21,6 +21,10 @@ export const WAHL={
  augen:[['eye1','Blau'],['eye5','Hellblau'],['eye3','Grün'],['eye4','Grau'],['eye6','Hellbraun'],['eye2','Braun']],
  bart:[[0,'Glatt'],[1,'Stoppeln'],[2,'Bart']],
  haut:[[1.1,1.07,1.05],[1,1,1],[.86,.76,.66],[.66,.52,.41],[.46,.33,.25],[.3,.21,.16]]};
+// Körpergröße: Regler 0..1 <-> Meter (gemessen: Mitte 1,74 m Mann / 1,61 m Frau), erlaubt nur 1,60 m bis 2,00 m
+const HM={m:1.743,f:1.613};
+export const meter=(sx,x)=>HM[sx=='f'?'f':'m']+(x<.5?(x-.5)*.734:(x-.5)*1.452);
+export const hoehe=(sx,m)=>{const b=HM[sx=='f'?'f':'m'];return m<b?.5+(m-b)/.734:.5+(m-b)/1.452};
 export const SPIELER={name:'Du',sex:'m',muscle:.83,weight:.47,height:.56,cup:.5,face:0,haut:1,bart:1,haare:'short02',hairc:'#4a3426',brauen:'brow1',augen:'eye1',
  unten:{t:'boxer',c:'#1c2a44',c2:'#cfc8b8'},oben:{t:'',c:'#d8d2c4',c2:'#202020'},haende:{t:'bandage',c:'#ded6c6',c2:'#202020'},fuesse:{t:'',c:'#202020',c2:'#e8e4dc'},tat:{}};
 export const AMBOSS={name:'Amboss',sex:'m',muscle:.95,weight:.66,height:.6,cup:.5,face:1,haut:4,bart:2,haare:'',hairc:'#15100e',brauen:'brow2',augen:'eye2',
@@ -36,7 +40,7 @@ function punkte(B,d){const{I,A}=B,v=new Float32Array(A('v0'));
  const add=(n,w)=>{if(Math.abs(w)<1e-4||!I.tg[n])return;const t=I.tg[n],s=t.s*w;if(t.sp){const ix=A(`tg.${n}.i`),dd=A(`tg.${n}.d`);for(let k=0;k<ix.length;k++){const j=ix[k]*3,q=k*3;v[j]+=dd[q]*s;v[j+1]+=dd[q+1]*s;v[j+2]+=dd[q+2]*s}}else{const dd=A('tg.'+n);for(let k=0;k<dd.length;k++)v[k]+=dd[k]*s}};
  const sx=d.sex=='f'?'f':'m',M=two(d.muscle),W=two(d.weight);for(let i=0;i<3;i++)for(let j=0;j<3;j++)add(`${sx}.g${i}${j}`,M[i]*W[j]);
  const fi=Math.min(d.face|0,I.faces[sx].length-1),fc=I.faces[sx][fi];for(const r in fc.race)add(`${sx}.${r}`,fc.race[r]);add(`face.${sx}${fi}`,1);
- if(d.height>.5)add(sx+'.hi',(d.height-.5)*2);else add(sx+'.lo',(.5-d.height)*2);
+ {const hg=hoehe(sx,Math.min(2,Math.max(1.6,meter(sx,d.height??.5))));if(hg>.5)add(sx+'.hi',(hg-.5)*2);else add(sx+'.lo',(.5-hg)*2)}
  if(sx=='f'){const cu=d.cup??.5;if(cu<.5)add('f.cup0',1-2*cu);else add('f.cup1',2*cu-1)}
  const kb=d.b||{};for(const k of I.body||[]){const x=((kb[k]??.5)-.5)*2;if(x>0)add(`b.${k}.up`,x);else if(x<0)add(`b.${k}.dn`,-x)}
  return v}
