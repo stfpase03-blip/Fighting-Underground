@@ -19,13 +19,13 @@ export const blank=new T.DataTexture(new Uint8Array(4),1,1);blank.needsUpdate=tr
 export function skinMat(o){
  const m=new T.MeshStandardMaterial(o);m.userData.u={uSweat:{value:.25},uFl:{value:0},uDmg:{value:blank},uTone:{value:new T.Vector3(1,1,1)},uTat:{value:blank},uBartM:{value:blank},uBartK:{value:new T.Vector2()},uBartD:{value:new T.Vector3()},uSw:{value:Array.from({length:8},()=>new T.Vector4(0,-9,0,0))}};
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.u);swVert(s,8);
-  s.fragmentShader=`uniform float uSweat,uFl;uniform sampler2D uDmg,uTat,uBartM;uniform vec3 uTone,uBartD;uniform vec2 uBartK;varying float vSw;
+  s.fragmentShader=`uniform float uSweat,uFl;uniform sampler2D uDmg,uTat,uBartM;uniform vec3 uTone,uBartD;uniform vec2 uBartK;varying float vSw;vec3 tonF(vec3 c,vec3 t){float l=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(l)*vec3(1.06,.98,.93),clamp(1.-t.g,0.,1.)*.75);return c*pow(t,vec3(2.2));}
 vec3 pnA(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=normalize(dFdx(sp)),sy=normalize(dFdy(sp)),r1=cross(sy,sn),r2=cross(sn,sx);float de=dot(sx,r1)*fd;return normalize(abs(de)*sn-sign(de)*(dH.x*r1+dH.y*r2));}
 `+s.fragmentShader
    .replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
     'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n float rawL=dot(geometryNormal,directLight.direction);reflectedLight.directDiffuse += directLight.color*vec3(.42,.13,.07)*max(0.,clamp((rawL+.45)/1.45,0.,1.)-max(rawL,0.))*BRDF_Lambert(material.diffuseColor);'))
    .replace('#include <map_fragment>',`#include <map_fragment>
- diffuseColor.rgb*=1.+min(dot(texture(uBartM,vMapUv).rg,uBartK)*1.15,1.)*uBartD;diffuseColor.rgb*=uTone;diffuseColor.rgb*=1.-texture(uTat,vMapUv).rgb*.9;vec4 dm=texture(uDmg,vMapUv);float swl=clamp(vSw*90.,0.,1.),br=dm.r,cu=dm.b,bd=smoothstep(.1,.5,dm.a),cc=smoothstep(.55,.85,cu);
+ diffuseColor.rgb*=1.+min(dot(texture(uBartM,vMapUv).rg,uBartK)*1.15,1.)*uBartD;diffuseColor.rgb=tonF(diffuseColor.rgb,uTone);diffuseColor.rgb*=1.-texture(uTat,vMapUv).rgb*.9;vec4 dm=texture(uDmg,vMapUv);float swl=clamp(vSw*90.,0.,1.),br=dm.r,cu=dm.b,bd=smoothstep(.1,.5,dm.a),cc=smoothstep(.55,.85,cu);
  diffuseColor.rgb*=mix(vec3(1.),vec3(1.04,.8,.78),swl*.4);
  diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.86,.5,.5),vec3(.4,.24,.4),smoothstep(.3,.85,br)),smoothstep(0.,.45,br)*.92);
  diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.42,.4),smoothstep(.04,.5,cu));
@@ -50,7 +50,7 @@ export function kleidMat(key,c,c2,fab,fal,su){
  const u={uC2:{value:new T.Color(c2)},uK:{value:k},uFa:{value:FAL[key]??1},uKn:{value:[0,1,2,3,4].includes(k)&&key!='gijacke'?.44:.29},uDmg:su?su.uDmg:{value:blank},uTat:su?su.uTat:{value:blank},uTone:su?su.uTone:{value:new T.Vector3(1,1,1)},uSkin:{value:su?su.map:blank}};m.userData.u=u;
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
   s.vertexShader='attribute vec2 aux,buv;varying vec2 vU,vA,vBu;varying vec3 vB;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvU=uv;vA=aux;vB=position;vBu=buv;');
-  s.fragmentShader=`uniform vec3 uC2,uTone;uniform int uK;uniform float uFa,uKn;uniform sampler2D uDmg,uTat,uSkin;varying vec2 vU,vA,vBu;varying vec3 vB;
+  s.fragmentShader=`uniform vec3 uC2,uTone;uniform int uK;uniform float uFa,uKn;uniform sampler2D uDmg,uTat,uSkin;varying vec2 vU,vA,vBu;varying vec3 vB;vec3 tonF(vec3 c,vec3 t){float l=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(l)*vec3(1.06,.98,.93),clamp(1.-t.g,0.,1.)*.75);return c*pow(t,vec3(2.2));}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 pnA(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=normalize(dFdx(sp)),sy=normalize(dFdy(sp)),r1=cross(sy,sn),r2=cross(sn,sx);float de=dot(sx,r1)*fd;return normalize(abs(de)*sn-sign(de)*(dH.x*r1+dH.y*r2));}
@@ -78,7 +78,7 @@ float rib(float x,float k){float f=fwidth(x*k)+1e-3;return sin(x*k)*clamp(1.-f*.
   float dr=smoothstep(.04,.45,max(d0.g,.6*dx.g)*(.6+.7*gn));col=mix(col,col*.12+vec3(.045,.034,.024),dr*.92);rM*=mix(1.,.55,soak*(1.-dr))*mix(1.,1.35,dr);
   float tr=(max(d0.b,.85*dx.b)*1.2+pow(d0.r,3.)*.35)*(.5+tn),hole=smoothstep(.6,.64,tr),fray=smoothstep(.45,.6,tr)-hole;
   col=mix(col,col*1.3+.06,fray*.7);hh+=fray*.5*sin(vB.x*3000.+vB.y*2000.);
-  if(hole>.5){if(!gl_FrontFacing)discard;vec3 sk=texture(uSkin,vBu).rgb*uTone*(1.-texture(uTat,vBu).rgb*.9);sk=mix(sk,sk*vec3(.55,.06,.05),smoothstep(.1,.5,d0.a));sk=mix(sk,vec3(.07,.003,.003),smoothstep(.55,.85,d0.b));col=sk;rM=.55;hh=0.;}}
+  if(hole>.5){if(!gl_FrontFacing)discard;vec3 sk=tonF(texture(uSkin,vBu).rgb,uTone)*(1.-texture(uTat,vBu).rgb*.9);sk=mix(sk,sk*vec3(.55,.06,.05),smoothstep(.1,.5,d0.a));sk=mix(sk,vec3(.07,.003,.003),smoothstep(.55,.85,d0.b));col=sk;rM=.55;hh=0.;}}
  if(!gl_FrontFacing)col*=.35;diffuseColor.rgb=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*rM,.05,1.);')
    .replace('#include <normal_fragment_maps>','vec3 nG=normal;\n#include <normal_fragment_maps>\n normal=normalize(mix(nG,normal,clamp(FA,0.,1.)));normal=pnA(-vViewPosition,normal,vec2(dFdx(hh),dFdy(hh))*.9,faceDirection);')};
  return m}

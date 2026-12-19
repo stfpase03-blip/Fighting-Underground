@@ -34,7 +34,8 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - [x] Echte Töne (Wunsch des Nutzers): synthetische Stimmen entfernt, CC0-Aufnahmen in assets/sfx (Quellen in LIZENZEN.txt)
 - [x] Mehr Blut (Wunsch des Nutzers): blut(f) in kampf.js = wie stark jemand blutet (Schnitte + Nase); Blutende tropfen vom Kinn auf den Boden (drip in stepF), Kopftreffer bei Blutenden spritzen mehr, Platzwunden spritzen mehr (10/20 statt 7/14), nach K.o. wächst eine Blutlache unter dem Kopf (alles mal BLUT())
 - [x] Einstellung „Blut und Verletzungen“ (Reiter Blut): E.blut 0 aus/1 wenig/2 normal/3 viel, BLUT() in einst.js = Faktor [0,.5,1,1.8]; wirkt in wunden.js (hit, schnitt, smear, Boden.add) und teilchen.js (rote Spritzer, Tropfen)
-- Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff); dunkle Hauttöne nur per Faktor aus heller Haut
+- [x] Hauttöne: tonF() in figur.js (Haut und Haut unter Stoff-Rissen): Faktor uTone wird mit Hoch 2,2 angewandt (Shader rechnet linear, sonst waren dunkle Töne zu hell), dunkle Töne nehmen der hellen Grundhaut vorher Rosa/Orange weg (Mischung zur Helligkeit, bis 75 %)
+- Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff)
 
 ## Spar-Regeln (verbindlich für alle Sessions)
 1. Arbeite immer im sparsamen Modus und lies niemals das gesamte Projekt neu ein, sondern nur die einzelne Datei, die für die aktuelle Aufgabe nötig ist. Welche Datei das ist, steht unten unter "Aufbau".
