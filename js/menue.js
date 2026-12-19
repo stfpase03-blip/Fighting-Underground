@@ -24,7 +24,9 @@ function fight2(opt=null){G.match=opt;heal();W.P2.f.root.visible=true;$('n1').te
 function menu(){mzAus();heal();G.mode='menu';G.slow=1;G.stop=0;$('msg').classList.remove('s');for(const e of['hud','ctl','end','help','shw'])$(e).hidden=true;$('menu').hidden=false;{const k=W.H.key;if(k&&k.userData.c!=null)k.color.setHex(k.userData.c)}W.P1.reset(0,-1);W.P2.reset(.72,-1);W.P2.f.root.visible=false;liga()}
 // Einstellungen: Zahnrad oben rechts, Link unten, Knopf in der Pause
 for(const i of['st','st2','st3'])$(i).onclick=optOpen;
-for(const n of['pointerdown','keydown'])addEventListener(n,snd.unlock,{capture:true});
+for(const n of['touchstart','touchend','pointerdown','keydown'])addEventListener(n,snd.unlock,{capture:true,passive:true});
+// Menü-Klicks: Kacheln = wählen, rote Knöpfe = bestätigen, Zurück/Menü = zurück
+addEventListener('click',e=>{const b=e.target.closest('button,.tile,.kk');if(!b||b.closest('#ctl'))return;const t=b.textContent.trim();snd.ui(/^(Zurück|Menü|Aufgeben|Abbrechen|Schließen|Back|Menu)/.test(t)||b.id=='mzx'?'zurueck':b.classList.contains('tile')||b.classList.contains('kk')?'wahl':b.classList.contains('bt2')||b.classList.contains('big')?'ok':'klick')},{capture:true});
 $('go').onclick=()=>fight(1);$('sy').onclick=story;$('tu1').onclick=turnier;$('tr').onclick=()=>training(1);$('kf').onclick=edit;$('hw').onclick=()=>{$('hx').textContent='Zurück';$('hm').hidden=true;$('help').hidden=false;$('menu').hidden=true};
 $('hx').onclick=()=>{$('help').hidden=true;if(G.pm){G.mode=G.pm;G.pm=null;$('ctl').hidden=false}else $('menu').hidden=false};$('en').onclick=()=>MZ.on?mzStart(MZ.w):fight();$('lr').onclick=()=>{stufeSetzen(0);liga()};$('em').onclick=menu;$('hm').onclick=()=>{G.pm=null;menu()};
 $('pz').onclick=()=>{if(G.mode=='fight'||G.mode=='intro'||G.mode=='horde'){G.pm=G.mode;G.mode='pause';$('help').hidden=false;$('ctl').hidden=true;$('hx').textContent='Weiter';$('hm').hidden=false}};

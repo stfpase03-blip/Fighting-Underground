@@ -25,7 +25,8 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - [x] Turnier + Story (Wunsch des Nutzers): Kacheln STORY (#sy) und TURNIER (#tu1). js/turnier.js: 8er-Baum Viertel-/Halb-/Finale, gleiches Geschlecht, Leben erholt sich nur +35 %, Sieg = Trophäe + Freischaltungen. js/story.js: 5 Kapitel (Hinterhof, Fabrik, Hafen-Dock, Underground-Arena, Champion) mit Intro-Karten, Licht je Kapitel. js/karriere.js: Geld, XP, Stufe, Werte (Schlagkraft, Ausdauer, Tempo, Abwehr; anwenden() nur in Story/Turnier), Freischaltungen FREI (Kleidung, Tattoo-Set, Kampfnarben, Waffen) mit Bedingung; Editor und Massaker zeigen 🔒. kampfMatch() in menue.js startet Kämpfe mit eigenem Ende (G.match). Speicher 'fu-karriere-m/f', 'fu-frei'
 - Nackt-Kämpfe: abgelehnt (knappste Kleidung ist Bikini/Tanga bzw. Shorts)
 - Fehlt noch aus der alten Version: Sprung, Rolle, Feger
-- Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut; Töne (Stöhnen) klingen wie Minecraft-Dorfbewohner
+- [x] Echte Töne (Wunsch des Nutzers): synthetische Stimmen entfernt, CC0-Aufnahmen in assets/sfx (Quellen in LIZENZEN.txt)
+- Später verbessern (Wunsch des Nutzers, wenn alle Schritte fertig sind): mehr Blut
 - Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff); dunkle Hauttöne nur per Faktor aus heller Haut
 
 ## Spar-Regeln (verbindlich für alle Sessions)
@@ -71,7 +72,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - js/feder.js: Federpunkte für Haare und Stoff (Pendel, Kugeln am Körper, Boden), Verschiebung im Vertex-Shader (Attribut `fw`, Uniform `uFd`, `uFo` = Stoff-Federn nie nach innen); wackel(): Brust/Po wackeln bei Frauen; Federn baut figur.js, Takt in spiel.js/massaker.js
 - js/passform.js: passt Kleidung beim Bauen an den Körper an (geglätteter Körper als Fläche, Stoff gespannt oder locker, Oberteile fallen vom Busen, Schichten, Haut-Gewichte vom Körper); haarAuflegen schiebt Haare nach außen und lässt sie mit Hals/Rücken gehen. Werte je Teil: FIT in mensch.js
 - js/wunden.js: Wundenschicht der Haut (r Fleck, g Schmutz, b Platzwunde, a Blut); Stoff liest sie über Körper-UV `buv` (Blut, Schmutz, Risse), gemalt im Ruhe-Koerper; Schwellungen als 8 Punkte (uSw) die Haut, Brauen, Wimpern und Haare nach aussen woelben; Blutspuren wachsen, tropfen vom Kinn, laufen auf die Brust; Blut auf Faust/Fuss des Schlaegers; Boden: Blutstropfen. Heilt bei neuem Kampf, bleibt zwischen Runden
-- js/ton.js: alle Toene mit Web Audio erzeugt (keine Dateien), Ton an/aus im Menue und in der Pause
+- js/ton.js: Sound-Manager mit echten CC0-Aufnahmen aus assets/sfx/*.mp3 (Kenney Impact/Interface, Free SFX Library; MP3 wegen iPhone). Busse Gesamt/FX/AMB/UI an die Regler (mix()). whoosh/hit je Waffe (scharf, schwer, Holz, Metall), Tonhöhe 0.9-1.1, Sub-Bass; Atem nur gefiltertes Rauschen, keine Oszillator-Stimmen; clang = Glocke; riser vor dem VS; ui() für Menü-Klicks (Delegation in menue.js); unlock() beim ersten Touch
 - js/mensch.js: baut Kämpfer aus Entwurf (sex, muscle, weight, height, cup, b = Form-Regler, face, haut, haare, Kleidung, tat) mit a/mensch.daten.json und a/kleider.daten.json; SPIELER, AMBOSS, WAHL
 - js/editor.js: Editor (Reiter Körper/Gesicht/Haare/Tattoos/Kleidung), speichert in localStorage 'bf3d-figur'. Knopf "Kämpfer" im Menü
 - a/haar_<name>.daten.json + .png: 14 Frisuren, erst beim Auswählen geladen (Farbe kommt im Spiel dazu). a/brauen.daten.json: Brauen brow3-8. Haut: a/mann0/1/2 (glatt/Stoppeln/Bart), a/frau; Hautton als Faktor (uTone)

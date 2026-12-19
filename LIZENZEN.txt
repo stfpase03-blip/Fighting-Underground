@@ -7,7 +7,15 @@ Aufstehen und Siegerpose: Quaternius, Universal Animation Library 2 – CC0 1.0
 Schriften: Teko (Indian Type Foundry) und Inter (Rasmus Andersson) – SIL Open Font License 1.1, geladen über Google Fonts
 Logo, App-Symbol, Menü-Bilder (SVG): eigene Arbeit
 Wunden, Blut, Schwellungen: im Spiel berechnet (eigener Code), keine fremden Bilder
-Töne (Treffer, Luftzug, Schritte, Sturz, Atem, Stöhnen, Stahlrohr, Hallenrauschen): im Browser erzeugt mit Web Audio (eigener Code), keine Tondateien
+Töne (assets/sfx, alle als MP3 umgewandelt, Stille am Anfang abgeschnitten) – alle CC0 1.0, Lizenz in der jeweiligen Quelle gelesen:
+  - punsch_*, koerper_*, metall_*, holz_*, schritt_*, glocke: Kenney "Impact Sounds" (www.kenney.nl), aus github.com/Boyquotes/kenney-impact-sounds-for-godot (LICENSE = CC0 1.0)
+  - ui_klick, ui_wahl, ui_ok, ui_zurueck: Kenney "Interface Sounds" (www.kenney.nl), aus github.com/Calinou/kenney-interface-sounds (LICENSE.txt: CC0)
+  - aus github.com/Robj1925/free-sfx-library (LICENSE = CC0 1.0, Herkunft in LICENSE-NOTES.md):
+    wusch_* (sounds/sfx-kit/whooshes), wucht (sfx-kit/impacts/impact-heavy-hard), sub (sfx-kit/booms-and-bass/boom-hit-medium), bass (sfx-kit/booms-and-bass/bass-808-short), riser (sfx-kit/risers-and-fallers/riser-2s-strong), ko_metall (sfx-kit/cinematic-hits/cinematic-metal-big) – sfx-kit von Wyzowl, CC0 1.0;
+    schnitt (barty-motion-graphics/whoosh/fs-127197-fast-simple-chop) – Freesound, CC0 1.0 laut barty-motion-graphics LICENSES.md;
+    klinge_* (lavender-cc0-sounds/80-CC0-RPG-SFX/blade_01-03) und zischen (lavender-cc0-sounds/Micro Pack - Kitchen Knives/Big Knife - Scrape 1) – lavender-cc0-sounds, CC0 1.0;
+    halle (redeclipse-ambience/eerie_ambience) – garsipal, CC0 1.0
+  - Atem, Nässe, Raumrauschen und Hall: im Browser aus Rauschen gefiltert (eigener Code), keine Stimmen-Synthese
 Frisuren (Editor): MakeHuman System Assets (short01-04, afro01, bob01, bob02, long01, ponytail01, braid01) – CC0 1.0; aus dem Paket "hair01" von files.makehumancommunity.org nur Dateien mit CC0-Vermerk: Cortu Johnstone "short messy hair", culturalibre "hair 05", Toigo "blunt bob with bangs" und "curled under bob" – CC0 1.0
 Augenbrauen (eyebrow001/002/003/007/009/011) und Augenfarben (green, grey, lightblue, brownlight): MakeHuman System Assets – CC0 1.0
 Hautbilder Mann und Frau (young caucasian male2 / female): MakeHuman System Assets – CC0 1.0; Bart, Stoppeln und Farbton im Spiel dazugerechnet
