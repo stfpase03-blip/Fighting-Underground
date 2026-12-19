@@ -103,19 +103,34 @@ const tmpF=[];
 function flaeche(K,G,x,y,z){const vs=K.vs,NS=K.NS;G.um(x,y,z,.05,tmpF);let W=0,h=0,nx=0,ny=0,nz=0;for(const b of tmpF){const dx=x-vs[b*3],dy=y-vs[b*3+1],dz=z-vs[b*3+2],w=Math.exp(-(dx*dx+dy*dy+dz*dz)*3500);W+=w;h+=w*(dx*NS[b*3]+dy*NS[b*3+1]+dz*NS[b*3+2]);nx+=w*NS[b*3];ny+=w*NS[b*3+1];nz+=w*NS[b*3+2]}
  if(W<1e-6)return null;const l=Math.hypot(nx,ny,nz)||1;return[h/W,nx/l,ny/l,nz/l]}
 // Punkt i nach (x,y,z) schieben und wieder mit dem alten Abstand g auf die Haut legen
-function legen(K,G,P,i,x,y,z,g){let X=x,Y=y,Z=z;for(let k=0;k<3;k++){const f=flaeche(K,G,X,Y,Z);if(!f)break;const d=g-f[0];X+=f[1]*d;Y+=f[2]*d;Z+=f[3]*d}P[i*3]=X;P[i*3+1]=Y;P[i*3+2]=Z}
+// Liegt der Punkt weit weg von der Haut (z. B. nach dem Hochziehen über einem großen Po), zuerst auf gleicher Höhe zur nächsten Hautstelle holen
+const tmpN=[];
+function holen(K,G,x,y,z,g){const vs=K.vs,NS=K.NS;G.um(x,y,z,.18,tmpN);let b=-1,bd=1e9;for(const j of tmpN){const dx=x-vs[j*3],dy=(y-vs[j*3+1])*4,dz=z-vs[j*3+2],e=dx*dx+dy*dy+dz*dz;if(e<bd){bd=e;b=j}}
+ return b<0?null:[vs[b*3]+NS[b*3]*g,y,vs[b*3+2]+NS[b*3+2]*g]}
+function legen(K,G,P,i,x,y,z,g){let X=x,Y=y,Z=z;const f=flaeche(K,G,X,Y,Z);if(!f||Math.abs(f[0]-g)>.015){const h=holen(K,G,X,Y,Z,g);if(h)[X,Y,Z]=h}for(let k=0;k<5;k++){const f=flaeche(K,G,X,Y,Z);if(!f)break;const d=g-f[0];X+=f[1]*d;Y+=f[2]*d;Z+=f[3]*d}P[i*3]=X;P[i*3+1]=Y;P[i*3+2]=Z}
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 // Hosenbund rundherum gleichmäßig: Oberkante je Winkel um die Hüfte (24 Fächer), Ziel steigt weich von vorne (vorn) nach hinten (Becken+13 cm),
 // ohne Knick an der Seite. vorn = Höhe vorne (Leggings bis zum Bauchnabel), sonst bleibt vorne wie es ist
-export function bundHoch(K,G,P,py,vorn){const n=P.length/3,NB=24;let xc=0,zc=0,c=0;for(let i=0;i<n;i++)if(P[i*3+1]>py-.12){xc+=P[i*3];zc+=P[i*3+2];c++}if(!c)return;xc/=c;zc/=c;
+export function bundHoch(K,G,P,py,vorn,heben,enge,tri){const GW=new Map;const n=P.length/3,NB=24;let xc=0,zc=0,c=0;for(let i=0;i<n;i++)if(P[i*3+1]>py-.12){xc+=P[i*3];zc+=P[i*3+2];c++}if(!c)return;xc/=c;zc/=c;
  const win=i=>Math.atan2(P[i*3]-xc,P[i*3+2]-zc),fach=a=>((Math.round(a/(2*Math.PI)*NB)%NB)+NB)%NB,top=new Array(NB).fill(-9);
  for(let i=0;i<n;i++){const y=P[i*3+1];if(y<py-.12)continue;const b=fach(win(i));top[b]=Math.max(top[b],y)}
  for(let b=0;b<NB;b++)if(top[b]<-8)top[b]=Math.max(top[(b+1)%NB],top[(b+NB-1)%NB]);
  const T2=top.map((_,b)=>(top[(b+NB-1)%NB]+2*top[b]+top[(b+1)%NB])/4),yf=(T2[0]+T2[1]+T2[NB-1])/3,F=Math.max(yf,vorn??-9),H=Math.max(F+.01,py+.13);
  const obenA=a=>{const u=((a/(2*Math.PI)*NB)%NB+NB)%NB,b=Math.floor(u)%NB,w=u-Math.floor(u);return T2[b]*(1-w)+T2[(b+1)%NB]*w};
- for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],a=win(i),t=obenA(a),hb=(1-Math.cos(a))/2,ziel=F+(H-F)*hb*hb*(3-2*hb),dy=Math.min(vorn!=null?.2:.09,ziel-t);if(dy<.003)continue;
-  const w=sm(t-(vorn!=null?.22:.16),t,y);if(w<.01)continue;const f0=flaeche(K,G,x,y,z);if(!f0)continue;legen(K,G,P,i,x,y+dy*w,z,Math.max(.003,f0[0]))}
+ // Bund liegt an: oben am Bund (und alles, was hochgezogen wird) darf höchstens gmax von der Haut abstehen, egal wie groß Po oder Bauch sind.
+ // Der Stoff folgt dabei der Mulde über dem Po statt abzustehen (keine Hörner, kein abstehender Bund)
+ const gmax=vorn!=null?.0022:enge??.006;
+ for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],a=win(i),t=obenA(a),hb=(1-Math.cos(a))/2,ziel=F+(H-F)*hb*hb*(3-2*hb),dy=heben===false?0:Math.max(0,Math.min(vorn!=null?.2:.09,ziel-t)),
+   w=dy>.003?sm(t-(vorn!=null?.22:.16),t,y):0,wb=sm(t-.14,t-.03,y),k=Math.max(w,wb);if(k<.01)continue;const f0=flaeche(K,G,x,y,z);if(!f0)continue;
+  const g0=Math.max(.003,f0[0]),g=Math.min(g0,g0+(gmax-g0)*k);if(dy*w<.001&&g0-g<.0005)continue;legen(K,G,P,i,x,y+dy*w,z,g);GW.set(i,[k,g])}
+ // Bundbereich glätten (Nachbarn mitteln, Nähte bleiben zu), dann wieder anlegen: keine Zacken, Wellen oder Hörner
+ if(tri&&GW.size){const key=i=>Math.round(P[i*3]*4000)+','+Math.round(P[i*3+1]*4000)+','+Math.round(P[i*3+2]*4000),gid=new Int32Array(n),M=new Map;for(let i=0;i<n;i++){const q=key(i);let g=M.get(q);if(g===undefined){g=M.size;M.set(q,g)}gid[i]=g}
+  const NBR=Array.from({length:M.size},()=>new Set);for(let j=0;j<tri.length;j+=3)for(let e=0;e<3;e++){const a=gid[tri[j+e]],b=gid[tri[j+(e+1)%3]];if(a!=b){NBR[a].add(b);NBR[b].add(a)}}
+  const mem=Array.from({length:M.size},()=>[]);for(let i=0;i<n;i++)mem[gid[i]].push(i);const pos=new Float32Array(M.size*3);
+  for(let it=0;it<4;it++){for(let g=0;g<M.size;g++){const i=mem[g][0];pos[g*3]=P[i*3];pos[g*3+1]=P[i*3+1];pos[g*3+2]=P[i*3+2]}
+   for(const[i,[k]]of GW){const g=gid[i];if(mem[g][0]!==i||!NBR[g].size)continue;let x=0,y=0,z=0;for(const b of NBR[g]){x+=pos[b*3];y+=pos[b*3+1];z+=pos[b*3+2]}const c=NBR[g].size,m=.5*k;
+    const X=P[i*3]+(x/c-P[i*3])*m,Y=P[i*3+1]+(y/c-P[i*3+1])*m,Z=P[i*3+2]+(z/c-P[i*3+2])*m;legen(K,G,P,i,X,Y,Z,GW.get(i)[1]);for(const j of mem[g])if(j!==i){P[j*3]=P[i*3];P[j*3+1]=P[i*3+1];P[j*3+2]=P[i*3+2]}}}}
  // neue Oberkante an einer Stelle (damit die Haut darunter verdeckt wird und nicht durchsticht)
- return(x,z)=>{const a=Math.atan2(x-xc,z-zc),t=obenA(a),hb=(1-Math.cos(a))/2,ziel=F+(H-F)*hb*hb*(3-2*hb);return t+Math.max(0,Math.min(vorn!=null?.2:.09,ziel-t))}}
+ return(x,z)=>{const a=Math.atan2(x-xc,z-zc),t=obenA(a),hb=(1-Math.cos(a))/2,ziel=F+(H-F)*hb*hb*(3-2*hb);return heben===false?t:t+Math.max(0,Math.min(vorn!=null?.2:.09,ziel-t))}}
 // Hosenbeine enden über dem Fuß: alles unter yc+4 cm wird weich auf einen kurzen Saum zusammengeschoben
 export function saum(K,G,P,yc){const n=P.length/3,h=.04;for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(y>=yc+h)continue;const u=yc+h-y,y2=yc+h-h*(1-Math.exp(-u/h));const f0=flaeche(K,G,x,y,z);legen(K,G,P,i,x,y2,z,f0?Math.max(.0025,Math.min(.02,f0[0])):.004)}}

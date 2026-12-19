@@ -78,7 +78,7 @@ export async function bau(d){const HS=d.haare?await haar(d.haare).catch(()=>null
  for(const[k]of kl){const f=FIT[k]||{s:1,min:.0015,it:0},o={...f},g=gk(k);
   if(d.sex=='f'){if(OBEN.includes(k)||HOSE.includes(k)||k=='mma'||k=='boxer')o.s*=k=='leggings'?1:.55;if(ENG.includes(k))o.taut=1;if(o.drape)o.drape*=.75}
   else if(f.it){o.s=Math.min(1.3,o.s*1.25);if(o.drape)o.drape*=1.2;o.min*=1.3}
-  const{P}=anpassen(KK,G,shell,KB(`k.${g}.i`),KB(`k.${g}.w`),KB(`k.${g}.o`),KB(`k.${g}.t`),KB(`k.${g}.aux`),o);if(HOSE.includes(k)){BU[k]=bundHoch(KK,G,P,PY,k=='leggings'?PY+.17:null);saum(KK,G,P,FY)}KP[k]=P;if(!SOLO.includes(k))schicht(KK,G,shell,P)}
+  const{P}=anpassen(KK,G,shell,KB(`k.${g}.i`),KB(`k.${g}.w`),KB(`k.${g}.o`),KB(`k.${g}.t`),KB(`k.${g}.aux`),o);if(HOSE.includes(k)){BU[k]=bundHoch(KK,G,P,PY,k=='leggings'?PY+.17:null,true,d.sex=='f'?.004:.006,KB(`k.${g}.t`));saum(KK,G,P,FY)}else if(k=='boxer'||k=='mma')bundHoch(KK,G,P,PY,null,false,d.sex=='f'?.004:.006,KB(`k.${g}.t`));KP[k]=P;if(!SOLO.includes(k))schicht(KK,G,shell,P)}
  if(KP.schuhe)for(let i=1;i<KP.schuhe.length;i+=3)gy=Math.min(gy,KP.schuhe[i]);
  for(let i=1;i<v.length;i+=3)v[i]-=gy;for(const k in KP)for(let i=1;i<KP[k].length;i+=3)KP[k][i]-=gy;
  // Gelenke
