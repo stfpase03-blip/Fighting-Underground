@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button
 <style>
 #hud{position:fixed;left:0;right:0;top:0;padding:10px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr 58px 1fr;gap:8px;align-items:start;pointer-events:none;text-shadow:0 1px 4px #000}
 .bar{height:14px;background:#000a;position:relative;overflow:hidden;border:1px solid #efe6d866}.bar i,.bar b{position:absolute;inset:0;transform-origin:100% 50%}.bar i{background:#efe6d8}.bar b{background:linear-gradient(#d8402f,#8e1a14)}
-#b2 i,#b2 b,#g2 b{transform-origin:0 50%}.gd{height:4px;background:#000a;margin-top:3px;overflow:hidden}.gd b{display:block;height:100%;background:#c9b896;transform-origin:100% 50%}
+#b2 i,#b2 b,#g2 b,#s2 b{transform-origin:0 50%}#s1 b,#s2 b{background:#4fc3a1}#s1.lo b,#s2.lo b{background:#e0a030;animation:sdb .5s infinite alternate}@keyframes sdb{to{opacity:.35}}.gd{height:4px;background:#000a;margin-top:3px;overflow:hidden}.gd b{display:block;height:100%;background:#c9b896;transform-origin:100% 50%}
 .nm{display:flex;justify-content:space-between;font-weight:700;font-size:19px;margin-top:3px}.nm.r{flex-direction:row-reverse}
 .dots{display:flex;gap:6px;align-items:center}.dots s{width:10px;height:10px;border:2px solid var(--bone);border-radius:50%}.dots s.on{background:var(--bone)}
 #tm{font-weight:800;font-size:38px;line-height:.9;text-align:center;font-variant-numeric:tabular-nums}
@@ -38,9 +38,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button
 .tag{position:fixed;top:84px;font-weight:700;font-size:24px;pointer-events:none;opacity:0;text-shadow:0 2px 6px #000;transition:opacity .25s}.tag.on{opacity:1}#t1{left:18px}#t2{right:18px;text-align:right}
 </style>
 <div id="hud" hidden>
- <div><div class="bar" id="b1"><i></i><b></b></div><div class="gd" id="g1"><b></b></div><div class="nm"><span id="n1">Du</span><span class="dots" id="d1"><s></s><s></s></span></div></div>
+ <div><div class="bar" id="b1"><i></i><b></b></div><div class="gd" id="g1"><b></b></div><div class="gd sd" id="s1"><b></b></div><div class="nm"><span id="n1">Du</span><span class="dots" id="d1"><s></s><s></s></span></div></div>
  <div id="tm">90</div>
- <div><div class="bar" id="b2"><i></i><b></b></div><div class="gd" id="g2"><b></b></div><div class="nm r"><span id="n2">Amboss</span><span class="dots" id="d2"><s></s><s></s></span></div></div>
+ <div><div class="bar" id="b2"><i></i><b></b></div><div class="gd" id="g2"><b></b></div><div class="gd sd" id="s2"><b></b></div><div class="nm r"><span id="n2">Amboss</span><span class="dots" id="d2"><s></s><s></s></span></div></div>
 </div>
 <div id="wz">Fighting Underground</div>
 <div id="mzi"></div><div id="msg" aria-live="polite"></div><div class="tag" id="t1"></div><div class="tag" id="t2"></div>
@@ -88,7 +88,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 18px}dt{font-weight:700}d
 <div id="shw" hidden><div id="sl" aria-label="Bewegung"></div><div class="row"><button class="btn" id="sz"></button><button class="btn m" id="sx">Fertig</button></div></div>
 <div class="ov full" id="help" hidden><h2>Steuerung</h2>
  <dl><dt>Schlag</dt><dd>Führhand, weiter tippen: Gerade, Haken</dd><dt>Vor + Schlag</dt><dd>Schwinger</dd><dt>Zurück + Schlag</dt><dd>Leberhaken</dd><dt>Hoch + Schlag</dt><dd>Aufwärtshaken</dd><dt>Runter + Schlag</dt><dd>Tiefer Körpertreffer</dd><dt>Tritt</dt><dd>Tritt zum Bauch</dd><dt>Vor + Tritt</dt><dd>Stoßtritt</dd><dt>Zurück + Tritt</dt><dd>Seittritt</dd><dt>Hoch + Tritt</dt><dd>Kopftritt</dd><dt>Runter + Tritt</dt><dd>Beintritt</dd><dt>Runter</dt><dd>Ducken, hohe Treffer gehen vorbei</dd><dt>2× vor / zurück</dt><dd>Schneller Schritt</dd></dl>
- <p>Blocken geht von allein, solange du stehst oder zurückgehst. Ist der schmale Balken leer, bricht deine Deckung. Am Computer: Pfeiltasten, J und K.</p>
+ <p>Blocken geht von allein, solange du stehst oder zurückgehst. Drückst du genau vor dem Treffer zurück, ist es eine Parade: der Gegner taumelt und dein nächster Schlag ist ein harter Konter. Jeder Schlag kostet Ausdauer (grüner Balken), kurz stehen bleiben füllt ihn wieder. Treffer zum Körper kosten den Gegner Ausdauer, viele Kopftreffer lassen ihn wackeln. Schläge im Takt werden zu Kombos. Ist der schmale Balken leer, bricht deine Deckung. Am Computer: Pfeiltasten, J und K.</p>
  <p class="nt">Bewegungen: CMU Motion Capture Database (mocap.cs.cmu.edu, gefördert durch NSF EIA-0196217), Universal Animation Library 2 von Quaternius (CC0). Körper und Haut: MakeHuman, Mindfront (CC0). Technik: three.js (MIT). Töne: im Spiel erzeugt.</p>
  <div class="row"><button class="btn m" id="hx">Zurück</button><button class="btn" id="hm" hidden>Menü</button><button class="btn" id="st3">Einstellungen</button></div></div>
 <div class="ov full" id="mzw" hidden><h2>Massaker</h2><p>Sie kommen von links und rechts, Welle um Welle. Wie weit schaffst du es? Wähle deine Waffe.</p><div class="row" id="mzl"></div><p id="mzb" class="nt"></p><div class="row"><button class="btn" id="mzx">Zurück</button></div></div>

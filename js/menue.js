@@ -1,7 +1,7 @@
 // Menü, Anzeigen (HUD), Runden, Editor-Start, Kampf/Training-Start, Knöpfe
 import{bau}from'./mensch.js';import*as ED from'./editor.js';import*as snd from'./ton.js';import{GR,cv,R}from'./bild.js';import{tattoos}from'./tattoo.js';import{bartFarbe}from'./figur.js';import{heal,msg,setFig}from'./kampf.js';import{$,G,W,clamp}from'./kern.js';import{gegner,ligaL,stufeSetzen}from'./liga.js';import{kaempferWahl}from'./auswahl.js';import{MZ,mzAus,mzStart}from'./massaker.js';import{optOpen}from'./optionen.js';import{vs}from'./laden.js';import{anwenden}from'./karriere.js';import{story}from'./story.js';import{turnier}from'./turnier.js';
 const sc=(e,v)=>e.style.transform=`scaleX(${clamp(v)})`;
-function hud(){for(const[f,i]of[[W.P1,1],[W.P2,2]]){const b=$('b'+i).children;sc(b[0],f.lag/f.max);sc(b[1],f.hp/f.max);sc($('g'+i).firstChild,f.guard/100)}$('tm').textContent=Math.ceil(G.tm)}
+function hud(){for(const[f,i]of[[W.P1,1],[W.P2,2]]){const b=$('b'+i).children;sc(b[0],f.lag/f.max);sc(b[1],f.hp/f.max);sc($('g'+i).firstChild,f.guard/100);const s=$('s'+i);sc(s.firstChild,(f.sta??100)/100);s.classList.toggle('lo',(f.sta??100)<25)}$('tm').textContent=Math.ceil(G.tm)}
 const dots=()=>['d1','d2'].forEach((d,i)=>[...$(d).children].forEach((e,j)=>e.className=j<G.w[i]?'on':''));
 function roundEnd(){const i=G.win===W.P1?0:1;G.w[i]++;dots();
  // Story/Turnier: eigener Abschluss (G.match.ende), Runden bis need Siege
