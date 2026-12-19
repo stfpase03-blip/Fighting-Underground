@@ -8,7 +8,7 @@ function strolch(){const f=Math.random()<.5;// gemischt: Männer und Frauen
  return{...O0,name:'s'+Math.random(),sex:f?'f':'m',muscle:rnd(.3,.95),weight:rnd(.2,.9),height:rnd(.35,.68),cup:rnd(.3,.7),face:rnd(0,7)|0,haut:rnd(0,6)|0,bart:f?0:rnd(0,3)|0,
   haare:ZU(f?['zopf','bob1','lang','flecht','messy','bobpony','bobrund']:['','short01','short02','short03','short04','messy','afro']),hairc:ZU(['#15100e','#3a2a20','#6a4a2a','#a3341c','#8a6a3a','#d8c49a']),
   brauen:ZU(['brow1','brow2','brow3','brow5','brow6']),augen:ZU(['eye1','eye2','eye3','eye4','eye6']),
-  unten:K(ZU(['jeans','jogger','jeans','mma','boxer']),rf(),rf()),oben:K(ZU(f?['tank','shirt','hoodie','bh']:['','tank','shirt','hoodie','leder']),rf(),rf()),haende:K(''),fuesse:K(ZU(['schuhe','schuhe','']),'#151515','#d0d0d0')}}
+  unten:K(ZU(f?['jeans','leggings','leggings','jogger','mma']:['jeans','jogger','jeans','mma','boxer']),rf(),rf()),oben:K(ZU(f?['tank','shirt','hoodie','bh']:['','tank','shirt','hoodie','leder']),rf(),rf()),haende:K(''),fuesse:K(ZU(['schuhe','schuhe','']),'#151515','#d0d0d0')}}
 function mzWerte(lv){const k=lv-1;return{n:'',ai:{re:Math.max(.16,.5-.03*k),ag:Math.min(.88,.45+.04*k),bl:Math.min(.72,.12+.05*k),sk:Math.min(.9,.3+.05*k),kick:.35},hp:45+8*k,pw:.5+.05*k}}
 // neue Gegner fuers Level bauen (die alten weg)
 async function mzBau(lv){mzWeg();const n=Math.min(4,maxA(lv)+1),figs=await Promise.all(Array.from({length:n},()=>bau(strolch())));

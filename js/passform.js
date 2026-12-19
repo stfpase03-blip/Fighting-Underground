@@ -98,14 +98,24 @@ export function haarAuflegen(K,G,shell,P,ji,jw,J,ix){const n=P.length/3,yN=J[ix.
  return{ji:ji2,jw:jw2}}
 // Hosenbund: hinten sitzt der Bund aus dem Baukasten tief (halber Po frei). Obere Punkte hinten nach oben ziehen,
 // bis der Bund hinten so hoch wie vorne sitzt, dann wieder in gleichem Abstand auf die (geglättete) Haut legen
-export function bundHoch(K,G,P,py){const n=P.length/3;let zc=0;for(let i=0;i<n;i++)zc+=P[i*3+2];zc/=n;let yf=-9;
- for(let i=0;i<n;i++)if(P[i*3+2]>zc+.03)yf=Math.max(yf,P[i*3+1]);
- // Oberkante hinten je 1-cm-Streifen (x); Ziel: so hoch wie vorne
- const bx=x=>Math.round(x*100),top=new Map;for(let i=0;i<n;i++){if(P[i*3+2]>zc-.02)continue;const k=bx(P[i*3]);top.set(k,Math.max(top.get(k)??-9,P[i*3+1]))}
- const ziel=Math.max(yf+.01,py+.13),vs=K.vs,NS=K.NS,tmp=[],sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
- const oben=x=>{const k=bx(x);let m=-9;for(let d=-2;d<=2;d++)m=Math.max(m,top.get(k+d)??-9);return m};
- // Abstand zur Haut an einer Stelle: gewichtete Ebene der nahen Körperpunkte (wie beim Anpassen)
- const flaeche=(x,y,z)=>{G.um(x,y,z,.05,tmp);let W=0,h=0,nx=0,ny=0,nz=0;for(const b of tmp){const dx=x-vs[b*3],dy=y-vs[b*3+1],dz=z-vs[b*3+2],w=Math.exp(-(dx*dx+dy*dy+dz*dz)*3500);W+=w;h+=w*(dx*NS[b*3]+dy*NS[b*3+1]+dz*NS[b*3+2]);nx+=w*NS[b*3];ny+=w*NS[b*3+1];nz+=w*NS[b*3+2]}
-  if(W<1e-6)return null;const l=Math.hypot(nx,ny,nz)||1;return[h/W,nx/l,ny/l,nz/l]};
- for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],t=oben(x),dy=Math.min(.09,ziel-t);if(dy<.004)continue;const w=sm(zc+.01,zc-.05,z)*sm(t-.15,t,y);if(w<.01)continue;
-  const f0=flaeche(x,y,z);if(!f0)continue;const g=Math.max(.003,f0[0]);let X=x,Y=y+dy*w,Z=z;for(let k=0;k<3;k++){const f=flaeche(X,Y,Z);if(!f)break;const d=g-f[0];X+=f[1]*d;Y+=f[2]*d;Z+=f[3]*d}P[i*3]=X;P[i*3+1]=Y;P[i*3+2]=Z}}
+// Abstand zur Haut an einer Stelle: gewichtete Ebene der nahen Körperpunkte (wie beim Anpassen)
+const tmpF=[];
+function flaeche(K,G,x,y,z){const vs=K.vs,NS=K.NS;G.um(x,y,z,.05,tmpF);let W=0,h=0,nx=0,ny=0,nz=0;for(const b of tmpF){const dx=x-vs[b*3],dy=y-vs[b*3+1],dz=z-vs[b*3+2],w=Math.exp(-(dx*dx+dy*dy+dz*dz)*3500);W+=w;h+=w*(dx*NS[b*3]+dy*NS[b*3+1]+dz*NS[b*3+2]);nx+=w*NS[b*3];ny+=w*NS[b*3+1];nz+=w*NS[b*3+2]}
+ if(W<1e-6)return null;const l=Math.hypot(nx,ny,nz)||1;return[h/W,nx/l,ny/l,nz/l]}
+// Punkt i nach (x,y,z) schieben und wieder mit dem alten Abstand g auf die Haut legen
+function legen(K,G,P,i,x,y,z,g){let X=x,Y=y,Z=z;for(let k=0;k<3;k++){const f=flaeche(K,G,X,Y,Z);if(!f)break;const d=g-f[0];X+=f[1]*d;Y+=f[2]*d;Z+=f[3]*d}P[i*3]=X;P[i*3+1]=Y;P[i*3+2]=Z}
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+// Hosenbund rundherum gleichmäßig: Oberkante je Winkel um die Hüfte (24 Fächer), Ziel steigt weich von vorne (vorn) nach hinten (Becken+13 cm),
+// ohne Knick an der Seite. vorn = Höhe vorne (Leggings bis zum Bauchnabel), sonst bleibt vorne wie es ist
+export function bundHoch(K,G,P,py,vorn){const n=P.length/3,NB=24;let xc=0,zc=0,c=0;for(let i=0;i<n;i++)if(P[i*3+1]>py-.12){xc+=P[i*3];zc+=P[i*3+2];c++}if(!c)return;xc/=c;zc/=c;
+ const win=i=>Math.atan2(P[i*3]-xc,P[i*3+2]-zc),fach=a=>((Math.round(a/(2*Math.PI)*NB)%NB)+NB)%NB,top=new Array(NB).fill(-9);
+ for(let i=0;i<n;i++){const y=P[i*3+1];if(y<py-.12)continue;const b=fach(win(i));top[b]=Math.max(top[b],y)}
+ for(let b=0;b<NB;b++)if(top[b]<-8)top[b]=Math.max(top[(b+1)%NB],top[(b+NB-1)%NB]);
+ const T2=top.map((_,b)=>(top[(b+NB-1)%NB]+2*top[b]+top[(b+1)%NB])/4),yf=(T2[0]+T2[1]+T2[NB-1])/3,F=Math.max(yf,vorn??-9),H=Math.max(F+.01,py+.13);
+ const obenA=a=>{const u=((a/(2*Math.PI)*NB)%NB+NB)%NB,b=Math.floor(u)%NB,w=u-Math.floor(u);return T2[b]*(1-w)+T2[(b+1)%NB]*w};
+ for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],a=win(i),t=obenA(a),hb=(1-Math.cos(a))/2,ziel=F+(H-F)*hb*hb*(3-2*hb),dy=Math.min(vorn!=null?.2:.09,ziel-t);if(dy<.003)continue;
+  const w=sm(t-(vorn!=null?.22:.16),t,y);if(w<.01)continue;const f0=flaeche(K,G,x,y,z);if(!f0)continue;legen(K,G,P,i,x,y+dy*w,z,Math.max(.003,f0[0]))}
+ // neue Oberkante an einer Stelle (damit die Haut darunter verdeckt wird und nicht durchsticht)
+ return(x,z)=>{const a=Math.atan2(x-xc,z-zc),t=obenA(a),hb=(1-Math.cos(a))/2,ziel=F+(H-F)*hb*hb*(3-2*hb);return t+Math.max(0,Math.min(vorn!=null?.2:.09,ziel-t))}}
+// Hosenbeine enden über dem Fuß: alles unter yc+4 cm wird weich auf einen kurzen Saum zusammengeschoben
+export function saum(K,G,P,yc){const n=P.length/3,h=.04;for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(y>=yc+h)continue;const u=yc+h-y,y2=yc+h-h*(1-Math.exp(-u/h));const f0=flaeche(K,G,x,y,z);legen(K,G,P,i,x,y2,z,f0?Math.max(.0025,Math.min(.02,f0[0])):.004)}}
