@@ -141,3 +141,85 @@ input.rg:disabled{opacity:.35}
 @media(max-height:420px){.pin{padding:8px 12px}.ph{font-size:24px}.tn{padding:3px 6px;font-size:11px}}
 .kap>*{display:block}.kap span,.kap i{color:var(--mut);font:500 12px Inter,sans-serif;font-style:normal}.kap{padding:4px 10px}
 .wn b{display:block}.wn span{color:var(--mut);font-size:11.5px;font-weight:500}.plus{white-space:nowrap}
+
+/* =========================================================================
+   HELLER LOOK (Milchglas): helle Karten, dunkle Schrift, Orange/Blau als Akzent.
+   Struktur bleibt, nur das Aussehen ändert sich. "html body" = gewinnt auch gegen Stile aus editor.js
+   ========================================================================= */
+:root{--gl:rgba(255,255,255,.86);--gl2:rgba(255,255,255,.92);--gls:rgba(255,255,255,.6);--ink:#181c24;--ink2:#5b6474;--or:#ff5e1a;--or2:#ff8a3d;--bl:#1e88e5;--rl:rgba(24,28,36,.1);
+ --sch:0 10px 30px rgba(24,28,36,.16),0 2px 6px rgba(24,28,36,.08)}
+html body .logo{text-shadow:0 2px 14px rgba(255,255,255,.7)}html body .logo b{color:var(--ink)}html body .logo span{color:var(--or)}html body .logo span::before{background:var(--bl)}
+/* Hauptmenü */
+html body #menu.mnu{background:linear-gradient(90deg,rgba(244,246,250,.9) 0,rgba(244,246,250,.62) 40%,rgba(244,246,250,.12) 66%,#0000 82%)}
+html body .ib{border-radius:999px;background:var(--gl);border:1px solid var(--rl);box-shadow:var(--sch);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html body .ib svg{stroke:var(--ink)}html body .ib:hover,html body .ib:active{border-color:var(--or);background:#fff}
+html body .grid{gap:12px}
+html body .tile{border-radius:22px;background:var(--gl);border:1px solid rgba(255,255,255,.7);box-shadow:var(--sch);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html body .tile::after{background:linear-gradient(0deg,rgba(255,255,255,.95) 0,rgba(255,255,255,.55) 46%,#fff0 78%)}
+html body .tile .art{opacity:.4}
+html body .tile small{color:var(--bl)}html body .tile b{color:var(--ink)}html body .tile span{color:var(--ink2)}
+html body .tile:hover,html body .tile:focus-visible{border-color:var(--or);box-shadow:0 14px 36px rgba(255,94,26,.22),0 0 0 2px rgba(255,94,26,.35)}
+html body .tile.big{background:linear-gradient(150deg,rgba(255,138,61,.95),rgba(255,94,26,.95));border-color:rgba(255,255,255,.6)}
+html body .tile.big::after{background:linear-gradient(0deg,rgba(255,94,26,.9) 0,rgba(255,94,26,.3) 50%,#0000 80%)}
+html body .tile.big b,html body .tile.big span{color:#fff}html body .tile.big small{color:#fff;opacity:.9}
+html body .tile.big .go{background:#fff;color:var(--or);border-radius:999px}html body .tile.big .go::after{border-left-color:var(--or)}
+html body .mfoot{color:var(--ink2)}html body .mfoot button{color:var(--ink2)}
+@media(max-aspect-ratio:1/1){html body #menu.mnu{background:linear-gradient(0deg,rgba(244,246,250,.94) 0,rgba(244,246,250,.7) 55%,#0000 90%)}}
+/* Ladebildschirm */
+html body #boot{background:radial-gradient(ellipse at 50% 40%,#fff 0,#eef1f6 55%,#dfe5ee 100%)}
+html body #ld{background:rgba(24,28,36,.1);border-radius:999px}html body #ld b{background:linear-gradient(90deg,var(--or),var(--or2),var(--bl))}
+html body #tip{color:var(--ink2)}html body #tip i{color:var(--or)}
+/* Einstellungen */
+html body #opt{background:rgba(226,231,239,.55)}
+html body .opt{background:var(--gl2);border:1px solid rgba(255,255,255,.8);border-radius:24px;box-shadow:0 30px 70px rgba(24,28,36,.25);color:var(--ink);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html body .opt h2,html body .opt h3{color:var(--ink)}
+html body .tabs2 button{border-radius:999px;color:var(--ink2);background:rgba(24,28,36,.06)}
+html body .tabs2 button[aria-selected=true]{color:#fff;background:var(--or);box-shadow:0 6px 16px rgba(255,94,26,.35)}
+html body .zeile{border-radius:18px;background:rgba(255,255,255,.7);border:1px solid var(--rl)}
+html body .zeile .nm2{color:var(--ink)}html body .zeile .nm2 em,html body .wert{color:var(--ink2)}
+html body input.rg::-webkit-slider-runnable-track{border-radius:999px;background:linear-gradient(90deg,var(--or) var(--p),rgba(24,28,36,.12) var(--p))}
+html body input.rg::-moz-range-track{border-radius:999px;background:linear-gradient(90deg,var(--or) var(--p),rgba(24,28,36,.12) var(--p))}
+html body input.rg::-webkit-slider-thumb{border-color:var(--or);box-shadow:0 2px 8px rgba(24,28,36,.25)}html body input.rg::-moz-range-thumb{border-color:var(--or)}
+html body .sw2{background:rgba(24,28,36,.15);border-color:var(--rl);border-radius:999px}html body .sw2[aria-checked=true]{background:var(--bl)}
+html body .seg{background:rgba(24,28,36,.06);border-radius:999px}html body .seg button{border-radius:999px;color:var(--ink2)}
+html body .seg button[aria-pressed=true]{background:var(--bl);color:#fff}
+html body .opt footer{border-top-color:var(--rl);color:var(--ink2)}
+html body .bt2,html body .bt3{border-radius:999px}html body .bt2{background:var(--or);color:#fff;box-shadow:0 6px 16px rgba(255,94,26,.35)}
+html body .bt3{background:#fff;color:var(--ink);border:1px solid var(--rl)}
+/* Kämpfer-Wahl */
+html body #kw{background:rgba(226,231,239,.6)}html body .kwi h2{color:var(--ink)}html body .kwm{color:var(--bl)}
+html body .kk{border-radius:24px;background:var(--gl);border:1px solid rgba(255,255,255,.8);box-shadow:var(--sch);color:var(--ink);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html body .kk svg{fill:#c3cad6;color:#c3cad6}html body .kk.an svg{fill:var(--or);color:var(--or)}
+html body .kk small{color:var(--bl)}html body .kk span{color:var(--ink2)}html body .kk.an{border-color:var(--or);box-shadow:0 0 0 2px rgba(255,94,26,.35),var(--sch)}html body .kk:hover{border-color:var(--bl)}
+html body .kwx{color:var(--ink2)}
+/* Story / Turnier */
+html body .pane{background:rgba(226,231,239,.6)}
+html body .pin{background:var(--gl2);border:1px solid rgba(255,255,255,.8);border-radius:24px;color:var(--ink);box-shadow:0 30px 70px rgba(24,28,36,.25);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html body .pm,html body .kap small,html body .kap span,html body .kap i,html body .wn span{color:var(--ink2)}
+html body .tbox,html body .kap{background:rgba(255,255,255,.75);border-color:var(--rl);border-radius:16px}html body .tn{border-bottom-color:var(--rl)}
+html body .tn.ich{color:var(--or)}html body .tn.weiter{background:rgba(30,136,229,.12)}
+html body .kap.jetzt{background:rgba(255,94,26,.1);border-color:var(--or)}html body .kap.fertig{border-color:#4caf5088}
+html body .xpb,html body .wb i{background:rgba(24,28,36,.12)}html body .xpb{border-radius:999px}html body .xpb>i,html body .wb i.an{background:var(--or)}
+html body .plus{border-radius:999px;background:var(--bl);color:#fff;border:0}
+html body .geld{color:#2e9d4f}html body .kp,html body .tsp>i{color:var(--bl)}
+/* Fenster (Hilfe, Pause, Ergebnis) und allgemeine Knöpfe */
+html body .ov.full{background:rgba(236,240,246,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink)}
+html body .ov.full p,html body .ov.full dd{color:var(--ink2)}html body .ov.full dt,html body .ov.full h1,html body .ov.full h2{color:var(--ink)}
+html body .btn{border-radius:999px;border:1px solid var(--rl);background:var(--gl);color:var(--ink);box-shadow:0 4px 12px rgba(24,28,36,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html body .btn.m{background:var(--or);border-color:var(--or);color:#fff;box-shadow:0 6px 16px rgba(255,94,26,.35)}
+/* Bewegungen ansehen */
+html body #sl button{border-radius:999px;background:var(--gl);color:var(--ink)}html body #sl button[aria-pressed=true]{background:var(--or);color:#fff}
+/* Editor */
+html body #ed{background:linear-gradient(90deg,rgba(244,246,250,0),rgba(244,246,250,.9) 9%);color:var(--ink)}
+html body #ed .pn,html body #ed .row{color:var(--ink)}
+html body #ed .slots button{border-radius:20px;background:var(--gl);border:1px solid var(--rl);color:var(--ink);box-shadow:0 4px 12px rgba(24,28,36,.1)}
+html body #ed .slots small{color:var(--bl)}html body #ed .slots button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+html body #ed .nmf{border-radius:16px;border:1px solid var(--rl);background:#fff;color:var(--ink)}
+html body #ed .hw{border-radius:16px;background:rgba(30,136,229,.1);border-color:rgba(30,136,229,.35);color:var(--ink)}
+html body #ed .tabs button,html body #ed .ch button,html body #ed .tl button,html body #ed .seg button{border-radius:999px;background:var(--gl);border:1px solid var(--rl);color:var(--ink)}
+html body #ed .tabs button[aria-pressed=true],html body #ed .ch button[aria-pressed=true],html body #ed .tl button[aria-pressed=true],html body #ed .seg button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+html body #ed .mg button{border-radius:16px;background:var(--gl);border:1px solid var(--rl);color:var(--ink)}html body #ed .mg button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+html body #ed h3{color:var(--ink2)}html body #ed .tl small{color:var(--ink2)}
+html body #ed .sw{border:2px solid rgba(24,28,36,.2)!important;box-shadow:0 2px 6px rgba(24,28,36,.15)}html body #ed .sw[aria-pressed=true]{border:3px solid var(--bl)!important}
+html body #ed input[type=range]{accent-color:var(--or)}html body #ed input[type=color]{border-radius:16px;border:1px solid var(--rl);background:#fff}
+@media(max-aspect-ratio:1/1){html body #ed{background:linear-gradient(0deg,rgba(244,246,250,.95) 85%,rgba(244,246,250,0))}}

@@ -35,6 +35,10 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - [x] Mehr Blut (Wunsch des Nutzers): blut(f) in kampf.js = wie stark jemand blutet (Schnitte + Nase); Blutende tropfen vom Kinn auf den Boden (drip in stepF), Kopftreffer bei Blutenden spritzen mehr, Platzwunden spritzen mehr (10/20 statt 7/14), nach K.o. wächst eine Blutlache unter dem Kopf (alles mal BLUT())
 - [x] Einstellung „Blut und Verletzungen“ (Reiter Blut): E.blut 0 aus/1 wenig/2 normal/3 viel, BLUT() in einst.js = Faktor [0,.5,1,1.8]; wirkt in wunden.js (hit, schnitt, smear, Boden.add) und teilchen.js (rote Spritzer, Tropfen)
 - [x] Hauttöne: tonF() in figur.js (Haut und Haut unter Stoff-Rissen): Faktor uTone wird mit Hoch 2,2 angewandt (Shader rechnet linear, sonst waren dunkle Töne zu hell), dunkle Töne nehmen der hellen Grundhaut vorher Rosa/Orange weg (Mischung zur Helligkeit, bis 75 %)
+- Umbau in 3 Teilen (Wunsch des Nutzers, heller Look wie Referenzbild):
+  - [x] Teil 1: heller Milchglas-Look für alle Menüs (Block „HELLER LOOK“ am Ende von css/ui.css, Farben --ink #181c24, --or #ff5e1a, --bl #1e88e5; „html body“ davor, damit es auch die Stile aus editor.js schlägt; Kampf-Anzeige bleibt wie sie war); Knopf „Zurücksetzen“ im Editor entfernt (Zufall bleibt)
+  - [ ] Teil 2: viele neue Kleidungsstücke (Oberteile, Hosen, Schuhe, Extras)
+  - [ ] Teil 3: 4 neue Arenen (Rooftop-Gym, Bar, Wiese, U-Bahn) mit Auswahl und eigenem Licht
 - Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff)
 
 ## Spar-Regeln (verbindlich für alle Sessions)

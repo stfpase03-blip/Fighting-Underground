@@ -32,9 +32,9 @@ function blick(f,w=0){ed.fokus=f;ed.zoom=0;ed.dy=0;const d=((w-ed.yaw)%(2*Math.P
 const SEITE={schulterL:-1,oarmL:-1,uarmL:-1,oschenkelL:-1,wadeL:-1,hals:-1,schulterR:1,oarmR:1,uarmR:1,oschenkelR:1,wade:1};
 function ortBlick(o){const z=ORTE.find(x=>x[0]==o);if(!z)return;blick(z[2]=='ruecken'?'oben':z[2],z[2]=='ruecken'?Math.PI:(SEITE[o]||0)*.9)}
 function ui(){if($('ed'))return;document.head.append(h('style',{},css));
- document.body.append(h('div',{id:'ed',hidden:''},h('div',{class:'slots',id:'eds'}),h('div',{class:'tabs',id:'edt'}),h('div',{class:'pn',id:'edp'}),h('div',{class:'row'},h('button',{class:'btn',id:'edr'},'Zufall'),h('button',{class:'btn',id:'edu'},'Zurücksetzen'),h('button',{class:'btn m',id:'edx'},'Fertig'))),
+ document.body.append(h('div',{id:'ed',hidden:''},h('div',{class:'slots',id:'eds'}),h('div',{class:'tabs',id:'edt'}),h('div',{class:'pn',id:'edp'}),h('div',{class:'row'},h('button',{class:'btn',id:'edr'},'Zufall'),h('button',{class:'btn m',id:'edx'},'Fertig'))),
   h('div',{id:'edz',hidden:''},h('button',{class:'btn',id:'edpo',on:{click:()=>{ed.pose^=1;knoepfe()}}},'Pose'),h('button',{class:'btn',id:'edob',on:{click:()=>{if(tab=='tattoo'){ohne=!ohne;knoepfe();go()}else oberteil()}}},'Oberkörper frei'),h('button',{class:'btn',id:'edv',on:{click:()=>{blick('ganz',0)}}},'Ansicht')));
- $('edx').onclick=()=>close();$('edr').onclick=()=>{zufall();draw();go();tg(0)};$('edu').onclick=()=>{D=standard(D.sex);D.tat=liste(D.tat);draw();go()};
+ $('edx').onclick=()=>close();$('edr').onclick=()=>{zufall();draw();go();tg(0)};
  // Finger: einer dreht (links/rechts) und schiebt (hoch/runter), zwei zoomen. Maus: ziehen, Rad zoomt
  const P=new Map;let pd=0;const cv=ctx.canvas;
  cv.addEventListener('pointerdown',e=>{if(!ed.open)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size==2){const[a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}});
