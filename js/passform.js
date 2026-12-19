@@ -146,7 +146,7 @@ export function bundHoch(K,G,P,py,vorn,heben,enge,tri){const GW=new Map;const n=
  // neue Oberkante an einer Stelle (damit die Haut darunter verdeckt wird und nicht durchsticht)
  return(x,z)=>{const a=Math.atan2(x-xc,z-zc),t=obenA(a),hb=(1-Math.cos(a))/2,ziel=F+(H-F)*hb*hb*(3-2*hb);return heben===false?t:t+Math.max(0,Math.min(vorn!=null?.2:.09,ziel-t))}}
 // Hosenbeine enden über dem Fuß: alles unter yc+4 cm wird weich auf einen kurzen Saum zusammengeschoben
-export function saum(K,G,P,yc){const n=P.length/3,h=.04;for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(y>=yc+h)continue;const u=yc+h-y,y2=yc+h-h*(1-Math.exp(-u/h));const f0=flaeche(K,G,x,y,z);legen(K,G,P,i,x,y2,z,f0?Math.max(.0025,Math.min(.02,f0[0])):.004)}}
+export function saum(K,G,P,yc,h=.04){const n=P.length/3,weg=new Uint8Array(n);for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(y>=yc+h)continue;if(y<yc-.03)weg[i]=1;const u=yc+h-y,y2=yc+h-h*(1-Math.exp(-u/h));const f0=flaeche(K,G,x,y,z);legen(K,G,P,i,x,y2,z,f0?Math.max(.0025,Math.min(.02,f0[0])):.004)}return weg}
 
 // Nichts verschwindet in der Haut: Abstand zur echten (nicht geglätteten) Körperfläche prüfen und Punkte, die zu tief liegen, nach außen schieben.
 // Wichtig für Träger auf Schultern und Schlüsselbein, die sonst im Körper verschwinden
