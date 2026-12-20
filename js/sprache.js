@@ -9,7 +9,7 @@ const EN={'Oberteil zeigen':'Show top','Oberteil ausblenden':'Hide top','Vorscha
 'Ton':'Sound','Grafik':'Graphics','Sprache':'Language','Gesamtlautstärke':'Master volume','Schläge und Treffer':'Punches and hits','Musik und Atmosphäre':'Music and atmosphere',
 'Qualität':'Quality','Niedrig':'Low','Mittel':'Medium','Hoch':'High','Ultra':'Ultra','Stil':'Style','Echt':'Realistic','Comic':'Comic',
 'Kamera-Wackeln':'Screen shake','Treffer-Pause':'Hit stop','Kurzes Einfrieren bei harten Treffern':'Short freeze on heavy hits','Bildschirm wackelt bei Treffern':'Screen shakes on hits',
-'Tasten-Größe':'Button size','Tasten-Sichtbarkeit':'Button opacity','Schwierigkeit':'Difficulty','Leicht':'Easy','Normal':'Normal','Schwer':'Hard',
+'Tasten-Größe':'Button size','Tasten-Sichtbarkeit':'Button opacity','Schwierigkeit':'Difficulty','Leicht':'Easy','Normal':'Normal','Schwer':'Hard','Albtraum':'Nightmare','Stufe':'Level','Stilwechsel':'Style change','Schwachstelle!':'Weak spot!',
 'Niedrig: schnell, ohne Schatten. Ultra: volle Schärfe, braucht ein neues Handy.':'Low: fast, no shadows. Ultra: full sharpness, needs a recent phone.',
 'Wird automatisch gespeichert.':'Saved automatically.','Deutsch':'Deutsch','English':'English',
 'Lade ...':'Loading ...','Tipp':'Tip','Kampf!':'Fight!','Zeit!':'Time!','K.O.':'K.O.','Volltreffer':'Critical hit','Deckung gebrochen':'Guard broken','Parade':'Parry','Konter':'Counter','Wackelt':'Dazed','Durchschaut':'Read you','Erschöpft':'Exhausted','Eins-Zwei':'One-two','Eins-Zwei-Haken':'One-two-hook','Eins-Zwei-Aufwärts':'One-two-uppercut','Körper-Kopf':'Body-head','Leber-Haken':'Liver-hook','Jab-Kopftritt':'Jab-head kick','Bein-Kopf':'Leg-head','Gerade-Tritt':'Cross-kick','Doppelhaken':'Double hook',

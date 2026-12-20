@@ -1,5 +1,5 @@
 // Massaker: Gegner kommen in Wellen von links und rechts, Waffen, viel Blut
-import{bau}from'./mensch.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{WAFFEN}from'./waffen.js';import{bewaffnen}from'./waffen.js';import{Wunden}from'./wunden.js';import*as snd from'./ton.js';import{R,S}from'./bild.js';import{bound,heal,hook,msg,stepF,strike,tag}from'./kampf.js';import{$,G,W,clamp,cs,rnd}from'./kern.js';import{ai}from'./ki.js';import{K,O0}from'./liga.js';import{sc}from'./menue.js';import{inp}from'./steuerung.js';import{drip,stepP}from'./teilchen.js';import{vs}from'./laden.js';import{kaempferWahl}from'./auswahl.js';import{anwenden}from'./karriere.js';import{frei,bedingung}from'./karriere.js';
+import{E}from'./einst.js';import{bau}from'./mensch.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{WAFFEN}from'./waffen.js';import{bewaffnen}from'./waffen.js';import{Wunden}from'./wunden.js';import*as snd from'./ton.js';import{R,S}from'./bild.js';import{bound,heal,hook,msg,stepF,strike,tag}from'./kampf.js';import{$,G,W,clamp,cs,rnd}from'./kern.js';import{ai}from'./ki.js';import{K,O0}from'./liga.js';import{sc}from'./menue.js';import{inp}from'./steuerung.js';import{drip,stepP}from'./teilchen.js';import{vs}from'./laden.js';import{kaempferWahl}from'./auswahl.js';import{anwenden}from'./karriere.js';import{frei,bedingung}from'./karriere.js';
 const MZ={on:0,lv:1,E:[],pool:[],left:0,kills:0,w:'faust',st:0,nt:0};
 const ZU=a=>a[Math.random()*a.length|0],rf=()=>'#'+[0,0,0].map(()=>((25+Math.random()*170)|0).toString(16).padStart(2,'0')).join('');
 const maxA=lv=>Math.min(3,1+Math.floor(lv/2)),zahl=lv=>3+2*lv;
@@ -23,7 +23,8 @@ function mzKo(a,d,pt){if(d===W.P1){G.mode='mzko';G.t=0;G.slow=.25;G.stop=.13;cs.
  for(let i=1;i<=4;i++)setTimeout(()=>{if(!d.dead||d.aus)return;const p=d.pos[0];for(let j=0;j<2;j++)W.BD.add(p.x+rnd(-.25,.25)*i/2,p.z+rnd(-.15,.15)*i/2,rnd(.06,.1)+i*.035)},500+i*700)}
 function mzStep(d,dt){const live=MZ.E.filter(e=>!e.dead);
  if(G.mode=='horde'){W.P1.in=inp();let tg=null,bd=1e9;for(const e of live){const q=Math.abs(e.x-W.P1.x)-((e.x-W.P1.x)*W.P1.dir>0?.5:0);if(q<bd){bd=q;tg=e}}W.P1.tg=tg||{x:W.P1.x+W.P1.dir*3};
-  live.sort((a,b)=>Math.abs(a.x-W.P1.x)-Math.abs(b.x-W.P1.x));const K=MZ.lv<3?1:2;live.forEach((e,i)=>{e.wait=i>=K;e.tg=W.P1;ai(e,W.P1,d)});
+  live.sort((a,b)=>Math.abs(a.x-W.P1.x)-Math.abs(b.x-W.P1.x));const K=(MZ.lv<3?1:2)+(E.diff>=3?1:0);// höchstens 2 greifen an (Albtraum 3), der Rest umkreist
+  live.forEach((e,i)=>{e.wait=i>=K;e.tg=W.P1;ai(e,W.P1,d)});
   stepF(W.P1,tg||{x:W.P1.x+W.P1.dir},d);for(const e of MZ.E)stepF(e,W.P1,d);if(tg)strike(W.P1,tg);for(const e of live)if(G.mode=='horde')strike(e,W.P1)}
  else{stepF(W.P1,W.P1,d);for(const e of MZ.E){e.wait=1;stepF(e,W.P1,d)}if(G.t>3.5&&$('end').hidden){$('ctl').hidden=true;$('end').hidden=false;$('et').textContent='Du liegst.';$('ep').textContent='Level '+MZ.lv+', '+MZ.kills+' besiegt. Bestes Level: '+mzBest()+'.';$('en').textContent='Noch mal'}}
  // alle schieben sich auseinander (nur wer steht)

@@ -1,5 +1,5 @@
 // Karriere je Slot (Mann/Frau): Geld, XP, Stufe, Werte, Story-Fortschritt, Turniere, Trophäen; Freischaltungen gelten für beide
-import{aktiv}from'./slots.js';
+import{E}from'./einst.js';import{aktiv}from'./slots.js';
 const K0=()=>({geld:0,xp:0,werte:{kraft:0,ausdauer:0,tempo:0,abwehr:0},kap:0,kampf:0,siege:0,turniere:0,trophaeen:[]});
 const KEY=s=>'fu-karriere-'+(s||aktiv());
 export function karriere(s){try{const d=JSON.parse(localStorage.getItem(KEY(s)));if(d)return{...K0(),...d,werte:{...K0().werte,...d.werte}}}catch(_){}return K0()}
@@ -41,5 +41,6 @@ export const bedingung=id=>(FREI.find(f=>f[0]==id)||[])[1]||'';
 // nach jedem Fortschritt prüfen; gibt neu freigeschaltete Namen zurück
 export function pruefen(){const z=karriere(),s=fr(),neu=[];for(const[id,,ok]of FREI)if(!s.has(id)&&ok(z)){s.add(id);if(!neu.includes(NAMEN[id]))neu.push(NAMEN[id])}try{localStorage.setItem('fu-frei',JSON.stringify([...s]))}catch(_){}return neu}
 // Belohnung nach einem Kampf: Geld und XP; gibt Zusammenfassung zurück
-export function belohnen(geld,xp,sieg){const k=karriere(),l0=stufe(k.xp);k.geld+=geld;k.xp+=xp;if(sieg)k.siege++;sichernK(k);return{geld,xp,stufe:stufe(k.xp),auf:stufe(k.xp)>l0}}
+export function belohnen(geld,xp,sieg){{const f=[.8,1,1.3,1.6][E.diff]??1;geld=Math.round(geld*f);xp=Math.round(xp*f)}// schwerere Stufe = mehr Geld und XP
+ const k=karriere(),l0=stufe(k.xp);k.geld+=geld;k.xp+=xp;if(sieg)k.siege++;sichernK(k);return{geld,xp,stufe:stufe(k.xp),auf:stufe(k.xp)>l0}}
 export function trophae(n){const k=karriere();k.trophaeen.push(n);sichernK(k)}
