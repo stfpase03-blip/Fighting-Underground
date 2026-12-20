@@ -62,7 +62,7 @@ export function anpassen(K,G,shell,I3,W3,O,t,aux,o){const n=I3.length/3,P=new Fl
    for(let i=0;i<n;i++){const a=A.off[i],b=A.off[i+1];if(b==a||!lam[i]){T[i*3]=P[i*3];T[i*3+1]=P[i*3+1];T[i*3+2]=P[i*3+2];continue}let x=0,y=0,z=0;for(let q=a;q<b;q++){const j=A.idx[q]*3;x+=P[j];y+=P[j+1];z+=P[j+2]}const k=1/(b-a);
     T[i*3]=P[i*3]+(x*k-P[i*3])*lam[i]*f;T[i*3+1]=P[i*3+1]+(y*k-P[i*3+1])*lam[i]*f;T[i*3+2]=P[i*3+2]+(z*k-P[i*3+2])*lam[i]*f}
    P.set(T);for(let i=0;i<n;i++)heben(K,shell,P,i,C,g[i],R[i])}
-  if(o.drape){const P0=new Float32Array(P);vorhang(P,NN,t,aux,o.drape);
+  if(o.drape){const P0=new Float32Array(P);vorhang(P,NN,t,aux,o.drape*1.15);
    // Uebergaenge weich machen (nur wo der Vorhang etwas verschoben hat)
    const mv=new Float32Array(n);for(let i=0;i<n;i++)mv[i]=Math.min(1,Math.abs(P[i*3+2]-P0[i*3+2])*200);
    for(let it=0;it<6;it++){for(let i=0;i<n;i++){const a=A.off[i],b=A.off[i+1];let m=mv[i];for(let q=a;q<b;q++)m=Math.max(m,mv[A.idx[q]]);if(b==a||!m||!lam[i]){T.set(P.subarray(i*3,i*3+3),i*3);continue}let x=0,y=0,z=0;for(let q=a;q<b;q++){const j=A.idx[q]*3;x+=P[j];y+=P[j+1];z+=P[j+2]}const k=1/(b-a),l=.5*m;

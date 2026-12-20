@@ -63,12 +63,23 @@
   {
     "id": "kleidung-shirt",
     "role": "3D & Kleidung",
-    "status": "pending",
+    "status": "proposed",
     "summary": "Passe ein einzelnes lockeres Oberteil (T-Shirt) an, damit es weniger anhaftet und wie Stoff fällt. Bestehende Abstände, Naht und Körperform berücksichtigen, keine globale Skalierung aller Klamotten, keinen Grafiktest behaupten.",
     "files": [
       "js/mensch.js",
       "js/passform.js"
-    ]
+    ],
+    "collaboration": [
+      "Nora hat einen validierten Patch an Ella übergeben",
+      "Ella: Code-Review bestanden; echter Spieltest offen"
+    ],
+    "developerName": "Nora",
+    "developer": "Gemini / gemini-3.5-flash-lite",
+    "reviewerName": "Ella",
+    "reviewer": "Gemini / gemini-3.1-flash-lite",
+    "validation": "JavaScript-Syntax + KI-Code-Review; Grafik und Spiel nicht getestet.",
+    "result": "Passe T-Shirt in mensch.js und passform.js an, sodass es weniger anhaftet (Drape-Wert erhöht, engere Passform-Regeln leicht gelockert) und wie Stoff fällt.",
+    "updatedAt": "2026-12-20T17:05:36.679Z"
   },
   {
     "id": "kleidung-shorts",
@@ -101,5 +112,24 @@
       "js/technik.js"
     ],
     "writeFiles": []
+  },
+  {
+    "role": "3D & Kleidung",
+    "files": [
+      "js/mensch.js"
+    ],
+    "optionalFiles": [
+      "js/robe.js",
+      "js/passform.js"
+    ],
+    "writeFiles": [
+      "js/mensch.js",
+      "js/robe.js",
+      "js/passform.js"
+    ],
+    "id": "e27b9461-05c0-59a0-aec4-623f266587ed",
+    "summary": "Die Boxrobe soll über der Hose liegen, nicht durch sie hindurchgehen. Die Robe soll lockerer sitzen und der V-Ausschnitt kleiner werden.",
+    "status": "pending",
+    "createdAt": "2026-12-20T15:19:13Z"
   }
 ]

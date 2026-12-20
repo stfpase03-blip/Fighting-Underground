@@ -33,7 +33,7 @@ export const AMBOSS={name:'Amboss',sex:'m',muscle:.95,weight:.66,height:.6,cup:.
  unten:{t:'boxer',c:'#7d1512',c2:'#14110f'},oben:{t:'',c:'#202020',c2:'#202020'},haende:{t:'bandage',c:'#96201e',c2:'#202020'},fuesse:{t:'',c:'#202020',c2:'#e8e4dc'},tat:{}};
 // Passform je Teil: s = Anteil des Abstands aus dem Baukasten, min = kleinster Abstand (m), it = wie oft spannen (0 = Form bleibt, z.B. Schuhe)
 const FIT={boxer:{s:.85,min:.003,it:12},mma:{s:.7,min:.0025,it:10,taut:1},jogger:{s:.8,min:.003,it:12},jeans:{s:1,min:.003,it:14},gihose:{s:.85,min:.004,it:12},
- bh:{s:.5,min:.0015,it:12,taut:1},tank:{s:.7,min:.002,it:10,taut:1,drape:1.6},shirt:{s:.85,min:.003,it:12,drape:1.2},hoodie:{s:.9,min:.004,it:12,drape:1.1},leder:{s:.9,min:.004,it:10,drape:1.1},gijacke:{s:.9,min:.004,it:12,drape:1.2},
+ bh:{s:.5,min:.0015,it:12,taut:1},tank:{s:.7,min:.002,it:10,taut:1,drape:1.6},shirt:{s:.88,min:.0035,it:12,drape:1.5,taut:0},hoodie:{s:.9,min:.004,it:12,drape:1.1},leder:{s:.9,min:.004,it:10,drape:1.1},gijacke:{s:.9,min:.004,it:12,drape:1.2},
  bikini:{s:.5,min:.0015,it:8,taut:1},leggings:{s:.08,min:.0012,it:14,taut:1},fshort:{s:.08,min:.0012,it:14,taut:1},slip:{s:.5,min:.002,it:0},tanga:{s:.5,min:.002,it:0},
  muay:{s:1,min:.003,it:10},bball:{s:1.15,min:.004,it:10},cargo:{s:1.05,min:.004,it:12},
  stringer:{s:.7,min:.002,it:10,taut:1,drape:1.6},langarm:{s:.5,min:.002,it:12,taut:1},crop:{s:.7,min:.0025,it:12},tjacke:{s:.9,min:.004,it:10,drape:1.1},tjacke_o:{s:.9,min:.004,it:10,drape:1.1},weste:{s:.9,min:.004,it:10,drape:1.1},robe:{s:.9,min:.004,it:12,drape:1.2}},
