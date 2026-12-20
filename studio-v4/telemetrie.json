@@ -28,13 +28,13 @@
     "runId": "50654300912-1",
     "taskId": "kleidung-shirt",
     "role": "3D & Kleidung",
-    "phase": "Qualitätssicherung",
+    "phase": "Job beendet",
     "startedAt": "2026-12-20T17:05:25.277Z",
-    "active": true,
+    "active": false,
     "provider": "Gemini",
     "model": "gemini-3.1-flash-lite",
-    "updatedAt": "2026-12-20T17:05:35.749Z",
-    "detail": "Antwort empfangen"
+    "updatedAt": "2026-12-20T17:05:36.943Z",
+    "detail": "Bearbeitung abgeschlossen; Veröffentlichung auf studio-dev folgt."
   },
   "events": [
     "50628342667-1:1",
@@ -65,6 +65,7 @@
     "50654300912-1:4",
     "50654300912-1:5",
     "50654300912-1:6",
-    "50654300912-1:7"
+    "50654300912-1:7",
+    "50654300912-1:8"
   ]
 }
