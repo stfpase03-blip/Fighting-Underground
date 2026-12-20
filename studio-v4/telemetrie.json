@@ -25,16 +25,15 @@
     }
   },
   "current": {
-    "runId": "50659931416-1",
-    "taskId": "kleidung-shorts",
-    "role": "3D & Kleidung",
-    "phase": "Job beendet",
-    "startedAt": "2026-12-20T17:58:09.443Z",
-    "active": false,
-    "provider": "Gemini",
-    "model": "gemini-3.1-flash-lite",
-    "updatedAt": "2026-12-20T17:58:22.370Z",
-    "detail": "Bearbeitung abgeschlossen; Veröffentlichung auf studio-dev folgt."
+    "runId": "50666496552-1",
+    "taskId": "haar-qualitaet",
+    "role": "3D-Figur",
+    "phase": "Vorbereitung",
+    "startedAt": "2026-12-20T18:59:13.167Z",
+    "active": true,
+    "provider": "",
+    "model": "",
+    "updatedAt": "2026-12-20T18:59:13.389Z"
   },
   "events": [
     "50628342667-1:1",
@@ -74,6 +73,7 @@
     "50659931416-1:5",
     "50659931416-1:6",
     "50659931416-1:7",
-    "50659931416-1:8"
+    "50659931416-1:8",
+    "50666496552-1:1"
   ]
 }
