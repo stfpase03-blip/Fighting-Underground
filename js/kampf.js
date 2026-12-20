@@ -1,5 +1,5 @@
 // Kampflogik: Angriff, Steuerung der Figur, Treffer, Block, K.o., Takt je Kämpfer
-import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{WAFFEN}from'./waffen.js';import{Wunden}from'./wunden.js';import*as snd from'./ton.js';import{R,S}from'./bild.js';import{$,AKRO,G,V,W,clamp,cs,rnd}from'./kern.js';import{mzKo}from'./massaker.js';import{hud}from'./menue.js';import{A,RE}from'./technik.js';import{drip,spray}from'./teilchen.js';import{sw}from'./zeigen.js';import{E}from'./einst.js';import{wahlStil,KOMBOS,STIL,FAUST}from'./stil.js';
+import{kontakt}from'./kontakt.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{WAFFEN}from'./waffen.js';import{Wunden}from'./wunden.js';import*as snd from'./ton.js';import{R,S}from'./bild.js';import{$,AKRO,G,V,W,clamp,cs,rnd}from'./kern.js';import{mzKo}from'./massaker.js';import{hud}from'./menue.js';import{A,RE}from'./technik.js';import{drip,spray}from'./teilchen.js';import{sw}from'./zeigen.js';import{E}from'./einst.js';import{wahlStil,KOMBOS,STIL,FAUST}from'./stil.js';
 // Ausdauer: mud(f) = 1 frisch, sinkt unter 30 Ausdauer; Kombos: Folgen gelandeter Treffer (längste zuerst), Bonus auf den letzten Schlag
 const mud=f=>clamp((f.sta??100)/30,0,1);
 const KOMBO=[[['jab','cross','hook'],'Eins-Zwei-Haken',1.5],[['jab','cross','upper'],'Eins-Zwei-Aufwärts',1.5],[['jab','high'],'Jab-Kopftritt',1.4],[['lowk','high'],'Bein-Kopf',1.45],[['low','upper'],'Körper-Kopf',1.35],[['bolo','hook'],'Leber-Haken',1.4],[['hook','over'],'Doppelhaken',1.35],[['cross','kick'],'Gerade-Tritt',1.3],[['jab','cross'],'Eins-Zwei',1.2]];KOMBO.unshift(...KOMBOS);
@@ -66,7 +66,7 @@ const tt={};function tag(f,s){const e=$(f===W.P1?'t1':'t2');e.textContent=s;e.cl
 function msg(s){const e=$('msg');e.textContent=s;e.classList.remove('s');void e.offsetWidth;e.classList.add('s')}
 // wie stark jemand blutet (Schnitte + Nase)
 const blut=f=>{const w=f.wd;if(!w)return 0;let r=w.nb?w.nb.rate:0;for(const k of w.cuts)r+=k.rate;return r};
-function stepF(f,e,dt){{const bl=blut(f);if(bl>.004&&!f.rag){f.drT=(f.drT||0)-dt*(1+bl*40);if(f.drT<0){f.drT=rnd(.5,1.2);const h=f.head;drip(V(h.x+f.dir*.07,h.y-.1,h.z+rnd(-.02,.02)))}}}f.dtl=dt;f.lag+=(f.hp-f.lag)*Math.min(1,dt*2.5);f.bt=Math.max(0,f.bt-dt);if(f.bt<=0)f.guard=Math.min(100,f.guard+dt*9*(f.regen||1));if(f.ct>0&&(f.ct-=dt)<=0){f.combo=0;f.kette=[]}
+function stepF(f,e,dt){kontakt(f);{const bl=blut(f);if(bl>.004&&!f.rag){f.drT=(f.drT||0)-dt*(1+bl*40);if(f.drT<0){f.drT=rnd(.5,1.2);const h=f.head;drip(V(h.x+f.dir*.07,h.y-.1,h.z+rnd(-.02,.02)))}}}f.dtl=dt;f.lag+=(f.hp-f.lag)*Math.min(1,dt*2.5);f.bt=Math.max(0,f.bt-dt);if(f.bt<=0)f.guard=Math.min(100,f.guard+dt*9*(f.regen||1));if(f.ct>0&&(f.ct-=dt)<=0){f.combo=0;f.kette=[]}
  f.kon=Math.max(0,(f.kon||0)-dt);if(f.blt>0&&!f.rag){f.blt-=dt;if(f.hp>1)f.hp=Math.max(1,f.hp-dt*.8)}f.lahm=Math.max(0,(f.lahm||0)-dt);f.wimm=Math.max(0,(f.wimm||0)-dt);f.wak=Math.max(0,(f.wak||0)-dt*5);
  if(!f.rag)f.sta=Math.min(100,(f.sta??100)+dt*(f.busy?2:Math.abs(f.mv)<.1?19:9)*(f.regen||1));
  const sw=f.f.skin.userData.u.uSweat;sw.value=Math.min(1,sw.value+dt*.008);
