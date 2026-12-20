@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-20",
+  "gemini": {
+    "used": 2,
+    "limit": 250,
+    "status": "aktiv"
+  },
+  "groq": {
+    "used": 0,
+    "limit": 1000,
+    "status": "bereit"
+  },
+  "openrouter": {
+    "used": 0,
+    "limit": 200,
+    "status": "bereit"
+  },
+  "mistral": {
+    "used": 0,
+    "limit": 500,
+    "status": "bereit"
+  }
+}

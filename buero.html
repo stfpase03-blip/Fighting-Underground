@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Fighting Underground – Pixel Studio</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+  body{background:#0f111a;color:#fff;display:flex;height:100vh;overflow:hidden}
+  .left{flex:1.35;display:flex;flex-direction:column;border-right:2px solid #262b40;background:#141724}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#1a1e2e;border-bottom:1px solid #2b314a}
+  .topbar h1{font-size:15px;color:#ffb703;letter-spacing:.5px}
+  .btn{background:#2b314a;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600}
+  .limits{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 12px;background:#121521;border-bottom:1px solid #24293d}
+  .lim-card{background:#191d2e;border:1px solid #2a3048;border-radius:8px;padding:6px 8px;font-size:11px}
+  .lim-top{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px}
+  .bar{height:5px;background:#262b40;border-radius:4px;overflow:hidden}
+  .fill{height:100%;background:#00f5d4;transition:.4s}
+  .fill.warn{background:#ffb703}
+  .fill.full{background:#ff4d6d}
+  canvas{flex:1;width:100%;display:block}
+  .chat{flex:1;display:flex;flex-direction:column;background:#131622;padding:12px}
+  .messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-bottom:8px}
+  .msg{padding:9px 12px;border-radius:12px;font-size:13.5px;line-height:1.4;max-width:90%;white-space:pre-line}
+  .msg.user{background:#ffb703;color:#111;align-self:flex-end;font-weight:600}
+  .msg.ceo{background:#202538;color:#fff;align-self:flex-start;border-left:3px solid #ffb703}
+  .input-box{display:flex;gap:8px;padding-top:8px;border-top:1px solid #262b40}
+  textarea{flex:1;background:#1d2233;border:1px solid #353c59;border-radius:10px;color:#fff;padding:9px;font-size:14px;resize:none;height:50px}
+  .send{background:#ffb703;color:#111;font-weight:800;border:none;border-radius:10px;padding:0 16px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="topbar">
+    <h1>🏢 FIGHTING UNDERGROUND STUDIO</h1>
+    <div>
+      <button class="btn" onclick="window.open('/index.html','_blank')">🎮 Spiel</button>
+      <button class="btn" onclick="openKeys()">🔑 Keys & Limits</button>
+    </div>
+  </div>
+  <div class="limits" id="limits"></div>
+  <canvas id="cv"></canvas>
+</div>
+<div class="chat">
+  <div class="messages" id="msgs">
+    <div class="msg ceo">👔 CEO: Willkommen in deinem Pixel-Studio! Oben siehst du live deine kostenlosen Tages-Limits. Sag mir einfach, was wir ins Spiel einbauen sollen – ich schicke sofort den besten freien Spezialisten los!</div>
+  </div>
+  <div class="input-box">
+    <textarea id="inp" placeholder="Schreib dem CEO deine Idee..."></textarea>
+    <button class="send" onclick="senden()">Senden</button>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+function resize(){ cv.width = cv.clientWidth; cv.height = cv.clientHeight; }
+window.addEventListener('resize', resize); resize();
+
+const ceo = { name:'CEO', x:0.5, y:0.18, color:'#ffb703', bubble:'Bereit, Chef!' };
+const staff = [
+  { id:'kampf', name:'Kampf & KI', file:'kampf.js', hx:0.2, hy:0.48, x:0.2, y:0.48, tx:0.2, ty:0.48, color:'#ff4d6d', state:'idle', bubble:'' },
+  { id:'figur', name:'3D-Figur', file:'mensch.js', hx:0.5, hy:0.48, x:0.5, y:0.48, tx:0.5, ty:0.48, color:'#00bbf9', state:'idle', bubble:'' },
+  { id:'waffen', name:'Waffen', file:'waffen.js', hx:0.8, hy:0.48, x:0.8, y:0.48, tx:0.8, ty:0.48, color:'#f15bb5', state:'idle', bubble:'' },
+  { id:'ui', name:'Menü & UI', file:'menue.js', hx:0.2, hy:0.8, x:0.2, y:0.8, tx:0.2, ty:0.8, color:'#9b5de5', state:'idle', bubble:'' },
+  { id:'sound', name:'Sound/FX', file:'ton.js', hx:0.5, hy:0.8, x:0.5, y:0.8, tx:0.5, ty:0.8, color:'#00f5d4', state:'idle', bubble:'' },
+  { id:'qa', name:'QA & Git', file:'GitHub', hx:0.8, hy:0.8, x:0.8, y:0.8, tx:0.8, ty:0.8, color:'#fee440', state:'idle', bubble:'' }
+];
+
+function drawDesk(px, py, label, sub, active){
+  ctx.fillStyle = active ? '#283655' : '#1e2336';
+  ctx.strokeStyle = active ? '#00f5d4' : '#353d5c';
+  ctx.lineWidth = active ? 3 : 2;
+  ctx.beginPath(); ctx.roundRect(px-55, py-18, 110, 44, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = active ? '#00f5d4' : '#4a5578';
+  ctx.fillRect(px-14, py-13, 28, 16);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(label, px, py+14);
+  ctx.fillStyle = '#8d96b5'; ctx.font = '9px sans-serif';
+  ctx.fillText(sub, px, py+24);
+}
+
+function drawPerson(px, py, color, bubble, working){
+  const bob = working ? Math.sin(Date.now()/90)*3 : Math.sin(Date.now()/400)*1;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(px, py+12, 12, 5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = color; ctx.fillRect(px-9, py-10+bob, 18, 18);
+  ctx.fillStyle = '#ffd6a5'; ctx.fillRect(px-7, py-22+bob, 14, 12);
+  ctx.fillStyle = '#111'; ctx.fillRect(px-4, py-18+bob, 2, 2); ctx.fillRect(px+2, py-18+bob, 2, 2);
+  if(bubble){
+    ctx.font = 'bold 11px sans-serif';
+    const w = Math.min(260, ctx.measureText(bubble).width + 18);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.roundRect(px - w/2, py - 48 + bob, w, 22, 6); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.textAlign = 'center';
+    ctx.fillText(bubble.slice(0,38), px, py - 33 + bob);
+  }
+}
+
+function loop(){
+  const W = cv.width, H = cv.height;
+  ctx.fillStyle = '#141724'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = '#1b2033'; ctx.lineWidth = 1;
+  for(let x=0;x<W;x+=36){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for(let y=0;y<H;y+=36){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  ctx.strokeStyle = '#ffb70355'; ctx.strokeRect(W*0.25, H*0.04, W*0.5, H*0.25);
+  drawDesk(W*ceo.x, H*ceo.y + 18, 'STUDIO-CEO', 'Chef-Etage', true);
+  drawPerson(W*ceo.x, H*ceo.y - 6, ceo.color, ceo.bubble, false);
+  staff.forEach(s => {
+    s.x += (s.tx - s.x) * 0.06;
+    s.y += (s.ty - s.y) * 0.06;
+    drawDesk(W*s.hx, H*s.hy + 18, s.name, s.file, s.state === 'work');
+    drawPerson(W*s.x, H*s.y - 6, s.color, s.bubble, s.state === 'work');
+  });
+  requestAnimationFrame(loop);
+}
+loop();
+
+async function loadStatus(){
+  const r = await fetch('/api/status'); const d = await r.json();
+  const names = { gemini:'Google Gemini', groq:'Groq', openrouter:'OpenRouter', mistral:'Mistral' };
+  const box = document.getElementById('limits'); box.innerHTML = '';
+  ['gemini','groq','openrouter','mistral'].forEach(k => {
+    const hasKey = d.keys[k], st = d.stats[k];
+    const pct = Math.min(100, Math.round((st.used / st.limit)*100));
+    const cls = !hasKey ? 'full' : (st.status==='limit' || pct>85 ? 'full' : (pct>60 ? 'warn' : ''));
+    box.innerHTML += '<div class="lim-card"><div class="lim-top"><span>'+names[k]+'</span><span>'+(hasKey ? st.used+'/'+st.limit : 'Kein Key')+'</span></div><div class="bar"><div class="fill '+cls+'" style="width:'+(hasKey?Math.max(6,pct):0)+'%"></div></div></div>';
+  });
+}
+loadStatus();
+
+async function openKeys(){
+  const g = prompt('Google Gemini API-Key (leer lassen = behalten):') || '';
+  const gr = prompt('Groq API-Key (kostenlos auf groq.com, leer = behalten):') || '';
+  const or = prompt('OpenRouter API-Key (leer = behalten):') || '';
+  const mi = prompt('Mistral API-Key (leer = behalten):') || '';
+  await fetch('/api/keys',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({gemini:g,groq:gr,openrouter:or,mistral:mi})});
+  loadStatus();
+}
+
+function addMsg(txt, cls){
+  const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = txt;
+  const m = document.getElementById('msgs'); m.appendChild(d); m.scrollTop = m.scrollHeight;
+}
+
+async function senden(){
+  const inp = document.getElementById('inp'), txt = inp.value.trim();
+  if(!txt) return;
+  inp.value = ''; addMsg(txt, 'user');
+  staff.forEach(s => { s.state='idle'; s.bubble=''; s.tx=s.hx; s.ty=s.hy; });
+  ceo.bubble = 'Ich verteile den Auftrag...';
+  try {
+    const res = await fetch('/api/auftrag',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({auftrag:txt})});
+    const data = await res.json();
+    loadStatus();
+    if(!data.ok) throw new Error(data.error);
+    const p = data.plan;
+    ceo.bubble = p.antwort;
+    const worker = staff.find(s => s.id === p.mitarbeiter) || staff[0];
+    worker.tx = ceo.x; worker.ty = ceo.y + 0.1; worker.bubble = 'Jawohl, Chef!';
+    setTimeout(() => {
+      worker.tx = worker.hx; worker.ty = worker.hy; worker.state = 'work';
+      worker.bubble = 'Tippe ' + p.datei + '...';
+    }, 1200);
+    setTimeout(() => {
+      const qa = staff.find(s => s.id === 'qa');
+      qa.state = 'work'; qa.bubble = 'Git-Save OK ✅';
+      worker.bubble = p.datei + ' fertig ✅';
+    }, 2800);
+    addMsg('👔 CEO ('+data.ceoAI+'): '+p.antwort+'\n\n🧑‍💻 Spezialist ('+data.devAI+'): Hat '+p.datei+' bearbeitet & auf GitHub gespeichert!', 'ceo');
+  } catch(e){
+    ceo.bubble = 'Problem!';
+    addMsg('❌ ' + e.message, 'ceo');
+  }
+}
+</script>
+</body>
+</html>
