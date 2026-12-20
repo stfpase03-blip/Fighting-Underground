@@ -8,7 +8,11 @@ const ROLES={
  tattoo:{role:'3D-Figur / Tattoo',files:['js/tattoo.js','js/figur.js'],writeFiles:['js/tattoo.js','js/figur.js']},
  hair:{role:'3D-Figur / Haare',files:['js/frisur.js','js/figur.js'],writeFiles:['js/frisur.js','js/figur.js']},
  combat:{role:'Kampf & Qualitätssicherung',files:['js/kaempfer.js','js/technik.js'],writeFiles:[]},
- plan:{role:'CEO / Planung',files:[],writeFiles:[]}
+ ui:{role:'Menü & Bedienung',files:[],writeFiles:[],manual:true},
+ sound:{role:'Sound & Effekte',files:[],writeFiles:[],manual:true},
+ equipment:{role:'Ausrüstung & Kampfstile',files:[],writeFiles:[],manual:true},
+ qa:{role:'Qualitätssicherung',files:[],writeFiles:[],manual:true},
+ plan:{role:'CEO / Planung',files:[],writeFiles:[],manual:true}
 };
 function cleanTask(raw){
  if(!raw||!Object.hasOwn(ROLES,raw.area)||typeof raw.summary!=='string')throw Error('Auftrag oder Bereich fehlt.');
@@ -20,8 +24,10 @@ function cleanTask(raw){
 }
 function toTask(raw){
  if(!raw||typeof raw.id!=='string'||!/^[a-f0-9-]{36}$/.test(raw.id)||!Object.hasOwn(ROLES,raw.area)||typeof raw.summary!=='string'||raw.summary.length>700)return null;
- const template=ROLES[raw.area],manual=raw.area==='plan';
- return {...template,id:raw.id,summary:raw.summary,status:manual?'review-needed':'pending',createdAt:raw.createdAt||'',...(manual?{validation:'Planungsauftrag: noch keine freigegebenen Quelldateien. CEO muss den Auftrag eingrenzen.'}:{})};
+ const template=ROLES[raw.area],manual=template.manual===true;
+ const a=raw.assignment,staff={robe:'Nora – Kleidung',body:'Milo – Körper',tattoo:'Samir – Tattoos',hair:'Juna – Haare',combat:'Kian – Kampf',ui:'Tessa – Menü',sound:'Romy – Sound',equipment:'Oskar – Ausrüstung',qa:'Ella – Qualität',plan:'Leonie – Planung'};
+ const assignment=a?.by==='Leonie'&&['automatic','explicit'].includes(a.mode)?{by:'Leonie',mode:a.mode,staff:staff[raw.area],reason:typeof a.reason==='string'?a.reason.slice(0,200):''}:null;
+ return {...template,id:raw.id,summary:raw.summary,status:manual?'review-needed':'pending',createdAt:raw.createdAt||'',...(assignment?{assignment}:{}),...(manual?{planningOnly:true,validation:'Planungsauftrag: noch keine automatisch freigegebenen Quelldateien. Aufgabe muss eingegrenzt werden.'}:{})};
 }
 function ghRaw(args,input){return new Promise((ok,no)=>{
  const p=spawn('gh',args,{cwd:ROOT,stdio:['pipe','pipe','pipe']});let out='',err='';const timer=setTimeout(()=>p.kill(),12000);
