@@ -2,6 +2,18 @@
   "version": 1,
   "since": "2026-12-20T12:49:04.871Z",
   "totals": {},
-  "current": null,
-  "events": []
+  "current": {
+    "runId": "50628342667-1",
+    "taskId": "koerper-kanten",
+    "role": "3D-Figur",
+    "phase": "Vorbereitung",
+    "startedAt": "2026-12-20T13:00:33.613Z",
+    "active": true,
+    "provider": "",
+    "model": "",
+    "updatedAt": "2026-12-20T13:00:33.798Z"
+  },
+  "events": [
+    "50628342667-1:1"
+  ]
 }
