@@ -6,14 +6,15 @@
     "runId": "50628342667-1",
     "taskId": "koerper-kanten",
     "role": "3D-Figur",
-    "phase": "Vorbereitung",
+    "phase": "Entwicklung",
     "startedAt": "2026-12-20T13:00:33.613Z",
     "active": true,
     "provider": "",
     "model": "",
-    "updatedAt": "2026-12-20T13:00:33.798Z"
+    "updatedAt": "2026-12-20T13:00:34.966Z"
   },
   "events": [
-    "50628342667-1:1"
+    "50628342667-1:1",
+    "50628342667-1:2"
   ]
 }
