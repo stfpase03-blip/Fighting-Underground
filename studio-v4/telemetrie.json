@@ -25,16 +25,15 @@
     }
   },
   "current": {
-    "runId": "50640455498-1",
-    "taskId": "tattoo-motive",
-    "role": "3D-Figur / Tattoo",
-    "phase": "Job beendet",
-    "startedAt": "2026-12-20T14:56:38.030Z",
-    "active": false,
-    "provider": "Gemini",
-    "model": "gemini-3.5-flash-lite",
-    "updatedAt": "2026-12-20T14:56:50.660Z",
-    "detail": "Bearbeitung abgeschlossen; Veröffentlichung auf studio-dev folgt."
+    "runId": "50654300912-1",
+    "taskId": "kleidung-shirt",
+    "role": "3D & Kleidung",
+    "phase": "Vorbereitung",
+    "startedAt": "2026-12-20T17:05:25.277Z",
+    "active": true,
+    "provider": "",
+    "model": "",
+    "updatedAt": "2026-12-20T17:05:25.470Z"
   },
   "events": [
     "50628342667-1:1",
@@ -58,6 +57,7 @@
     "50640455498-1:2",
     "50640455498-1:3",
     "50640455498-1:4",
-    "50640455498-1:5"
+    "50640455498-1:5",
+    "50654300912-1:1"
   ]
 }
