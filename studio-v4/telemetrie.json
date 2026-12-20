@@ -28,12 +28,12 @@
     "runId": "50671797536-1",
     "taskId": "kampf-qa",
     "role": "Kampf & Qualitätssicherung",
-    "phase": "Vorbereitung",
+    "phase": "Entwicklung",
     "startedAt": "2026-12-20T19:49:24.383Z",
     "active": true,
     "provider": "",
     "model": "",
-    "updatedAt": "2026-12-20T19:49:24.607Z"
+    "updatedAt": "2026-12-20T19:49:26.215Z"
   },
   "events": [
     "50628342667-1:1",
@@ -82,6 +82,7 @@
     "50666496552-1:6",
     "50666496552-1:7",
     "50666496552-1:8",
-    "50671797536-1:1"
+    "50671797536-1:1",
+    "50671797536-1:2"
   ]
 }
