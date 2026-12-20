@@ -113,7 +113,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 18px}dt{font-weight:700}d
  </div>
  <div class="mfoot"><button id="lr">Liga von vorn</button><button id="st2">Einstellungen</button><span id="rot">Quer gehalten ist das Bild größer.</span></div>
 </div>
-<div id="boot"><div class="in"><div class="logo"><b>Fighting</b><span>Underground</span></div><div id="ld"><b></b></div><p id="tip"></p></div></div>
+<div id="boot"><div class="in"><div class="logo"><b>Fighting</b><span>Underground</span></div><div id="ld"><b></b></div><p id="tip"></p><div id="startfehler" hidden role="alert" style="font:500 15px/1.5 system-ui,sans-serif;max-width:460px"><p>Das Spiel konnte nicht starten. Prüfe deine Internetverbindung oder öffne es in einem Browser mit 3D-Unterstützung.</p><button class="btn m" id="neu-starten" type="button" style="margin-top:12px">Erneut versuchen</button></div></div></div>
 <div id="vs" hidden><div class="sd l"><small id="vs1s">Du</small><div class="vsn" id="vs1"></div></div><div class="vv">VS</div><div class="sd r"><small id="vs2s"></small><div class="vsn" id="vs2"></div></div><div class="md" id="vsm"></div></div>
 <div id="shw" hidden><div id="sl" aria-label="Bewegung"></div><div class="row"><button class="btn" id="sz"></button><button class="btn m" id="sx">Fertig</button></div></div>
 <div class="ov full" id="help" hidden><h2>Steuerung</h2>
@@ -124,6 +124,17 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 18px}dt{font-weight:700}d
 <div class="ov full" id="mzw" hidden><h2>Massaker</h2><p>Sie kommen von links und rechts, Welle um Welle. Wie weit schaffst du es? Wähle deine Waffe.</p><div class="row" id="mzl"></div><p id="mzb" class="nt"></p><div class="row"><button class="btn" id="mzx">Zurück</button></div></div>
 <div class="ov" id="end" hidden><h2 id="et"></h2><p id="ep"></p><div class="row"><button class="btn m" id="en">Noch mal</button><button class="btn" id="em">Menü</button></div></div>
 <script type="module" src="js/sprache.js"></script>
-<script type="module" src="js/spiel.js"></script>
+<script type="module">
+// Auch Fehler während des Modulimports sichtbar machen (z. B. kein WebGL-Kontext).
+import('./js/spiel.js').catch(error=>{
+ console.error('Spielstart fehlgeschlagen:',error);
+ const boot=document.getElementById('boot');
+ boot.hidden=false;boot.classList.remove('weg');
+ document.getElementById('ld').hidden=true;
+ document.getElementById('tip').hidden=true;
+ document.getElementById('startfehler').hidden=false;
+});
+ document.getElementById('neu-starten').addEventListener('click',()=>location.reload());
+</script>
 </body>
 </html>
