@@ -28,13 +28,13 @@
     "runId": "50666496552-1",
     "taskId": "haar-qualitaet",
     "role": "3D-Figur",
-    "phase": "Qualitätssicherung",
+    "phase": "Job beendet",
     "startedAt": "2026-12-20T18:59:13.167Z",
-    "active": true,
+    "active": false,
     "provider": "Gemini",
     "model": "gemini-3.1-flash-lite",
-    "updatedAt": "2026-12-20T18:59:23.609Z",
-    "detail": "Antwort empfangen"
+    "updatedAt": "2026-12-20T18:59:24.831Z",
+    "detail": "Bearbeitung abgeschlossen; Veröffentlichung auf studio-dev folgt."
   },
   "events": [
     "50628342667-1:1",
@@ -81,6 +81,7 @@
     "50666496552-1:4",
     "50666496552-1:5",
     "50666496552-1:6",
-    "50666496552-1:7"
+    "50666496552-1:7",
+    "50666496552-1:8"
   ]
 }
