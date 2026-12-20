@@ -1,0 +1,13 @@
+FIGHTING UNDERGROUND – AUDIOPAKET
+20. Dezember 2026
+
+Die sechs Instrumentalstücke fu_menu_* und fu_kampf_* wurden eigens für
+dieses Spiel komponiert und synthetisch gerendert. Keine fremden
+Musikstücke, Stimmen, Abonnements oder kostenpflichtigen Dienste.
+
+Die neuen kurzen Effekte fu_kopf*, fu_koerper*, fu_bein*, fu_block*,
+fu_boden*, fu_atem* und fu_schritt* sind aus synthetisch erzeugten
+Geräuschschichten aufgebaut. In den Treffereffekten werden zusätzlich
+kleine, bearbeitete Anteile der bereits enthaltenen Kenney Impact Sounds
+(CC0) verwendet. Die Herkunft und Lizenz der bestehenden Aufnahmen
+stehen in LIZENZEN.txt im Hauptordner des Spiels.
