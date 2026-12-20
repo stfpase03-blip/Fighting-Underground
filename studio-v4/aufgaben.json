@@ -50,11 +50,15 @@
   {
     "id": "tattoo-motive",
     "role": "3D-Figur / Tattoo",
-    "status": "pending",
+    "status": "review-needed",
     "summary": "Verfeinere ein vorhandenes Canvas-Tattoo durch selbst entworfene, glaubwürdigere Linien und Schattierungen. Keine fremden Motive kopieren. Behalte Motivindex und Namen unverändert, damit Spielstände passen.",
     "files": [
       "js/tattoo.js"
-    ]
+    ],
+    "developer": "Gemini / gemini-3.5-flash-lite",
+    "validation": "Patch-Validierung nicht bestanden. Keine Quelldatei geändert.",
+    "result": "",
+    "updatedAt": "2026-12-20T14:56:50.505Z"
   },
   {
     "id": "kleidung-shirt",
