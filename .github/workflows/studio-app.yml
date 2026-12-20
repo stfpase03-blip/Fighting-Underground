@@ -1,0 +1,161 @@
+name: Studio App Verwaltung
+'on':
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Studio Entwicklung"]
+    types: [completed]
+  issue_comment:
+    types: [created]
+permissions: {}
+concurrency:
+  group: fighting-underground-studio-app-bridge
+  cancel-in-progress: false
+jobs:
+  verwaltung:
+    if: github.repository == 'stfpase03-blip/Fighting-Underground' && github.ref == 'refs/heads/main' && (github.event_name != 'issue_comment' || (github.event.issue.number == 2 && github.event.comment.user.login == 'stfpase03-blip' && github.event.comment.author_association == 'OWNER'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Aufgabenübersicht aktualisieren
+        env:
+          STUDIO_APP_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYAPP'
+          import os,json,base64,re,uuid,time,urllib.request,urllib.error,datetime
+          from zoneinfo import ZoneInfo
+          REPO='stfpase03-blip/Fighting-Underground'
+          OWNER='stfpase03-blip'
+          ISSUE=2
+          INBOX='studio-v4/eingang.json'
+          QUEUE='studio-v4/aufgaben.json'
+          TELEM='studio-v4/telemetrie.json'
+          AREAS={'kleidung':'robe','körper':'body','tattoo':'tattoo','tattoos':'tattoo','haare':'hair','kampf':'combat','planung':'plan'}
+          NAMES={'robe-v':'Boxrobe: kleinere V-Öffnung','koerper-kanten':'Körper und Gesichter','tattoo-haut':'Realistische Tattoo-Tinte','tattoo-motive':'Tattoo-Motive','kleidung-shirt':'T-Shirt: lockerer Stoff','kleidung-shorts':'Shorts: Passform','haar-qualitaet':'Haare: Material und Form','kampf-qa':'Kampf- und Animationsfehler'}
+          STAT={'pending':'⚪ Offen','proposed':'🟡 Vorschlag gespeichert','review-needed':'🟠 Manuelle Prüfung nötig'}
+          SECRET=re.compile(r'(?:AIza[\w-]{25,}|sk-[\w-]{16,}|gsk_[\w-]{16,}|gh[pousr]_[\w-]{16,}|github_pat_[\w-]{16,})',re.I)
+          CMD=re.compile(r'^Auftrag:\s*(Kleidung|Körper|Tattoos?|Haare|Kampf|Planung)\s*[-–—:|]\s*(.+)$',re.I|re.S)
+          class HttpError(Exception):
+           def __init__(self,status): super().__init__('GitHub HTTP '+str(status)); self.status=status
+          def api(method,path,body=None):
+           if not path.startswith('repos/'+REPO+'/'):raise ValueError('Fremdes Repository')
+           headers={'Authorization':'Bearer '+os.environ['STUDIO_APP_TOKEN'],'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json','User-Agent':'Fighting-Underground-Studio-App'}
+           req=urllib.request.Request('https://api.github.com/'+path,data=None if body is None else json.dumps(body).encode(),headers=headers,method=method)
+           try:
+            with urllib.request.urlopen(req,timeout=20) as r: return json.load(r)
+           except urllib.error.HTTPError as e: raise HttpError(e.code) from None
+          def repo(method,path,body=None):return api(method,'repos/'+REPO+'/'+path,body)
+          def get_file(name,branch):
+           d=repo('GET','contents/'+name+'?ref='+branch)
+           if d.get('encoding')!='base64' or not re.fullmatch('[0-9a-f]{40}',d.get('sha','')):raise ValueError('Ungültige Datei')
+           return d['sha'],json.loads(base64.b64decode(d['content']))
+          def owner_requests(comments):
+           tasks=[];invalid=[];seen=set()
+           for c in comments:
+            if c.get('user',{}).get('login','').lower()!=OWNER or c.get('author_association')!='OWNER':continue
+            b=c.get('body') or ''
+            if not b.strip().lower().startswith('auftrag:'):continue
+            cid=c.get('id')
+            if not isinstance(cid,int) or cid in seen:continue
+            seen.add(cid)
+            m=CMD.fullmatch(b.strip())
+            if not m or not 5<=len(m.group(2).strip())<=700 or SECRET.search(b):
+             invalid.append(cid);continue
+            # The existing studio treats this field as a task description, not shell code.
+            ident=str(uuid.uuid5(uuid.NAMESPACE_URL,f'https://github.com/{REPO}/issues/{ISSUE}#issuecomment-{cid}'))
+            tasks.append({'id':ident,'area':AREAS[m.group(1).lower()],'summary':m.group(2).strip(),'createdAt':c.get('created_at','')})
+           return tasks,invalid
+          def read_comments():
+           out=[]
+           for p in range(1,21):
+            block=repo('GET',f'issues/{ISSUE}/comments?per_page=100&page={p}')
+            if not isinstance(block,list):raise ValueError('Ungültige Kommentare')
+            out.extend(block)
+            if len(block)<100:return out
+           raise ValueError('Zu viele Kommentare; sichere Verarbeitung abgebrochen.')
+          def import_tasks(tasks):
+           for n in range(3):
+            sha,d=get_file(INBOX,'studio-office')
+            if d.get('version')!=1 or not isinstance(d.get('tasks'),list):raise ValueError('Ungültiger Auftragseingang')
+            have={t.get('id') for t in d['tasks'] if isinstance(t,dict)}
+            new=[t for t in tasks if t['id'] not in have]
+            # Never queue more than five new commands per run; future runs import the rest.
+            if not new:return d['tasks']
+            d['tasks'].extend(new[:5])
+            try:
+             repo('PUT','contents/'+INBOX,{'branch':'studio-office','sha':sha,'message':'Studio App: Eigentümer-Aufträge übernehmen','content':base64.b64encode((json.dumps(d,ensure_ascii=False,indent=2)+'\n').encode()).decode()})
+             return d['tasks']
+            except HttpError as e:
+             if e.status not in (409,422) or n==2:raise
+             time.sleep(1+n)
+          def esc(s):
+           s=' '.join(str(s).split())[:220]
+           # Avoid clickable markup, mentions, raw HTML and table breakage in untrusted task text.
+           return ''.join('\\'+c if c in '\\`*_[]{}()!#|<>@' else c for c in s)
+          def dt(s):
+           try:return datetime.datetime.fromisoformat(s.replace('Z','+00:00')).astimezone(ZoneInfo('Europe/Berlin')).strftime('%d.%m.%Y, %H:%M Uhr')
+           except Exception:return 'nicht gemeldet'
+          def overview(queue,inbox,tele,invalid,run):
+           if not isinstance(queue,list) or tele.get('version')!=1:raise ValueError('Ungültige Statusdaten')
+           ids={t['id'] for t in queue}
+           pending=[t for t in inbox if t['id'] not in ids]
+           current=tele.get('current') or {}
+           counts={s:sum(t.get('status')==s for t in queue) for s in STAT}
+           lines=['## Aufgaben und Fortschritt','',
+           f"**{counts['proposed']} Vorschläge · {counts['review-needed']} Prüfung nötig · {counts['pending']+len(pending)} offen**",'',
+           'Vorschläge liegen nur in der Entwicklungsversion. Erst nach echtem Spieltest und Freigabe werden sie übernommen.','']
+           if current:
+            active=current.get('active') is True
+            # On a completed run, telemetry can be stale if a worker failed: never claim it is actively working.
+            lines.extend([f"Letzte Meldung: **{esc(current.get('role',''))}** – {esc(current.get('phase',''))} ({dt(current.get('updatedAt',''))})." + (' Live-Status bitte unter Arbeitsläufe prüfen.' if active else ''),''])
+           lines+=['| Aufgabe | Zuständig | Status |','| --- | --- | --- |']
+           for t in queue:
+            ident=t.get('id','')
+            title=NAMES.get(ident) or esc(t.get('summary','Auftrag'))
+            lines.append(f"| {title} | {esc(t.get('role',''))} | {STAT.get(t.get('status'),'⚪ Status unbekannt')} |")
+           for t in pending:
+            lines.append(f"| {esc(t.get('summary','Auftrag'))} | {esc(t.get('area',''))} | ⚪ Eingereicht, wartet auf Studio |")
+           totals=tele.get('totals',{})
+           numeric=lambda v: v if type(v) is int and v>=0 else 0
+           lines+=['','## KI-Verbrauch','',
+           f"**{sum(numeric(v.get('calls')) for v in totals.values())} Anfragen** · {sum(numeric(v.get('success')) for v in totals.values())} erfolgreich · {sum(numeric(v.get('errors')) for v in totals.values())} fehlgeschlagen.",
+           f"{format(sum(numeric(v.get('totalTokens')) for v in totals.values()), ',').replace(',', '.')} gemeldete Token seit {dt(tele.get('since',''))}.",
+           'Das sind gemeldete Entwicklungsanfragen, nicht das restliche Kontingent.','']
+           if run:
+            lines.append('Letzter abgeschlossener Studio-Lauf: '+esc(run.get('conclusion','unbekannt'))+'.')
+           lines+=['','## Neue Aufgabe geben',
+           'Unten auf **Kommentieren** tippen und zum Beispiel schreiben:','',
+           '`Auftrag: Kleidung – Die Robe soll lockerer fallen.`','',
+           'Bereiche: Kleidung, Körper, Tattoos, Haare, Kampf, Planung. Nur Kommentare des Kontoinhabers werden übernommen. Pro Auftrag 5–700 Zeichen. Planung braucht manuelle Prüfung.',
+           'Keine privaten Daten oder Zugangsschlüssel: Dieses Repository und seine Kommentare sind öffentlich.','']
+           if invalid:
+            lines+=['Nicht übernommene Aufträge (Format oder Inhalt prüfen): '+', '.join(f'[#Kommentar {x}](https://github.com/{REPO}/issues/{ISSUE}#issuecomment-{x})' for x in invalid[-10:]),'']
+           lines+=['## Schnellzugriff','',
+           '- [Aktuelle Arbeitsläufe](https://github.com/'+REPO+'/actions/workflows/studio-entwicklung.yml)',
+           '- [Entwicklungsversion](https://github.com/'+REPO+'/tree/studio-dev)',
+           '- [Offizielle Spielversion](https://github.com/'+REPO+'/tree/main)',
+           '- [Änderungen zur Freigabe](https://github.com/'+REPO+'/pulls)','',
+           'Diese Übersicht wird nach Studio-Arbeitsläufen und neuen Eigentümer-Aufträgen aktualisiert.']
+           return '\n'.join(lines)+'\n'
+          def main():
+           if os.environ.get('GITHUB_REPOSITORY','').lower()!=REPO.lower():raise ValueError('Falsches Repository')
+           with open(os.environ['GITHUB_EVENT_PATH']) as f:event=json.load(f)
+           issue=repo('GET',f'issues/{ISSUE}')
+           if issue.get('number')!=ISSUE or issue.get('user',{}).get('login','').lower()!=OWNER or issue.get('state')!='open' or issue.get('title')!='KI-Studio – Aufgaben & Fortschritt' or 'pull_request' in issue:raise ValueError('Ziel-Issue stimmt nicht')
+           commands,invalid=owner_requests(read_comments())
+           # Only if owner actually issues new tasks; never change game code, main or the dev branch.
+           if commands:inbox=import_tasks(commands)
+           else:_,data=get_file(INBOX,'studio-office');inbox=data['tasks']
+           _,queue=get_file(QUEUE,'studio-dev')
+           _,tele=get_file(TELEM,'studio-office')
+           run=event.get('workflow_run')
+           body=overview(queue,inbox,tele,invalid,run)
+           if len(body)>60000:raise ValueError('Übersicht zu groß; unverändert gelassen')
+           if (issue.get('body') or '')!=body:repo('PATCH',f'issues/{ISSUE}',{'body':body})
+           print('Studio-Übersicht aktualisiert. Spiel unverändert.')
+          if __name__=='__main__':main()
+          PYAPP
