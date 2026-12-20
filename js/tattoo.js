@@ -119,7 +119,7 @@ void main(){vec3 q=vP-uO,n=normalize(vN);vec2 st;float ok;
  else{float t=dot(q,uD)/uL0;vec3 r=q-uD*t*uL0;float a=atan(dot(r,cross(uD,uX)),dot(r,uX));st=vec2(uBand==1?fract(a/6.2832*2.):a/uS+.5,(uT1-t)/(uT1-uT0));ok=step(length(r),uR)*step(.2,dot(n,normalize(r)));}
  vec2 p=st-.5-vec2(uL.x,-uL.y)*.5;float cr=cos(uL.w),sr=sin(uL.w);p=mat2(cr,sr,-sr,cr)*p/uL.z;st=p+.5;if(uBand==1)st.x=fract(st.x);
  if(st.x<0.||st.x>1.||st.y<0.||st.y>1.||ok<.5)discard;
- vec2 c=vec2(float(uC%${GR}),float(uC/${GR}));vec4 s=texture2D(uA,(c+.008+st*.984)/${GR}.);float fd=1.-uAl;s.rgb=mix(s.rgb,vec3(.24,.31,.36),fd*.55);float al=s.a*uAl;gl_FragColor=vec4((1.-s.rgb)*al,al);}`;
+ vec2 c=vec2(float(uC%${GR}),float(uC/${GR}));vec4 s=texture2D(uA,(c+.008+st*.984)/${GR}.);float al=s.a*uAl*0.85;gl_FragColor=vec4(s.rgb*al,al);}`;
 let PM=null,CM=null,TMP=null;const QS=new T.Scene(),OC=new T.OrthographicCamera(-1,1,1,-1,0,1);
 function mat(){if(PM)return PM;const v3=()=>({value:new T.Vector3()});PM=new T.ShaderMaterial({uniforms:{uA:{value:atlas()},uOff:{value:new T.Vector2()},uK:{value:0},uC:{value:0},uBand:{value:0},uO:v3(),uN:v3(),uU:v3(),uX:v3(),uD:v3(),uL:{value:new T.Vector4(0,0,1,0)},uW:{value:1},uH:{value:1},uT0:{value:0},uT1:{value:1},uL0:{value:1},uS:{value:1},uR:{value:.1},uAl:{value:1}},vertexShader:PV,fragmentShader:PF,side:T.DoubleSide,depthTest:false,depthWrite:false,blending:T.NoBlending});
  // Ebenen übereinander: Tinte deckt wie echte Farbe (vormultipliert, "über")

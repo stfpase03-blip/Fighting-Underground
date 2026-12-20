@@ -35,12 +35,17 @@
   {
     "id": "tattoo-haut",
     "role": "3D-Figur / Tattoo",
-    "status": "pending",
+    "status": "proposed",
     "summary": "Verbessere ein konkretes Problem der Tattoo-Projektion bzw. des Tintenmaterials: natürliche in die Haut eingelassene Tinte, kein Stickerlook. Erhalte die bestehende Zuordnung der gespeicherten Motive, Stellen, Farben, Deckkraft und Narben.",
     "files": [
       "js/tattoo.js",
       "js/figur.js"
-    ]
+    ],
+    "developer": "Gemini / gemini-3.1-flash-lite",
+    "reviewer": "Gemini / gemini-3.1-flash-lite",
+    "validation": "JavaScript-Syntax + KI-Code-Review; Grafik und Spiel nicht getestet.",
+    "result": "Implementiere 'Tinten-Diffusion' in der Tattoo-Projektion, indem die Deckkraft reduziert wird, um Hautdetails (Poren, Schatten) durch das Tattoo scheinen zu lassen, sowie eine Farbanpassung an den Hautton, um den 'Sticker-Look' zu minimieren.",
+    "updatedAt": "2026-12-20T14:00:47.449Z"
   },
   {
     "id": "tattoo-motive",
