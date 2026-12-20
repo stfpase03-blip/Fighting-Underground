@@ -32,6 +32,7 @@ export async function halle(S0,R){
  const n=90,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=Math.random()*9-4.5;a[i*3+1]=Math.random()*3.2;a[i*3+2]=Math.random()*5-3.5}const dg=new T.BufferGeometry();dg.setAttribute('position',new T.BufferAttribute(a,3));const dust=new T.Points(dg,new T.PointsMaterial({map:pt,size:.028,color:0xffdcb0,transparent:true,opacity:.5,depthWrite:false,blending:T.AdditiveBlending}));S0.add(dust);
  // Spiegelungen: Raum (RoomEnvironment) plus Abbild der Lampen in ihren Farben
  const E=new RoomEnvironment();E.background=new T.Color(0x0c0f15);const em=(c,i,w,h,p)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(...p);m.lookAt(0,0,0);E.add(m)};em(0xffdcae,14,2.4,1.2,[1.5,4.5,3]);em(0x86aef0,6,4,1.6,[-5,3,-5]);em(0xffb070,4,3,1,[5,2.5,-4]);em(0x6f6558,.6,12,12,[0,-4,0]);em(0x8ea4c8,.5,8,5,[0,2,7]);
+ zusammen(S);
  const pm=new T.PMREMGenerator(R);const envK=pm.fromScene(E,.03).texture;E.dispose();
  // Arenen umschalten: jede wird beim ersten Mal gebaut, dann nur noch sichtbar/unsichtbar
  const A={keller:{g:S,bg:KB.bg,fog:KB.fog,env:.16,key:{c:0xffd6a4,i:120,p:[1.2,5.2,2.9]},dust:true,envT:envK}};let envH=null;
@@ -40,3 +41,12 @@ export async function halle(S0,R){
    for(const k in A)A[k].g.visible=k==n;const a=A[n];S0.background=a.bg instanceof T.Texture?a.bg:new T.Color(a.bg);S0.fog=a.fog.length==2?new T.FogExp2(...a.fog):new T.Fog(...a.fog);S0.environment=a.envT;S0.environmentIntensity=a.env;
    key.color.setHex(a.key.c);key.userData.c=a.key.c;key.intensity=a.key.i;key.position.set(...a.key.p);key.distance=a.key.d||14;dust.userData.an=a.dust;dust.visible=a.dust&&dust.userData.fx!==false;H.name=n;return n}};
  H.arena('keller');return H}
+
+// gleiche Stoffe zu einem Netz zusammenfassen (weniger Zeichen-Aufrufe am Handy)
+function zusammen(par){par.updateMatrixWorld(true);const grp=new Map;
+ for(const o of par.children)if(o.isMesh&&!o.isSkinnedMesh&&!o.children.length&&o.geometry.attributes.uv&&o.geometry.attributes.normal&&!o.geometry.attributes.color){const k=o.material.uuid+'|'+o.castShadow+o.receiveShadow+o.renderOrder;if(!grp.has(k))grp.set(k,[]);grp.get(k).push(o)}
+ for(const L of grp.values()){if(L.length<2)continue;const G=L.map(o=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);return g});
+  const n=G.reduce((a,g)=>a+g.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let i=0;
+  for(const g of G){const c=g.attributes.position.count;P.set(g.attributes.position.array,i*3);N.set(g.attributes.normal.array,i*3);U.set(g.attributes.uv.array,i*2);i+=c;g.dispose()}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(U,2));g.computeBoundingSphere();
+  const m=new T.Mesh(g,L[0].material);m.castShadow=L[0].castShadow;m.receiveShadow=L[0].receiveShadow;m.renderOrder=L[0].renderOrder;for(const o of L){par.remove(o);o.geometry.dispose()}par.add(m)}}

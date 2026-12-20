@@ -9,6 +9,6 @@ tipp();tt=setInterval(tipp,3200);
 export function bootFertig(){const b=$('boot');$('menu').hidden=false;b.classList.add('weg');clearInterval(tt);setTimeout(()=>b.hidden=true,550)}
 export function bootFehler(html){const b=$('boot');clearInterval(tt);b.querySelector('#ld').hidden=true;$('tip').innerHTML=html}
 // VS-Karte: zeigt Namen und Modus, mindestens ms lang; gibt Promise, dann weg() für den Übergang in die Arena
-export function vs(n1,n2,sub2,modus,ms=1700){const v=$('vs');$('vs1').textContent=n1;$('vs2').textContent=n2;$('vs1s').textContent='Spieler';$('vs2s').textContent=sub2||'';$('vsm').textContent=modus;snd.riser();
+export function vs(n1,n2,sub2,modus,ms=1700){const v=$('vs');$('vs1').textContent=n1;$('vs2').textContent=n2;$('vs1s').textContent='Spieler';$('vs2s').textContent=sub2||'';$('vsm').textContent=modus;snd.riser();if(window.vorbereiten)setTimeout(window.vorbereiten,60);// Shader vorab bauen, während die VS-Karte steht (kein Ruckler beim ersten Treffer)
  v.classList.remove('weg');v.hidden=false;for(const e of v.querySelectorAll('.sd,.vv')){e.style.animation='none';void e.offsetWidth;e.style.animation=''}
  const t0=performance.now();return{warte:()=>new Promise(r=>setTimeout(r,Math.max(0,ms-(performance.now()-t0)))),weg:()=>{v.classList.add('weg');setTimeout(()=>{v.hidden=true},480)}}}

@@ -61,10 +61,10 @@ float lin(float d,float w){float f=fwidth(d)+1e-4;return smoothstep(w+f,w-f*.5,a
 float rib(float x,float k){float f=fwidth(x*k)+1e-3;return sin(x*k)*clamp(1.-f*.6,0.,1.);}
 `+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  float rM=1.,hh=0.;vec3 col=diffuseColor.rgb;float top=vA.x,end=vA.y,FA=uFa*(.3+.9*(1.-smoothstep(0.,.14,end))+.9*exp(-pow((vU.y+uKn)/.1,2.))+.4*(1.-smoothstep(0.,.1,top))),out_=normalize(vCS+1e-5).x*sign(-vB.x)*smoothstep(.75,.95,length(vCS)),front=1.-smoothstep(.0,.12,acos(clamp(normalize(vCS+1e-5).y,-1.,1.))/6.2832);
- if(uK==0){float wb=bnd(top,.075),hm=bnd(end,.022),st=step(.93,abs(out_))*(1.-wb)*smoothstep(.09,.11,abs(vB.x));col=mix(col,uC2,max(max(wb,hm),st));hh=wb*rib(top,700.)*.4+lin(end-.022,.0015)*.5;rM=mix(1.,1.6,wb);}
+ if(uK==0){float wb=bnd(top,.075),hm=bnd(end,.022),st=smoothstep(.915,.945,out_)*(1.-wb)*smoothstep(.09,.11,abs(vB.x));col=mix(col,uC2,max(max(wb,hm),st));hh=wb*rib(top,700.)*.4+lin(end-.022,.0015)*.5;rM=mix(1.,1.6,wb);}
  else if(uK==1){float wb=bnd(top,.05),pn=smoothstep(.7,.74,out_)*smoothstep(.07,.1,abs(vB.x));col=mix(col,uC2,max(pn,wb));hh=lin(out_-.72,.006)*.6*smoothstep(.07,.1,abs(vB.x))+lin(end-.015,.0012)*.5+wb*rib(top,600.)*.3;}
  else if(uK==2){float cf=bnd(end,.07),wb=bnd(top,.05),st=smoothstep(.965,.975,out_)*smoothstep(.09,.11,abs(vB.x));col=mix(col,uC2,st);col*=mix(1.,.93,max(cf,wb));hh=max(cf,wb)*rib(vU.x,700.)*.5;}
- else if(uK==3){float tw=fract(vU.x*180.+vU.y*320.);float th=smoothstep(.35,.5,tw)*smoothstep(.9,.75,tw);float fl=clamp(1.-max(fwidth(vU.y*320.),fwidth(vU.x*180.))*1.6,0.,1.);col*=mix(1.,.78+.35*th,fl);col=mix(col,vec3(.75,.47,.18),max(max(lin(out_-.985,.0025)*step(.0,vU.y-1.),lin(end-.013,.0012)),max(lin(top-.006,.001),lin(top-.036,.001))));hh=th*fl*.25+bnd(top,.042)*.4;}
+ else if(uK==3){float tw=fract(vU.x*180.+vU.y*320.);float th=smoothstep(.35,.5,tw)*smoothstep(.9,.75,tw);float fl=clamp(1.-max(fwidth(vU.y*320.),fwidth(vU.x*180.))*3.,0.,1.);col*=mix(1.,.78+.35*th,fl);col=mix(col,vec3(.75,.47,.18),max(max(lin(out_-.985,.0025)*step(.0,vU.y-1.),lin(end-.013,.0012)),max(lin(top-.006,.001),lin(top-.036,.001))));hh=th*fl*.25+bnd(top,.042)*.4;}
  else if(uK==4){float wv=sin(vU.x*1400.)*sin(vU.y*900.);col*=1.+wv*.04*clamp(1.-fwidth(vU.y*900.)*.5,0.,1.);float lp=bnd(top,.075);hh=lp*.7+lin(end-.012,.001)*.5+lin(end-.024,.001)*.5+lin(top-.075,.002)*.6;col*=mix(1.,.95,lp);}
  else if(uK==5){float cl=bnd(top,.016);col*=mix(1.,.9,cl);hh=cl*rib(vU.x,900.)*.4+lin(end-.016,.001)*.6;}
  else if(uK==6){float cf=bnd(end,.065);float pk=step(abs(vB.x),.13)*step(.075,end)*step(end,.24)*front;col*=mix(1.,.9,cf);hh=cf*rib(vU.x,800.)*.6+lin(end-.24,.002)*pk*.6+pk*.15;col*=1.-pk*.04;}
@@ -117,6 +117,7 @@ export class Figur{
   if(hair){const hm=mesh('hair',new T.MeshStandardMaterial({map:hair,bumpMap:hair,bumpScale:3,color:o.hairc,alphaTest:.6,opacity:1.25,vertexColors:o.hairTex=='proc',roughness:.72,envMapIntensity:.5,side:T.DoubleSide})),h2=new T.SkinnedMesh(hm.geometry,new T.MeshStandardMaterial({map:hair,color:o.hairc,transparent:true,depthWrite:false,roughness:.8,envMapIntensity:.3,side:T.DoubleSide}));swell(hm.material,f.skin.userData.u);swell(h2.material,f.skin.userData.u);f.h2=h2;h2.frustumCulled=false;h2.bind(f.skel,new T.Matrix4());h2.renderOrder=2;f.root.add(h2)}
   // Kleidung
   for(const key in parts){const P=parts[key];if(!P.kind)continue;const mt=kleidMat(P.kind,P.c,P.c2||P.c,fab,fal,{...f.skin.userData.u,map:d});mesh(key,mt);if(!f.cloth)f.cloth=mt}
+  for(const k of['eyes','brows','lash'])if(f.m[k])f.m[k].castShadow=false;// winzig, im Kopf: kein Schatten-Durchgang nötig
   // Federn: lange Haare und lockerer Stoff schwingen nach
   if(parts.body.jw&&f.ix.head!==undefined&&!o.alt){const S=(c.jig||[]).map(s=>({...s})),nj=S.length,fe={};
    // je Teil: Liste [Feder, Gewichte je Punkt, Stoff?]

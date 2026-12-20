@@ -54,9 +54,12 @@ export class Wunden{
   this.Z=Z;let nt=0;for(const i of Z.head)if(this.P[i*3+2]>this.P[nt*3+2])nt=i;this.nose=this.bp(nt);
   this.clear()}
  bp(i){return V(this.P[i*3],this.P[i*3+1],this.P[i*3+2])}
- clear(){const R=this.R,o=R.getRenderTarget(),c=R.getClearColor(new T.Color()),a=R.getClearAlpha();R.setRenderTarget(this.rt);R.setClearColor(0,0);R.clear(true,false,false);R.setRenderTarget(o);R.setClearColor(c,a);
+ clear(){this.pq=[];const R=this.R,o=R.getRenderTarget(),c=R.getClearColor(new T.Color()),a=R.getClearAlpha();R.setRenderTarget(this.rt);R.setClearColor(0,0);R.clear(true,false,false);R.setRenderTarget(o);R.setClearColor(c,a);
   this.hits=[];this.cuts=[];this.dg={};this.dp={};this.rips=0;this.nb=null;for(const s of this.sw)s.set(0,-9,0,0)}
- paint(k,o,one){const u=this.pu;u.uK.value=k;u.uC.value.copy(o.c);u.uN.value.copy(o.n);if(o.d)u.uD.value.copy(o.d);u.uR.value=o.r;u.uS.value=o.s??1;u.uL.value=o.l||0;u.uE.value=o.e??Math.random()*99;
+ // Malen wird gesammelt und auf mehrere Bilder verteilt (sonst Ruckler beim Treffer: jeder Auftrag malt den Körper 5-mal)
+ paint(k,o,one){const c={};for(const x in o)c[x]=o[x]&&o[x].clone?o[x].clone():o[x];c.e=c.e??Math.random()*99;(this.pq||(this.pq=[])).push([k,c,one])}
+ malQ(n){const q=this.pq;if(!q||!q.length)return;for(let i=0;i<n&&q.length;i++){const[k,o,one]=q.shift();this.mal(k,o,one)}}
+ mal(k,o,one){const u=this.pu;u.uK.value=k;u.uC.value.copy(o.c);u.uN.value.copy(o.n);if(o.d)u.uD.value.copy(o.d);u.uR.value=o.r;u.uS.value=o.s??1;u.uL.value=o.l||0;u.uE.value=o.e??Math.random()*99;
   const R=this.R,old=R.getRenderTarget(),ac=R.autoClear,px=2/RES;R.autoClear=false;R.setRenderTarget(this.rt);
   for(const[x,y]of one?[[0,0]]:[[px,px],[-px,px],[px,-px],[-px,-px],[0,0]]){u.uOff.value.set(x,y);R.render(this.ps,this.pc)} // Raender etwas breiter malen gegen Naehte
   R.setRenderTarget(old);R.autoClear=ac}
@@ -105,7 +108,7 @@ export class Wunden{
    tm.multiplyMatrices(bo.matrixWorld,f.skel.boneInverses[b]).invert();const c=V(tw.x,Math.max(0,tw.y-r*1.2),tw.z).applyMatrix4(tm),n=V(0,-1,0).transformDirection(tm);
    const l=this.dg[nm]=Math.min(mx,(this.dg[nm]||0)+h*(mx<.6?.04:.9)),o=this.dp[nm]; // nur neu malen, wenn es dreckiger wird oder woanders aufliegt
    if(o&&l-o.l<.08&&o.c.distanceTo(c)<.03)continue;this.dp[nm]={l,c};this.paint(4,{c,n,r:r*1.6,s:l},1)}}
- tick(dt,drop){this.dirt(dt);let last=this.lp=(this.lp||0)-dt;for(const k of this.cuts){k.rate*=Math.exp(-dt/26);if(k.L<k.max)k.L=Math.min(k.max,k.L+k.rate*dt*(1-.6*k.L/k.max));
+ tick(dt,drop){this.malQ(3);this.dirt(dt);let last=this.lp=(this.lp||0)-dt;for(const k of this.cuts){k.rate*=Math.exp(-dt/26);if(k.L<k.max)k.L=Math.min(k.max,k.L+k.rate*dt*(1-.6*k.L/k.max));
    if(k.L-k.dl>.004&&last<=0){k.dl=k.L;last=this.lp=.12;for(const s of k.st)this.paint(2,{c:s.o,n:k.n,d:k.side,r:s.w,l:k.L,e:s.e,s:1});k.end=null}
    if(k.L>=k.max*.92&&k.rate>.004){if(!k.ch&&!k.chest&&(k.cht=(k.cht||0)+dt)>2.5)this.chest(k);k.dt=(k.dt||rnd(.4,1.5))-dt*k.rate*60;if(k.dt<0){k.dt=rnd(.6,1.8);if(drop&&this.endIdx(k)>=0)drop(this.endPos(k))}}}}
  // Tropfen vom Kinn laufen ueber die Brust

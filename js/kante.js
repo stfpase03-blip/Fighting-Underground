@@ -85,3 +85,22 @@ function neu(A,a,b,s){const j=A.n++;
   for(let c=0;c<d;c++){A.ji.push(L[c]?L[c][0]:0);A.jw.push(L[c]?ws[c]:0)}}
  return j}
 function fertig(A,ot){const o=A.o,r={...o};for(const k of['p','uv','aux','buv','ji','jw'])if(A[k])r[k]=new o[k].constructor(A[k]);r.jg=A.jg.map(g=>new Float32Array(g));r.t=new Uint32Array(ot);return r}
+// Schritt: Stoff- und Hautpunkte im Schritt hingen teils am falschen Bein (links an thigh_r) und rissen beim Tritt auseinander.
+// Punkte an gleicher Stelle verschweißen (0,25 mm); Bereich F um den Schritt (voll bis 5 cm, aus bei 9 cm seitlich / 10 cm Höhe; Bund bleibt);
+// nach oben bis hoch über dem Schritt (Hosen: hinten bis zum Bund, dort hingen Punkte links/rechts an beiden Beinen);
+// Summe beider Oberschenkel behalten, nach der Lage neu teilen (links = smoothstep(-4 cm, 4 cm, x)); dann in F über Nachbarn glätten (15 x 0,6)
+export function schritt(pt,yc,L,R,hoch=.05,tief=.05,it=15,st=.6,yb=yc-.015){const P=pt.p,n=P.length/3,t=pt.t,S=pt.jw instanceof Uint8Array?255:1,sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+ const RP=new Int32Array(n),key=new Map;for(let i=0;i<n;i++){const k=Math.round(P[i*3]*4e3)+','+Math.round(P[i*3+1]*4e3)+','+Math.round(P[i*3+2]*4e3),r=key.get(k);if(r==null){key.set(k,i);RP[i]=i}else RP[i]=r}
+ const F=new Float32Array(n);let any=0;for(let i=0;i<n;i++){const dy=P[i*3+1]-yc;F[i]=(1-sm(.05,.09,Math.abs(P[i*3])))*(dy<0?1-sm(tief,tief+.05,-dy):1-sm(hoch,hoch+.05,dy));if(F[i]>0)any=1}if(!any)return pt;
+ const W=[];for(let i=0;i<n;i++){const r=RP[i];if(r!=i){W.push(null);continue}const w=new Map;const add=j=>{for(let c=0;c<4;c++){const x=pt.jw[j*4+c]/S;if(x>0)w.set(pt.ji[j*4+c],(w.get(pt.ji[j*4+c])||0)+x)}};add(i);W.push(w)}
+ // verschweißte Punkte: Mittel aller Kopien
+ for(let i=0;i<n;i++){const r=RP[i];if(r!=i)for(let c=0;c<4;c++){const x=pt.jw[i*4+c]/S;if(x>0)W[r].set(pt.ji[i*4+c],(W[r].get(pt.ji[i*4+c])||0)+x)}}
+ const NB=Array.from({length:n},()=>new Set);for(let k=0;k<t.length;k+=3)for(let c=0;c<3;c++){const a=RP[t[k+c]];NB[a].add(RP[t[k+(c+1)%3]]);NB[a].add(RP[t[k+(c+2)%3]])}
+ // unter dem Schritt: Seite je Hosenbein (zusammenhängendes Stück), nicht nach x (Bein-Innenseite reicht über die Mitte)
+ const SI=new Float32Array(n).fill(-1);for(let i=0;i<n;i++){if(SI[i]>=0||RP[i]!=i||P[i*3+1]>=yb)continue;const q=[i],gr=[];SI[i]=2;while(q.length){const a=q.pop();gr.push(a);for(const b of NB[a])if(SI[b]<0&&P[b*3+1]<yb){SI[b]=2;q.push(b)}}let mx=0;for(const a of gr)mx+=P[a*3];mx/=gr.length;const v=Math.abs(mx)>.02?(mx>0?1:0):-1;for(const a of gr)SI[a]=v}
+ for(let i=0;i<n;i++){const w=W[i];if(!w)continue;let s=0;for(const x of w.values())s+=x;for(const[b,x]of w)w.set(b,x/s);const f=F[i];if(f<=0)continue;
+  const sL=w.get(L)||0,sR=w.get(R)||0,su=sL+sR;if(su<=0)continue;const a=SI[i]>=0?SI[i]:sm(-.04,.04,P[i*3]);w.set(L,sL+(su*a-sL)*f);w.set(R,sR+(su*(1-a)-sR)*f)}
+ let Wc=W;for(let s=0;s<it;s++)Wc=Wc.map((w,i)=>{if(!w||F[i]<=0)return w;const a=new Map;let c=0;for(const j of NB[i]){if(j==i||!Wc[j])continue;c++;for(const[b,x]of Wc[j])a.set(b,(a.get(b)||0)+x)}if(!c)return w;const k=st*F[i],r=new Map;for(const[b,x]of w)r.set(b,x*(1-k));for(const[b,x]of a)r.set(b,(r.get(b)||0)+x/c*k);return r});
+ const ji=new pt.ji.constructor(n*4),jw=new pt.jw.constructor(n*4);
+ for(let i=0;i<n;i++){const L4=[...Wc[RP[i]]].filter(x=>x[1]>1e-4).sort((a,b)=>b[1]-a[1]).slice(0,4);let s=0;for(const x of L4)s+=x[1];const ws=L4.map(x=>S==1?x[1]/s:Math.floor(x[1]/s*S));if(S>1&&ws.length)ws[0]+=S-ws.reduce((a,b)=>a+b,0);for(let c=0;c<4;c++){ji[i*4+c]=L4[c]?L4[c][0]:0;jw[i*4+c]=L4[c]?ws[c]:0}}
+ return{...pt,ji,jw}}

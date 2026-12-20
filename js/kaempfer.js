@@ -4,7 +4,8 @@ import{sample}from'./figur.js';import{WAFFEN}from'./waffen.js';import{STIL,bahnA
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 const PEL=0,S1=1,S2=2,S3=3,NK=4,HD=5,CL=6,UA=7,LA=8,HA=9,TH=10,CA=11,FO=12,BA=13,R_=8; // rechts = +8
 export const HIP=PEL,HEAD=HD,CHEST=S3;
-const t1=V(),t2=V(),t3=V(),t4=V(),t5=V(),q1=Q(),q2=Q(),q3=Q(),m1=new T.Matrix4(),UP=V(0,1,0);
+const t1=V(),t2=V(),t3=V(),t4=V(),t5=V(),s1=V(),s2=V(),s3=V(),s4=V(),s5=V(),s6=V(),s7=V(),s8=V(),s9=V(),s10=V(),s11=V(),s12=V(),s13=V(),s14=V(),s15=V(),sq1=Q(),sq2=Q(),sq3=Q(),sq4=Q(),sm2=new T.Matrix4(),// feste Zwischenwerte (keine neuen Objekte je Bild)
+ q1=Q(),q2=Q(),q3=Q(),m1=new T.Matrix4(),UP=V(0,1,0);
 const rotv=(v,q)=>{const a=v.length();return a<1e-6?q.identity():q.setFromAxisAngle(t5.copy(v).multiplyScalar(1/a),a)};
 const basis=(x,y,q)=>{t3.copy(x).normalize();t4.copy(y).addScaledVector(t3,-y.dot(t3)).normalize();t5.crossVectors(t3,t4);return q.setFromRotationMatrix(m1.makeBasis(t3,t4,t5))};
 
@@ -44,10 +45,10 @@ export class Kaempfer{
   this.aN=rotv(t1.copy(this.sp.head[0]).multiplyScalar(.5),this.aN||Q()).clone();this.aC=rotv(this.sp.chest[0],Q());this.aS=rotv(this.sp.spine[0],Q())}
  // Zwei-Knochen-IK: a Wurzel, b Gelenk, c Ende
  ik(a,b,c,tg,keep){const P=this.pos,W=this.W,A=P[a],l1=A.distanceTo(P[b]),l2=P[b].distanceTo(P[c]),d=clamp(A.distanceTo(tg),Math.abs(l1-l2)+.02,(l1+l2)*.9985);if(keep)q3.copy(W[c]);
-  t1.copy(P[b]).sub(A);t2.copy(P[c]).sub(A);const ax=V().crossVectors(t2,t1);if(ax.lengthSq()<1e-7)ax.set(0,0,1).applyQuaternion(W[a]).cross(t2);ax.normalize();
+  t1.copy(P[b]).sub(A);t2.copy(P[c]).sub(A);const ax=s1.crossVectors(t2,t1);if(ax.lengthSq()<1e-7)ax.set(0,0,1).applyQuaternion(W[a]).cross(t2);ax.normalize();
   const c0=t2.length(),an=(x,y,z)=>Math.acos(clamp((x*x+y*y-z*z)/(2*x*y),-1,1)),dA=an(l1,d,l2)-an(l1,c0,l2),dB=an(l1,l2,d)-an(l1,l2,c0);
-  q1.setFromAxisAngle(ax,dA);const qA=q1.clone(),qB=new T.Quaternion().setFromAxisAngle(ax,dA+dB);
-  t1.applyQuaternion(qA);const e=V().copy(P[c]).sub(P[b]).applyQuaternion(qB);t2.copy(t1).add(e).normalize();q2.setFromUnitVectors(t2,t3.copy(tg).sub(A).normalize());
+  q1.setFromAxisAngle(ax,dA);const qA=sq1.copy(q1),qB=sq2.setFromAxisAngle(ax,dA+dB);
+  t1.applyQuaternion(qA);const e=s2.copy(P[c]).sub(P[b]).applyQuaternion(qB);t2.copy(t1).add(e).normalize();q2.setFromUnitVectors(t2,t3.copy(tg).sub(A).normalize());
   W[a].premultiply(qA).premultiply(q2);W[b].premultiply(qB).premultiply(q2);P[b].copy(t1.applyQuaternion(q2)).add(A);P[c].copy(e.applyQuaternion(q2)).add(P[b]);
   if(keep)W[c].copy(q3);else W[c].premultiply(qB).premultiply(q2)}
  end(l){const r=l[0]=='R'?1:0;if(l[1]=='H'){const i=HA+r*R_;return V().copy(this.fist[r]).applyQuaternion(this.W[i]).add(this.pos[i])}const i=FO+r*R_;return V().copy(this.pos[i]).lerp(this.pos[BA+r*R_],.55)}
@@ -97,27 +98,27 @@ export class Kaempfer{
   // Treffer: die Schlagfläche der Waffe trifft genau den Zielpunkt (Bahn wird um den Unterschied gebogen)
   if(att&&this.aim){const kk=c.bahn.find(x=>x[0]==1);if(kk){const g1=L2W(V(...(kk[1]||S.g)),V()).add(Sh),d1=L2W(V(...(kk[2]||S.gd)),V()).normalize(),cv=V().copy(this.aim).sub(g1.addScaledVector(d1,S.sw));if(cv.length()>.38)cv.setLength(.38);G.addScaledVector(cv,ss(.4,1,u)*(1-ss(1.12,1.55,u)))}}
   const wt=this.gw,gr=fw[rm].userData.griff,h=HA+rm*R_,la=LA+rm*R_;
-  const pole=V().copy(Sh).addScaledVector(t1.set(0,0,zs),.35).addScaledVector(t2.set(s,0,0),.1+.3*ss(0,.35,this.gL.y)).add(t3.set(0,-.5+.9*ss(0,.35,this.gL.y),0));
+  const pole=s15.copy(Sh).addScaledVector(t1.set(0,0,zs),.35).addScaledVector(t2.set(s,0,0),.1+.3*ss(0,.35,this.gL.y)).add(t3.set(0,-.5+.9*ss(0,.35,this.gL.y),0));
   this.greif(ua,la,h,gr,G,D,pole,wt);
   const len=(WAFFEN[this.waffe]||{}).len||.5,sw=S.sw;this.wseg=[V().copy(G).addScaledVector(D,sw*.45),V().copy(G).addScaledVector(D,Math.min(len,sw*1.15))];
   let mask=1<<rm;
-  if(this.zw2>.02){const ro=1-rm,go=fw[ro].userData.griff,G2=V().copy(G).addScaledVector(D,end?end:-zw),po=V().copy(P[uo]).addScaledVector(t1.set(0,0,-zs),.3).add(t2.set(0,-.5,0));
+  if(this.zw2>.02){const ro=1-rm,go=fw[ro].userData.griff,G2=s3.copy(G).addScaledVector(D,end?end:-zw),po=s4.copy(P[uo]).addScaledVector(t1.set(0,0,-zs),.3).add(t2.set(0,-.5,0));
    this.greif(uo,LA+ro*R_,HA+ro*R_,go,G2,D,po,wt*this.zw2);mask|=1<<ro}
   return mask}
  // Hand mit Waffe an Griffpunkt G, Waffe zeigt nach D: Handdrehung aus Unterarm und Waffe, Arm per IK mit Ellbogen zum Pol
  greif(a,b,h,gr,G,D,pole,wt){const P=this.pos,W=this.W;
   for(let it=0;it<2;it++){t1.copy(P[h]).sub(P[b]).normalize();const n=t2.copy(t1).addScaledVector(D,-t1.dot(D));if(n.lengthSq()<1e-4)n.set(0,1,0).addScaledVector(D,-D.y);n.normalize();
-   const aL=t3.copy(gr.a).addScaledVector(gr.b,-gr.a.dot(gr.b)).normalize();m1.makeBasis(gr.b,aL,V().crossVectors(gr.b,aL));const m2=new T.Matrix4().makeBasis(D,n,V().crossVectors(D,n));
-   const qh=Q().setFromRotationMatrix(m2.multiply(m1.transpose()));const tg=V().copy(G).sub(V().copy(gr.G).applyQuaternion(qh)).lerp(P[h],1-wt);
+   const aL=t3.copy(gr.a).addScaledVector(gr.b,-gr.a.dot(gr.b)).normalize();m1.makeBasis(gr.b,aL,s5.crossVectors(gr.b,aL));const m2=sm2.makeBasis(D,n,s6.crossVectors(D,n));
+   const qh=sq3.setFromRotationMatrix(m2.multiply(m1.transpose()));const tg=s7.copy(G).sub(s8.copy(gr.G).applyQuaternion(qh)).lerp(P[h],1-wt);
    this.ikPole(a,b,h,tg,pole);if(it==1){W[h].slerp(qh,wt)}}
   // Unterarm dreht die Hälfte der Handdrehung mit (sonst verdreht sich das Handgelenk)
-  const rel=Q().copy(W[b]).invert().multiply(W[h]),ax=t1.copy(this.off[h]).normalize(),pr=ax.dot(t2.set(rel.x,rel.y,rel.z)),tw=2*Math.atan2(pr,rel.w),an=((tw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+  const rel=sq4.copy(W[b]).invert().multiply(W[h]),ax=t1.copy(this.off[h]).normalize(),pr=ax.dot(t2.set(rel.x,rel.y,rel.z)),tw=2*Math.atan2(pr,rel.w),an=((tw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
   const axW=t3.copy(P[h]).sub(P[b]).normalize();q1.setFromAxisAngle(axW,an*.5);W[b].premultiply(q1)}
  // Zwei-Knochen-IK mit Ellbogen-Richtung (Pol); Drehung der Knochen um sich selbst bleibt
- ikPole(a,b,c,tg,pole){const P=this.pos,W=this.W,A_=P[a],l1=A_.distanceTo(P[b]),l2=P[b].distanceTo(P[c]),dv=V().copy(tg).sub(A_),D=clamp(dv.length(),Math.abs(l1-l2)+.02,(l1+l2)*.999);dv.normalize();
-  const ca=clamp((l1*l1+D*D-l2*l2)/(2*l1*D),-1,1),pp=V().copy(pole).sub(A_);pp.addScaledVector(dv,-pp.dot(dv));if(pp.lengthSq()<1e-6)pp.copy(P[b]).sub(A_).addScaledVector(dv,-V().copy(P[b]).sub(A_).dot(dv));pp.normalize();
-  const E=V().copy(A_).addScaledVector(dv,l1*ca).addScaledVector(pp,l1*Math.sqrt(1-ca*ca)),Tg=V().copy(A_).addScaledVector(dv,D);
-  q1.setFromUnitVectors(t1.copy(P[b]).sub(A_).normalize(),t2.copy(E).sub(A_).normalize());const ce=V().copy(P[c]).sub(P[b]).applyQuaternion(q1);W[a].premultiply(q1);W[b].premultiply(q1);W[c].premultiply(q1);P[b].copy(E);
+ ikPole(a,b,c,tg,pole){const P=this.pos,W=this.W,A_=P[a],l1=A_.distanceTo(P[b]),l2=P[b].distanceTo(P[c]),dv=s9.copy(tg).sub(A_),D=clamp(dv.length(),Math.abs(l1-l2)+.02,(l1+l2)*.999);dv.normalize();
+  const ca=clamp((l1*l1+D*D-l2*l2)/(2*l1*D),-1,1),pp=s10.copy(pole).sub(A_);pp.addScaledVector(dv,-pp.dot(dv));if(pp.lengthSq()<1e-6)pp.copy(P[b]).sub(A_).addScaledVector(dv,-s11.copy(P[b]).sub(A_).dot(dv));pp.normalize();
+  const E=s12.copy(A_).addScaledVector(dv,l1*ca).addScaledVector(pp,l1*Math.sqrt(1-ca*ca)),Tg=s13.copy(A_).addScaledVector(dv,D);
+  q1.setFromUnitVectors(t1.copy(P[b]).sub(A_).normalize(),t2.copy(E).sub(A_).normalize());const ce=s14.copy(P[c]).sub(P[b]).applyQuaternion(q1);W[a].premultiply(q1);W[b].premultiply(q1);W[c].premultiply(q1);P[b].copy(E);
   q2.setFromUnitVectors(ce.normalize(),t2.copy(Tg).sub(E).normalize());W[b].premultiply(q2);W[c].premultiply(q2);P[c].copy(Tg)}
  write(){const f=this.f;for(let i=0;i<22;i++){const p=this.par[i];f.bones[i].quaternion.copy(p<0?this.W[0]:q1.copy(this.W[p]).invert().multiply(this.W[i]))}f.bones[0].position.copy(this.pos[0]);
   f.root.updateMatrixWorld(true)}
