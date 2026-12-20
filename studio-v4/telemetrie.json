@@ -28,13 +28,13 @@
     "runId": "50634505577-1",
     "taskId": "tattoo-haut",
     "role": "3D-Figur / Tattoo",
-    "phase": "Qualitätssicherung",
+    "phase": "Job beendet",
     "startedAt": "2026-12-20T14:00:24.141Z",
-    "active": true,
+    "active": false,
     "provider": "Gemini",
     "model": "gemini-3.1-flash-lite",
-    "updatedAt": "2026-12-20T14:00:46.347Z",
-    "detail": "Antwort empfangen"
+    "updatedAt": "2026-12-20T14:00:47.628Z",
+    "detail": "Bearbeitung abgeschlossen; Veröffentlichung auf studio-dev folgt."
   },
   "events": [
     "50628342667-1:1",
@@ -52,6 +52,7 @@
     "50634505577-1:8",
     "50634505577-1:9",
     "50634505577-1:10",
-    "50634505577-1:11"
+    "50634505577-1:11",
+    "50634505577-1:12"
   ]
 }
