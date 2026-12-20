@@ -1,0 +1,45 @@
+name: Studio Entwicklung
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: fighting-underground-studio-dev
+  cancel-in-progress: false
+jobs:
+  entwickeln:
+    if: github.event_name == 'workflow_dispatch' || vars.STUDIO_AUTOMATIK == 'ON'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: studio-dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Aufgaben und Dateien prüfen (ohne API)
+        run: node studio-v4/entwickler.cjs --check
+      - name: Eine Aufgabe ausführen (zwei KI-Rollen, höchstens acht Versuche)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STUDIO_FREE_PROVIDERS: ${{ vars.STUDIO_FREE_PROVIDERS }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: node studio-v4/entwickler.cjs
+      - name: Nur Entwicklungsversion speichern
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = studio-dev
+          git diff --check
+          if git diff --quiet; then echo 'Keine neue Änderung.'; exit 0; fi
+          for file in $(git diff --name-only); do
+            case "$file" in js/mensch.js|js/robe.js|js/koerper-realismus.js|js/figur.js|js/passform.js|js/kante.js|js/feder.js|js/tattoo.js|js/frisur.js|studio-v4/aufgaben.json) git add -- "$file";; *) echo 'Unerlaubte Datei geändert'; exit 1;; esac
+          done
+          git config user.name 'Fighting Underground Studio'
+          git config user.email 'studio-bot@users.noreply.github.com'
+          git commit -m 'Studio: Entwicklungsvorschlag oder Prüfbedarf (visueller Test offen)'
+          git push origin HEAD:refs/heads/studio-dev
