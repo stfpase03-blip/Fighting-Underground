@@ -157,7 +157,36 @@
     ],
     "id": "e27b9461-05c0-59a0-aec4-623f266587ed",
     "summary": "Die Boxrobe soll über der Hose liegen, nicht durch sie hindurchgehen. Die Robe soll lockerer sitzen und der V-Ausschnitt kleiner werden.",
-    "status": "pending",
-    "createdAt": "2026-12-20T15:19:13Z"
+    "status": "proposed",
+    "createdAt": "2026-12-20T15:19:13Z",
+    "collaboration": [
+      "Nora hat einen validierten Patch an Ella übergeben",
+      "Ella: Code-Review bestanden; echter Spieltest offen"
+    ],
+    "developerName": "Nora",
+    "developer": "Gemini / gemini-3.5-flash-lite",
+    "reviewerName": "Ella",
+    "reviewer": "Gemini / gemini-3.1-flash-lite",
+    "validation": "JavaScript-Syntax + KI-Code-Review; Grafik und Spiel nicht getestet.",
+    "result": "Boxrobe in mensch.js und robe.js angepasst: Schmalerer V-Ausschnitt, lockerer sitzender Stoff, Mantel saumüberlappend über der Hose statt Durchdringung.",
+    "updatedAt": "2026-12-20T21:04:36.172Z"
+  },
+  {
+    "role": "CEO / Planung",
+    "files": [],
+    "writeFiles": [],
+    "manual": true,
+    "id": "7c777b45-3ac8-55e5-b62d-97cf897215b3",
+    "summary": "Ella (Qualitätssicherung) soll einen kurzen Prüfplan für die freigegebene Handy-Spielversion erstellen: Mehrfinger-Steuerung, Pause und App-Wechsel, Startfehler bei fehlendem WebGL, Grafikverlust während eines Kampfes, Ladezeit und Offline-Verhalten. Nur tatsächlich ausgeführte Tests als bestanden melden. Keine parallelen Änderungen an spiel.js, steuerung.js, menue.js oder index.html; keine bezahlten Dienste. Echte Gerätetests bleiben bei Stefan.",
+    "status": "review-needed",
+    "createdAt": "2026-12-20T20:14:55Z",
+    "assignment": {
+      "by": "Leonie",
+      "mode": "automatic",
+      "staff": "Leonie – Planung",
+      "reason": "Mehrere Fachbereiche erkannt – erst eingrenzen"
+    },
+    "planningOnly": true,
+    "validation": "Planungsauftrag: noch keine automatisch freigegebenen Quelldateien. Aufgabe muss eingegrenzt werden."
   }
 ]

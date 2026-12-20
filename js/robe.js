@@ -24,7 +24,7 @@ function geometry(base){const p=[],t=[],uv=[],aux=[],buv=[],ji=[],jw=[],jg=base.
  return {put,strip,result};
 }
 export function robePieces(base,J,ix,waist,body,trousers=[],AW=null){
- const C=J[ix.pelvis],knee=(J[ix.calf_l][1]+J[ix.calf_r][1])/2,hem=Math.max(knee+.065,waist-.42),len=clamp(waist-hem,.20,.43);
+ const C=J[ix.pelvis],knee=(J[ix.calf_l][1]+J[ix.calf_r][1])/2,hem=Math.max(knee+.08,waist-.45),len=clamp(waist-hem,.24,.48);
  const upper=cloud(base.p,C,[...new Set(base.t)].filter(i=>armWeight(base,i,ix)<.35)),lower=[...cloud(body,C,AW?Array.from({length:AW.length},(_,i)=>i).filter(i=>AW[i]<.35):null),...trousers.flatMap(p=>cloud(p,C))].filter(q=>q.y<waist+.04&&q.y>waist-len-.05);
  let band=upper.filter(q=>Math.abs(q.y-waist)<.055);if(!band.length)band=upper;
  if(!band.length)throw Error('Boxrobe: Oberteil besitzt keine aktiven Punkte');
@@ -36,9 +36,9 @@ export function robePieces(base,J,ix,waist,body,trousers=[],AW=null){
  let prev;
  for(let k=0;k<=rows;k++){const s=k/rows,row=[],y=waist-.007-len*s,gap=.055+.32*smooth(s),mix=smooth(s)*.86;
   for(let j=0;j<=N;j++){const a=gap+(TAU-2*gap)*j/N,side=smooth((Math.sin(a)+.40)/.8);
-   const clear=radial(lower,a,y,.039,.19)+.022;
-   const fold=(.0035+.006*s)*(.5+.5*Math.cos(a*11+s*1.3));
-   const r=Math.max(R(a)+.004+s*.014, R(a)+.004+(clear-R(a)-.004)*smooth(s*3))+fold*s;
+   const clear=radial(lower,a,y,.045,.21)+.032;
+   const fold=(.005+.008*s)*(.5+.5*Math.cos(a*11+s*1.3));
+   const r=Math.max(R(a)+.012+s*.02, R(a)+.012+(clear-R(a)-.012)*smooth(s*2.5))+fold*s;
    const custom={mix,bones:[[ix.pelvis,1-.80],[ix.thigh_l,.80*side],[ix.thigh_r,.80*(1-side)]]};
    row.push(mantle.put(C[0]+Math.sin(a)*r,y,C[2]+Math.cos(a)*r,j/N,s*len,[.22+s*len,Math.min((1-s)*len,Math.min(j,N-j)*.012)],sample(a),custom));
   }if(prev)mantle.strip(prev,row);prev=row;
