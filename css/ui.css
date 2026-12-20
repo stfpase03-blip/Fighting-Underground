@@ -228,3 +228,267 @@ html body #ed input[type=range]{accent-color:var(--or)}html body #ed input[type=
 .kwa div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .kwa button{min-height:40px;padding:2px 16px 0;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid rgba(24,28,36,.1);color:#181c24;font:600 19px Teko,sans-serif;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 4px 12px rgba(24,28,36,.12)}
 .kwa button[aria-pressed=true]{background:#ff5e1a;border-color:#ff5e1a;color:#fff;box-shadow:0 6px 16px rgba(255,94,26,.35)}
+
+/* FIGHTING UNDERGROUND – UI REDESIGN V1 */
+
+:root {
+  --gl: #f7f8fa;
+  --gl2: #ffffff;
+  --ink: #171a20;
+  --ink2: #626975;
+  --or: #b43b32;
+  --or2: #d65b50;
+  --bl: #52657d;
+  --sch: 0 6px 20px #00000014;
+}
+
+html body #menu.mnu {
+  background: linear-gradient(90deg,
+    #e9edf4 0%,
+    #e9edf4e8 38%,
+    #e9edf440 70%,
+    transparent 100%);
+}
+
+html body .tile {
+  border-radius: 16px;
+  background: #f7f8fa;
+  border: 1px solid #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--sch);
+}
+
+html body .tile .art {
+  opacity: .65;
+}
+
+html body .tile.big {
+  background: linear-gradient(145deg,
+    #353d49, #181c24);
+}
+
+html body .tile.big::after {
+  background: linear-gradient(0deg,
+    #181c24f5, transparent 90%);
+}
+
+html body .tile.big .go {
+  background: #ffffff;
+  color: #181c24;
+  border-radius: 10px;
+}
+
+html body .tile:hover {
+  border-color: #52657d;
+  box-shadow: 0 8px 24px #00000020;
+}
+
+
+/* UI V2 - Mobile First */
+
+#menu.mnu .tile:not(.big) {
+  background: #f7f8fa;
+  border: 1px solid #d5d9df;
+  border-radius: 12px;
+}
+
+#menu.mnu .tile:not(.big)::after {
+  background: none;
+}
+
+#menu.mnu .tile:not(.big) .art {
+  opacity: .22;
+}
+
+#menu.mnu .tile:not(.big) b {
+  color: #171a20;
+}
+
+#menu.mnu .tile:not(.big) span {
+  color: #626975;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #menu.mnu .grid {
+    gap: 7px;
+    max-height: 65dvh;
+  }
+
+  #menu.mnu .tile {
+    min-height: 0;
+    padding: 8px;
+    border-radius: 10px;
+  }
+
+  #menu.mnu .tile b {
+    font-size: clamp(14px, 3.8vh, 22px);
+  }
+
+  #menu.mnu .ib {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+
+/* UI V2 - Mobile First */
+
+#menu.mnu .tile:not(.big) {
+  background: #f7f8fa;
+  border: 1px solid #d5d9df;
+  border-radius: 12px;
+}
+
+#menu.mnu .tile:not(.big)::after {
+  background: none;
+}
+
+#menu.mnu .tile:not(.big) .art {
+  opacity: .22;
+}
+
+#menu.mnu .tile:not(.big) b {
+  color: #171a20;
+}
+
+#menu.mnu .tile:not(.big) span {
+  color: #626975;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #menu.mnu .grid {
+    gap: 7px;
+    max-height: 65dvh;
+  }
+
+  #menu.mnu .tile {
+    min-height: 0;
+    padding: 8px;
+    border-radius: 10px;
+  }
+
+  #menu.mnu .tile b {
+    font-size: clamp(14px, 3.8vh, 22px);
+  }
+
+  #menu.mnu .ib {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+
+/* UI V2 - Mobile First */
+
+#menu.mnu .tile:not(.big) {
+  background: #f7f8fa;
+  border: 1px solid #d5d9df;
+  border-radius: 12px;
+}
+
+#menu.mnu .tile:not(.big)::after {
+  background: none;
+}
+
+#menu.mnu .tile:not(.big) .art {
+  opacity: .22;
+}
+
+#menu.mnu .tile:not(.big) b {
+  color: #171a20;
+}
+
+#menu.mnu .tile:not(.big) span {
+  color: #626975;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #menu.mnu .grid {
+    gap: 7px;
+    max-height: 65dvh;
+  }
+
+  #menu.mnu .tile {
+    min-height: 0;
+    padding: 8px;
+    border-radius: 10px;
+  }
+
+  #menu.mnu .tile b {
+    font-size: clamp(14px, 3.8vh, 22px);
+  }
+
+  #menu.mnu .ib {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+
+/* UI V3 - MAIN MENU */
+
+html body #menu.mnu {
+  background: linear-gradient(90deg,
+    #e9edf4 0%,
+    #e9edf4ed 35%,
+    #e9edf470 60%,
+    transparent 78%);
+}
+
+html body #menu .tile:not(.big) {
+  background: #f7f8fa;
+  border: 1px solid #d5d9df;
+  border-radius: 8px;
+  box-shadow: 0 3px 12px #00000012;
+}
+
+html body #menu .tile:not(.big)::after {
+  background: none;
+}
+
+html body #menu .tile:not(.big) .art {
+  opacity: .14;
+}
+
+html body #menu .tile.big {
+  border-radius: 10px;
+  border-top: 3px solid #b43b32;
+}
+
+html body #menu .tile.big b {
+  font-size: clamp(24px, 7vmin, 52px);
+  line-height: .98;
+  max-width: 100%;
+}
+
+html body #menu .tile.big .go {
+  background: #b43b32;
+  color: #ffffff;
+  border-radius: 6px;
+}
+
+@media (orientation: landscape) {
+  html body #menu .grid {
+    width: 68%;
+    gap: 8px;
+  }
+
+  html body #menu .tile:not(.big) span {
+    display: none;
+  }
+
+  html body #menu .tile:not(.big) b {
+    font-size: clamp(13px, 4.5vmin, 28px);
+    line-height: 1.05;
+  }
+
+  html body #menu .tile:not(.big) {
+    padding: 10px;
+  }
+}
+
+
+#menu.mnu .tile:not(.big){background:#f7f8fa!important;}
+#menu.mnu .tile:not(.big)::after{background:none!important;}
+#menu.mnu .tile:not(.big) .art{opacity:.18!important;}

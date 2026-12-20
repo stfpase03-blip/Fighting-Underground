@@ -11,7 +11,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Teko:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/ui.css?v=20261220-1">
 <style>
 :root{color-scheme:dark;--bone:#efe6d8;--red:#b3261e;--soot:#0c0d10;--dim:#b5aa9b}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -22,8 +22,38 @@ html,body{height:100%;overflow:hidden;background:var(--soot);color:var(--bone);f
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-</head>
+<style>html,body,#c,#menu.mnu,#vg{height:100dvh;width:100dvw;}</style><style>
+#rotate-screen{display:none}
+@media (orientation:portrait){
+#rotate-screen{
+position:fixed;
+inset:0;
+z-index:2147483647;
+background:#0c0d10;
+color:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+gap:16px;
+touch-action:none;
+}
+}
+</style></head>
 <body>
+<div id="rotate-screen">
+<div style="font-size:64px">&#8635;</div>
+<h1>FIGHTING UNDERGROUND</h1>
+<p>Bitte drehe dein Handy ins Querformat.</p>
+</div>
+<script>
+async function lockLandscape(){
+try{await screen.orientation.lock("landscape")}catch(e){}
+}
+window.addEventListener("load",lockLandscape);
+document.addEventListener("pointerdown",lockLandscape,{once:true});
+</script>
 <canvas id="c"></canvas><div id="vg"></div>
 <style>
 #hud{position:fixed;left:0;right:0;top:0;padding:10px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr 58px 1fr;gap:8px;align-items:start;pointer-events:none;text-shadow:0 1px 4px #000}

@@ -9,7 +9,7 @@ function update(dt){W.time+=dt;G.t+=dt;if(G.stop>0&&!E.stop&&G.mode!='ko'&&G.mod
  if(G.mode=='intro'&&G.t>1.25){G.mode='fight';msg('Kampf!');snd.clang(1);W.P2.th=.5}
  if(G.mode=='ko'){if(G.t>1.1)G.slow=Math.min(1,G.slow+dt*1.5);const w=G.win;if(G.t>2.1&&w.st!='win'&&!w.busy&&!w.rag)w.go('win','win',.5);if(G.t>5)roundEnd()}
  camera(dt);if(G.mode=='fight'||G.mode=='ko'||G.mode=='intro')hud()}
-let qual=1,lw=0,lh=0,lq=0;function size(){const d=Math.min(devicePixelRatio||1,QS[E.q].pr)*qual;if(innerWidth!=lw||innerHeight!=lh||d!=lq){lw=innerWidth;lh=innerHeight;lq=d;R.setPixelRatio(d);R.setSize(lw,lh,false)}}
+let qual=1,lw=0,lh=0,lq=0;function size(){const d=Math.min(devicePixelRatio||1,QS[E.q].pr)*qual;if(R.domElement.clientWidth!=lw||R.domElement.clientHeight!=lh||d!=lq){lw=R.domElement.clientWidth;lh=R.domElement.clientHeight;lq=d;R.setPixelRatio(d);R.setSize(lw,lh,false)}}
 // versteckte FPS-Anzeige: Adresse mit #fps oder mit 3 Fingern tippen (an/aus, wird gemerkt)
 let FPS=null;const fpsAn=a=>{localStorage.setItem('fu-fps',a?1:0);if(a&&!FPS){FPS=document.createElement('div');FPS.style.cssText='position:fixed;left:6px;top:6px;z-index:99;font:12px monospace;color:#0f0;background:#0008;padding:2px 5px;pointer-events:none';document.body.appendChild(FPS)}else if(!a&&FPS){FPS.remove();FPS=null}};
 if(location.hash=='#fps')localStorage.setItem('fu-fps',1);addEventListener('load',()=>fpsAn(localStorage.getItem('fu-fps')=='1'));addEventListener('touchstart',e=>{if(e.touches.length==3)fpsAn(!FPS)},{passive:true});
