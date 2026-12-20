@@ -34,11 +34,35 @@ jobs:
           INBOX='studio-v4/eingang.json'
           QUEUE='studio-v4/aufgaben.json'
           TELEM='studio-v4/telemetrie.json'
-          AREAS={'kleidung':'robe','körper':'body','tattoo':'tattoo','tattoos':'tattoo','haare':'hair','kampf':'combat','planung':'plan'}
+          AREAS={'kleidung':'robe','körper':'body','tattoo':'tattoo','tattoos':'tattoo','haare':'hair','kampf':'combat','planung':'plan','menü':'ui','sound':'sound','ausrüstung':'equipment','qualität':'qa'}
+          STAFF={'robe':'Nora – Kleidung','body':'Milo – Körper','tattoo':'Samir – Tattoos','hair':'Juna – Haare','combat':'Kian – Kampf','ui':'Tessa – Menü','sound':'Romy – Sound','equipment':'Oskar – Ausrüstung','qa':'Ella – Qualität','plan':'Leonie – Planung'}
           NAMES={'robe-v':'Boxrobe: kleinere V-Öffnung','koerper-kanten':'Körper und Gesichter','tattoo-haut':'Realistische Tattoo-Tinte','tattoo-motive':'Tattoo-Motive','kleidung-shirt':'T-Shirt: lockerer Stoff','kleidung-shorts':'Shorts: Passform','haar-qualitaet':'Haare: Material und Form','kampf-qa':'Kampf- und Animationsfehler'}
-          STAT={'pending':'⚪ Offen','proposed':'🟡 Vorschlag gespeichert','review-needed':'🟠 Manuelle Prüfung nötig'}
+          STAT={'pending':'⚪ Offen','proposed':'🟡 Vorschlag gespeichert','review-needed':'🟠 Nacharbeit / Planung nötig'}
           SECRET=re.compile(r'(?:AIza[\w-]{25,}|sk-[\w-]{16,}|gsk_[\w-]{16,}|gh[pousr]_[\w-]{16,}|github_pat_[\w-]{16,})',re.I)
-          CMD=re.compile(r'^Auftrag:\s*(Kleidung|Körper|Tattoos?|Haare|Kampf|Planung)\s*[-–—:|]\s*(.+)$',re.I|re.S)
+          CMD=re.compile(r'^Auftrag:\s*(Kleidung|Körper|Tattoos?|Haare|Kampf|Planung|Menü|Sound|Ausrüstung|Qualität)\s*[-–—:|]\s*(.+)$',re.I|re.S)
+          FREE_CMD=re.compile(r'^(CEO|Feedback|Auftrag):\s*(.+)$',re.I|re.S)
+          PATTERNS={
+           'robe':r'\b(?:kleid\w*|(?:box|kampf|bade)?robe\w*|shirt\w*|t-shirt\w*|hose\w*|shorts?\w*|stoff\w*|gürtel\w*|saum\w*|kragen\w*|ausschnitt\w*|handschuh\w*|schuh\w*)\b',
+           'tattoo':r'\b(?:tattoo\w*|tätow\w*|tinte\w*|tattoo-motiv\w*)\b',
+           'hair':r'\b(?:haar\w*|frisur\w*|bart\w*|haarschnitt\w*)\b',
+           'body':r'\b(?:körper\w*|gesicht\w*|muskul\w*|muskel\w*|anatom\w*|proportion\w*|nase\w*|augen\w*|kopf\w*|hautton\w*|haut\w*|figur\w*)\b',
+           'combat':r'\b(?:kampf\w*|animation\w*|treffer\w*|gegner\w*|schlag\w*|schläg\w*|tritt\w*|tritte\w*|blocken\w*|deckung\w*|ragdoll\w*|bewegung\w*)\b',
+           'ui':r'\b(?:menü\w*|menu\w*|knopf\w*|button\w*|bedien\w*|anzeige\w*|bildschirm\w*|touch\w*|schrift\w*|hud\w*|interface\w*|editor\w*)\b',
+           'sound':r'\b(?:sound\w*|musik\w*|geräusch\w*|lautstärk\w*|audio\w*|klang\w*|toneffekt\w*|töne\w*)\b',
+           'equipment':r'\b(?:waffen?\w*|ausrüstung\w*|kampfstil\w*|kampfstile\w*)\b',
+           'qa':r'\b(?:qualitätssicherung\w*|spieltest\w*|testbericht\w*|absturz\w*|crash\w*)\b'}
+          def assign(summary):
+           # Deterministic owner-task routing. No paid/free AI API call or command execution.
+           hits={a for a,pattern in PATTERNS.items() if re.search(pattern,summary,re.I)}
+           # Tattoos and hair commonly mention skin/head; garment feedback commonly mentions bodies or movement.
+           if hits & {'tattoo','hair','robe'}:
+            if 'body' in hits and not re.search(r'\b(?:gesicht\w*|anatom\w*|muskel\w*|proportion\w*)\b',summary,re.I):hits.remove('body')
+            if 'combat' in hits and not re.search(r'\b(?:kampf\w*|schlag\w*|treffer\w*|gegner\w*|ragdoll\w*|tritt\w*)\b',summary,re.I):hits.remove('combat')
+            if 'ui' in hits and not re.search(r'\b(?:menü\w*|menu\w*|button\w*|knopf\w*|hud\w*|bedien\w*)\b',summary,re.I):hits.remove('ui')
+           if hits=={'equipment','combat'} and not re.search(r'\b(?:schlag\w*|treffer\w*|gegner\w*|ragdoll\w*|tritt\w*)\b',summary,re.I):hits.remove('combat')
+           if len(hits)==1:
+            area=next(iter(hits));return area,'Fachbereich aus dem Auftrag erkannt'
+           return 'plan',('Mehrere Fachbereiche erkannt – erst eingrenzen' if hits else 'Fachbereich unklar – erst eingrenzen')
           class HttpError(Exception):
            def __init__(self,status): super().__init__('GitHub HTTP '+str(status)); self.status=status
           def api(method,path,body=None):
@@ -58,16 +82,24 @@ jobs:
            for c in comments:
             if c.get('user',{}).get('login','').lower()!=OWNER or c.get('author_association')!='OWNER':continue
             b=c.get('body') or ''
-            if not b.strip().lower().startswith('auftrag:'):continue
+            if not re.match(r'^(?:Auftrag|CEO|Feedback):',b.strip(),re.I):continue
             cid=c.get('id')
             if not isinstance(cid,int) or cid in seen:continue
             seen.add(cid)
             m=CMD.fullmatch(b.strip())
-            if not m or not 5<=len(m.group(2).strip())<=700 or SECRET.search(b):
+            free=FREE_CMD.fullmatch(b.strip())
+            if not free or SECRET.search(b):
              invalid.append(cid);continue
-            # The existing studio treats this field as a task description, not shell code.
+            summary=(m.group(2) if m else free.group(2)).strip()
+            if not 5<=len(summary)<=700:
+             invalid.append(cid);continue
+            if m:
+             area=AREAS[m.group(1).lower()];reason='Fachbereich von Stefan angegeben';mode='explicit'
+            else:
+             area,reason=assign(summary);mode='automatic'
+            # Only owner-authored task descriptions. Deterministic IDs avoid duplicate imports.
             ident=str(uuid.uuid5(uuid.NAMESPACE_URL,f'https://github.com/{REPO}/issues/{ISSUE}#issuecomment-{cid}'))
-            tasks.append({'id':ident,'area':AREAS[m.group(1).lower()],'summary':m.group(2).strip(),'createdAt':c.get('created_at','')})
+            tasks.append({'id':ident,'area':area,'summary':summary,'createdAt':c.get('created_at',''),'assignment':{'by':'Leonie','mode':mode,'reason':reason,'staff':STAFF[area]}})
            return tasks,invalid
           def read_comments():
            out=[]
@@ -106,7 +138,7 @@ jobs:
            current=tele.get('current') or {}
            counts={s:sum(t.get('status')==s for t in queue) for s in STAT}
            lines=['## Aufgaben und Fortschritt','',
-           f"**{counts['proposed']} Vorschläge · {counts['review-needed']} Prüfung nötig · {counts['pending']+len(pending)} offen**",'',
+           f"**{counts['proposed']} Vorschläge · {counts['review-needed']} Nacharbeit / Planung nötig · {counts['pending']+len(pending)} offen**",'',
            'Vorschläge liegen nur in der Entwicklungsversion. Erst nach echtem Spieltest und Freigabe werden sie übernommen.','']
            if current:
             active=current.get('active') is True
@@ -116,9 +148,10 @@ jobs:
            for t in queue:
             ident=t.get('id','')
             title=NAMES.get(ident) or esc(t.get('summary','Auftrag'))
-            lines.append(f"| {title} | {esc(t.get('role',''))} | {STAT.get(t.get('status'),'⚪ Status unbekannt')} |")
+            a=t.get('assignment') or {};name=a.get('staff') or t.get('role','');status='🟠 Planung nötig' if t.get('planningOnly') else STAT.get(t.get('status'),'⚪ Status unbekannt')
+            lines.append(f"| {title} | {esc(name)} | {status} |")
            for t in pending:
-            lines.append(f"| {esc(t.get('summary','Auftrag'))} | {esc(t.get('area',''))} | ⚪ Eingereicht, wartet auf Studio |")
+            a=t.get('assignment') or {};name=a.get('staff') or STAFF.get(t.get('area'),t.get('area',''));lines.append(f"| {esc(t.get('summary','Auftrag'))} | {esc(name)} | ⚪ Eingereicht, wartet auf Studio |")
            totals=tele.get('totals',{})
            numeric=lambda v: v if type(v) is int and v>=0 else 0
            lines+=['','## KI-Verbrauch','',
@@ -128,14 +161,15 @@ jobs:
            if run:
             lines.append('Letzter abgeschlossener Studio-Lauf: '+esc(run.get('conclusion','unbekannt'))+'.')
            lines+=['','## Neue Aufgabe geben',
-           'Unten auf **Kommentieren** tippen und zum Beispiel schreiben:','',
-           '`Auftrag: Kleidung – Die Robe soll lockerer fallen.`','',
-           'Bereiche: Kleidung, Körper, Tattoos, Haare, Kampf, Planung. Nur Kommentare des Kontoinhabers werden übernommen. Pro Auftrag 5–700 Zeichen. Planung braucht manuelle Prüfung.',
+           'Im Pixel-Büro auf **Leonie (CEO)** tippen oder hier auf **Kommentieren** und einfach beschreiben, was dich stört:','',
+           '`CEO: Die Boxrobe sitzt zu eng.`','',
+           'Leonie ordnet Feedback kostenlos anhand der Aufgabenbeschreibung einem Fachbereich zu. Unklare oder mehrere Fachbereiche bleiben bei der Planung. Wer den Bereich selbst angeben möchte, kann weiterhin das bisherige Format verwenden.','',
+           'Nur Kommentare des Kontoinhabers mit CEO:, Feedback: oder Auftrag: werden übernommen. Pro Auftrag 5–700 Zeichen. Menü, Sound, Ausrüstung, QA und Planung brauchen bei neuen Aufgaben zunächst eine manuelle Eingrenzung.',
            'Keine privaten Daten oder Zugangsschlüssel: Dieses Repository und seine Kommentare sind öffentlich.','']
            if invalid:
             lines+=['Nicht übernommene Aufträge (Format oder Inhalt prüfen): '+', '.join(f'[#Kommentar {x}](https://github.com/{REPO}/issues/{ISSUE}#issuecomment-{x})' for x in invalid[-10:]),'']
            lines+=['## Schnellzugriff','',
-           '- [Pixel-Büro öffnen](https://stfpase03-blip.github.io/Fighting-Underground/studio-buero/)',
+           '- [Pixel-Büro öffnen](https://stfpase03-blip.github.io/Fighting-Underground/studio-buero/) – Mitarbeiter antippen, Testpaket öffnen, prüfen und entscheiden.',
            '- [Aktuelle Arbeitsläufe](https://github.com/'+REPO+'/actions/workflows/studio-entwicklung.yml)',
            '- [Entwicklungsdateien (Quellcode)](https://github.com/'+REPO+'/tree/studio-dev)',
            '- [Offizielle Spielversion spielen](https://stfpase03-blip.github.io/Fighting-Underground/)',
