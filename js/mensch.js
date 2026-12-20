@@ -46,7 +46,7 @@ const FIT={boxer:{s:.85,min:.003,it:12},mma:{s:.7,min:.0025,it:10,taut:1},jogger
 const sms=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 // Teile ohne Kantenpflege (Schuhe, Hände, Gürtel, Bänder) und Abstand, ab dem die Haut unter dem Stoff weg darf
 // Krägen: t Art, h Höhe am Hals, l Länge (Rundbund), w Breite (Revers), v = V-Ausschnitt reicht tiefer, d Dicke
-const KRAGEN={shirt:{t:'rund',h:.03,l:.016},langarm:{t:'rund',h:.03,l:.016},crop:{t:'rund',h:.03,l:.016},tjacke:{t:'steh',h:.05},tjacke_o:{t:'steh',h:.05},leder:{t:'steh',h:.032,d:.004,g:.008},weste:{t:'steh',h:.032,d:.004,g:.008},gijacke:{t:'revers',w:.05,v:.3},robe:{t:'revers',w:.085,v:.4}},
+const KRAGEN={shirt:{t:'rund',h:.03,l:.016},langarm:{t:'rund',h:.03,l:.016},crop:{t:'rund',h:.03,l:.016},tjacke:{t:'steh',h:.05},tjacke_o:{t:'steh',h:.05},leder:{t:'steh',h:.032,d:.004,g:.008},weste:{t:'steh',h:.032,d:.004,g:.008},gijacke:{t:'revers',w:.05,v:.3},robe:{t:'revers',w:.035,v:.24}},
  sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul3=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm3=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
 // alle Hosen-Punkte (für den Mantel darüber)
 const unter=(KP,kl)=>{const L=[];for(const[k]of kl)if(HOSE.includes(k)||['boxer','mma','muay','bball','fshort'].includes(k))L.push(KP[k]);if(!L.length)return null;const n=L.reduce((a,b)=>a+b.length,0),P=new Float32Array(n);let o=0;for(const x of L){P.set(x,o);o+=x.length}return new Gitter(P,n/3,.03)};
