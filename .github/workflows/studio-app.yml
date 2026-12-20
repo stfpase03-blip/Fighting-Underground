@@ -135,9 +135,10 @@ jobs:
            if invalid:
             lines+=['Nicht übernommene Aufträge (Format oder Inhalt prüfen): '+', '.join(f'[#Kommentar {x}](https://github.com/{REPO}/issues/{ISSUE}#issuecomment-{x})' for x in invalid[-10:]),'']
            lines+=['## Schnellzugriff','',
+           '- [Pixel-Büro öffnen](https://stfpase03-blip.github.io/Fighting-Underground/studio-buero/)',
            '- [Aktuelle Arbeitsläufe](https://github.com/'+REPO+'/actions/workflows/studio-entwicklung.yml)',
-           '- [Entwicklungsversion](https://github.com/'+REPO+'/tree/studio-dev)',
-           '- [Offizielle Spielversion](https://github.com/'+REPO+'/tree/main)',
+           '- [Entwicklungsdateien (Quellcode)](https://github.com/'+REPO+'/tree/studio-dev)',
+           '- [Offizielle Spielversion spielen](https://stfpase03-blip.github.io/Fighting-Underground/)',
            '- [Änderungen zur Freigabe](https://github.com/'+REPO+'/pulls)','',
            'Diese Übersicht wird nach Studio-Arbeitsläufen und neuen Eigentümer-Aufträgen aktualisiert.']
            return '\n'.join(lines)+'\n'
