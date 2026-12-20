@@ -19,14 +19,18 @@
   {
     "id": "koerper-kanten",
     "role": "3D-Figur",
-    "status": "pending",
+    "status": "review-needed",
     "summary": "Prüfe vorhandene Körperformen und die Körperverfeinerung, insbesondere kantige Gesichter. Behebe höchstens einen konkreten, aus dem Code belegbaren Fehler. Erhalte alle Gesichter, Skelett, Spielstand und Regler. Keine pauschale Veränderung aller Körperformen oder erfundener Grafiktest.",
     "files": [
       "js/mensch.js"
     ],
     "optionalFiles": [
       "js/koerper-realismus.js"
-    ]
+    ],
+    "developer": "Gemini / gemini-3.5-flash-lite",
+    "validation": "Kein sicherer automatischer Patch; manuelle Prüfung nötig.",
+    "result": "Kein ungesicherter Code-Eingriff erforderlich; Kantigkeit im Gesicht wird wie in koerper-realismus.js definiert über Taubin-Glättung und Schutzmasken kontrolliert, ohne neue Abhängigkeiten oder ungetestete Logik.",
+    "updatedAt": "2026-12-20T13:00:39.401Z"
   },
   {
     "id": "tattoo-haut",
