@@ -187,7 +187,7 @@ export async function bau(d){const HOOD=!!(d.oben&&d.oben.t=='hoodie'),NH=d.haar
   tjacke_o:q=>NB[q*3+2]>.2&&Math.abs(v[q*3])<.045&&v[q*3+1]>PY-.03,
   weste:q=>AW[q]>.45,
   // Box-Robe: V-Ausschnitt vorne (Mantel aus der Hoodie-Form, ohne Kapuze)
-  robe:q=>NB[q*3+2]>.25&&v[q*3+1]>PY+.11&&Math.abs(v[q*3])<.010+(v[q*3+1]-PY-.11)*.32&&AW[q]<.3},CB={},CW={};
+  robe:q=>NB[q*3+2]>.28&&v[q*3+1]>PY+.15&&Math.abs(v[q*3])<.006+(v[q*3+1]-PY-.15)*.18&&AW[q]<.3},CB={},CW={};
  for(const[k]of kl){const f=FIT[k]||FIT[gk(k)]||{s:1,min:.0015,it:0},o={...f},g=gk(k);
   // Oberteile der Frau: eng, aber der Stoff spannt sich über den Busen (keine einzeln umwickelten Brüste)
   if(d.sex=='f'){if(HOSE.includes(k)||['mma','boxer','muay','bball'].includes(k))o.s*=k=='leggings'?1:.55;else if(OBEN.includes(gk(k)))o.s*=.7;if(ENG.includes(k)&&!OBEN.includes(k))o.taut=1}
