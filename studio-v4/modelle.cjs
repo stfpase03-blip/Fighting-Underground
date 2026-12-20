@@ -25,13 +25,16 @@ function order(avoid){const base=DEFINITIONS.filter(available);
 }
 function retryTime(res){const raw=res.headers?.get('retry-after');let ms=Number(raw)*1000;if(raw&&!Number.isFinite(ms))ms=Date.parse(raw)-Date.now();return Date.now()+Math.max(60000,Number.isFinite(ms)?ms:0)}
 function parse(s){return JSON.parse(s.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''))}
-async function infer(prompt,{json=false,avoid=null,validate=null,maxAttempts=4,timeout=42000}={}){
+async function infer(prompt,{json=false,avoid=null,validate=null,maxAttempts=4,timeout=42000,onEvent=async()=>{}}={}){
  // No private credentials in prompts. No provider selected by model output, and no paid-model fallback.
  for(const k of Object.values(KEYS)){const secret=process.env[k];if(secret&&secret.length>=8&&prompt.includes(secret))throw Error('API-Schlüssel im Kontext erkannt. Anfrage aus Sicherheitsgründen gestoppt.')}
  let attempts=0;const failures=[];
  for(const m of order(avoid)){
   if(cooling(m)||attempts>=maxAttempts)continue;
   const key=process.env[KEYS[m.provider]],gem=m.provider==='Gemini',name=id(m);attempts++;calls[name]=(calls[name]||0)+1;
+  let tokens=null;
+  const notify=async(type,extra={})=>{try{await onEvent({type,provider:m.provider,model:m.model,...extra})}catch{}};
+  await notify('attempt');
   try{
    const url=gem?'https://generativelanguage.googleapis.com/v1beta/models/'+m.model+':generateContent':m.provider==='Groq'?'https://api.groq.com/openai/v1/chat/completions':'https://openrouter.ai/api/v1/chat/completions';
    const body=gem?{contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:json?4096:1800,...(json?{responseMimeType:'application/json'}:{})}}:{model:m.model,messages:[{role:'user',content:prompt}],max_tokens:json?4096:1800,...(json?{response_format:{type:'json_object'}}:{})};
@@ -41,15 +44,15 @@ async function infer(prompt,{json=false,avoid=null,validate=null,maxAttempts=4,t
     else if([401,402,403].includes(res.status))cool.set(m.provider,Date.now()+60*60*1000);
     else if([404,410].includes(res.status))cool.set(name,Date.now()+60*60*1000);
     else cool.set(name,Date.now()+60000);
-    failures.push(name+' HTTP '+res.status);continue;
+    failures.push(name+' HTTP '+res.status);await notify('result',{ok:false,tokens:null});continue;
    }
-   const data=await res.json(),answer=gem?data.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join(''):data.choices?.[0]?.message?.content;
+   const data=await res.json();const reportedTokens=gem?data.usageMetadata?.totalTokenCount:data.usage?.total_tokens;tokens=Number.isSafeInteger(reportedTokens)&&reportedTokens>=0?reportedTokens:null;const answer=gem?data.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join(''):data.choices?.[0]?.message?.content;
    if(typeof answer!=='string'||!answer.trim())throw Error('empty');
    const value=json?parse(answer):answer;if(validate&&!validate(value))throw Error('invalid');
    const reported=gem?data.modelVersion:data.model;
    const model=typeof reported==='string'&&/^[a-zA-Z0-9._:/-]{1,140}$/.test(reported)?reported:m.model;
-   return {value,provider:m.provider,model,selectedModel:m.model};
-  }catch{cool.set(name,Date.now()+60000);failures.push(name+' nicht verfügbar / Antwort unbrauchbar')}
+   await notify('result',{ok:true,tokens});return {value,provider:m.provider,model,selectedModel:m.model};
+  }catch{await notify('result',{ok:false,tokens});cool.set(name,Date.now()+60000);failures.push(name+' nicht verfügbar / Antwort unbrauchbar')}
  }
  throw Error('Kein freigegebenes Modell lieferte eine Antwort. Auftrag bleibt offen. '+failures.join('; '));
 }
