@@ -6,6 +6,18 @@
       "area": "robe",
       "summary": "Die Boxrobe soll über der Hose liegen, nicht durch sie hindurchgehen. Die Robe soll lockerer sitzen und der V-Ausschnitt kleiner werden.",
       "createdAt": "2026-12-20T15:19:13Z"
+    },
+    {
+      "id": "7c777b45-3ac8-55e5-b62d-97cf897215b3",
+      "area": "plan",
+      "summary": "Ella (Qualitätssicherung) soll einen kurzen Prüfplan für die freigegebene Handy-Spielversion erstellen: Mehrfinger-Steuerung, Pause und App-Wechsel, Startfehler bei fehlendem WebGL, Grafikverlust während eines Kampfes, Ladezeit und Offline-Verhalten. Nur tatsächlich ausgeführte Tests als bestanden melden. Keine parallelen Änderungen an spiel.js, steuerung.js, menue.js oder index.html; keine bezahlten Dienste. Echte Gerätetests bleiben bei Stefan.",
+      "createdAt": "2026-12-20T20:14:55Z",
+      "assignment": {
+        "by": "Leonie",
+        "mode": "automatic",
+        "reason": "Mehrere Fachbereiche erkannt – erst eingrenzen",
+        "staff": "Leonie – Planung"
+      }
     }
   ]
 }
