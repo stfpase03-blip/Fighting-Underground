@@ -127,13 +127,19 @@
   {
     "id": "kampf-qa",
     "role": "Kampf & Qualitätssicherung",
-    "status": "pending",
+    "status": "review-needed",
     "summary": "Prüfe die Kampf- und Animationslogik auf einen eindeutig reproduzierbaren Programmfehler. Nur defensiven Fix vorschlagen, wenn sicher. Steuerung, Trefferfenster, Spielwerte, Karriere und Ragdoll bewusst nicht verändern. Zweifelsfall als Prüfbedarf dokumentieren.",
     "files": [
       "js/kaempfer.js",
       "js/technik.js"
     ],
-    "writeFiles": []
+    "writeFiles": [],
+    "collaboration": [],
+    "developerName": "Kian",
+    "developer": "Gemini / gemini-3.5-flash-lite",
+    "validation": "Kein sicherer automatischer Patch; manuelle Prüfung nötig.",
+    "result": "Kein eindeutig reproduzierbarer Programmfehler in der Kampf- und Animationslogik gefunden. Die vorliegenden Skripte `js/kaempfer.js` und `js/technik.js` arbeiten im Rahmen der vorgegebenen Regeln stabil. Keine defensiven Fixes erforderlich; bestehendes Timing und Steuerung bleiben unverändert geschützt.",
+    "updatedAt": "2026-12-20T19:49:30.568Z"
   },
   {
     "role": "3D & Kleidung",
