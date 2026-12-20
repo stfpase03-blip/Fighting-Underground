@@ -84,13 +84,24 @@
   {
     "id": "kleidung-shorts",
     "role": "3D & Kleidung",
-    "status": "pending",
+    "status": "proposed",
     "summary": "Untersuche die Passform einer lockeren Shorts und behebe einen nachvollziehbaren Fehler, falls aus Quelltext klar erkennbar. Erhalte die bestehenden Kleidungsoptionen und Kampfanimationen.",
     "files": [
       "js/mensch.js",
       "js/passform.js",
       "js/kante.js"
-    ]
+    ],
+    "collaboration": [
+      "Nora hat einen validierten Patch an Ella übergeben",
+      "Ella: Code-Review bestanden; echter Spieltest offen"
+    ],
+    "developerName": "Nora",
+    "developer": "Gemini / gemini-3.5-flash-lite",
+    "reviewerName": "Ella",
+    "reviewer": "Gemini / gemini-3.1-flash-lite",
+    "validation": "JavaScript-Syntax + KI-Code-Review; Grafik und Spiel nicht getestet.",
+    "result": "Untersuche die Passform lockerer Shorts und lockere den MMA-/Boxershorts-Fit in mensch.js leicht (s-Wert und min-Abstand), damit Stoff natürlicher fällt und bei Bewegungen nicht an der Haut klebt.",
+    "updatedAt": "2026-12-20T17:58:22.176Z"
   },
   {
     "id": "haar-qualitaet",
