@@ -15,6 +15,13 @@
       "errors": 0,
       "totalTokens": 25968,
       "reported": 1
+    },
+    "Gemini / gemini-2.5-flash-lite": {
+      "calls": 1,
+      "success": 0,
+      "errors": 0,
+      "totalTokens": 0,
+      "reported": 0
     }
   },
   "current": {
@@ -24,10 +31,10 @@
     "phase": "Qualitätssicherung",
     "startedAt": "2026-12-20T14:00:24.141Z",
     "active": true,
-    "provider": "",
-    "model": "",
-    "updatedAt": "2026-12-20T14:00:34.728Z",
-    "detail": "Antwort empfangen"
+    "provider": "Gemini",
+    "model": "gemini-2.5-flash-lite",
+    "updatedAt": "2026-12-20T14:00:36.038Z",
+    "detail": "Anfrage läuft"
   },
   "events": [
     "50628342667-1:1",
@@ -41,6 +48,7 @@
     "50634505577-1:4",
     "50634505577-1:5",
     "50634505577-1:6",
-    "50634505577-1:7"
+    "50634505577-1:7",
+    "50634505577-1:8"
   ]
 }
