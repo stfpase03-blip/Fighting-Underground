@@ -25,16 +25,15 @@
     }
   },
   "current": {
-    "runId": "50654300912-1",
-    "taskId": "kleidung-shirt",
+    "runId": "50659931416-1",
+    "taskId": "kleidung-shorts",
     "role": "3D & Kleidung",
-    "phase": "Job beendet",
-    "startedAt": "2026-12-20T17:05:25.277Z",
-    "active": false,
-    "provider": "Gemini",
-    "model": "gemini-3.1-flash-lite",
-    "updatedAt": "2026-12-20T17:05:36.943Z",
-    "detail": "Bearbeitung abgeschlossen; Veröffentlichung auf studio-dev folgt."
+    "phase": "Vorbereitung",
+    "startedAt": "2026-12-20T17:58:09.443Z",
+    "active": true,
+    "provider": "",
+    "model": "",
+    "updatedAt": "2026-12-20T17:58:09.740Z"
   },
   "events": [
     "50628342667-1:1",
@@ -66,6 +65,7 @@
     "50654300912-1:5",
     "50654300912-1:6",
     "50654300912-1:7",
-    "50654300912-1:8"
+    "50654300912-1:8",
+    "50659931416-1:1"
   ]
 }
