@@ -1,4 +1,11 @@
 {
   "version": 1,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "e27b9461-05c0-59a0-aec4-623f266587ed",
+      "area": "robe",
+      "summary": "Die Boxrobe soll über der Hose liegen, nicht durch sie hindurchgehen. Die Robe soll lockerer sitzen und der V-Ausschnitt kleiner werden.",
+      "createdAt": "2026-12-20T15:19:13Z"
+    }
+  ]
 }
