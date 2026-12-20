@@ -24,6 +24,7 @@ jobs:
         run: node studio-v4/entwickler.cjs --check
       - name: Eine Aufgabe ausführen (zwei KI-Rollen, höchstens acht Versuche)
         env:
+          STUDIO_GITHUB_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           STUDIO_FREE_PROVIDERS: ${{ vars.STUDIO_FREE_PROVIDERS }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
