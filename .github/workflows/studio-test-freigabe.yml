@@ -1,0 +1,252 @@
+name: Studio Test und Freigabe
+'on':
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Studio Entwicklung"]
+    types: [completed]
+  schedule:
+    - cron: '5,35 * * * *'
+  issue_comment:
+    types: [created]
+permissions: {}
+concurrency:
+  group: fighting-underground-test-review
+  cancel-in-progress: false
+jobs:
+  testpaket:
+    if: github.repository == 'stfpase03-blip/Fighting-Underground' && (github.event_name != 'issue_comment' || (github.event.issue.pull_request != null && github.event.comment.user.login == 'stfpase03-blip' && github.event.comment.author_association == 'OWNER'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Testpaket und Entwurf anlegen oder aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYSTUDIO'
+          import os,re,json,hashlib,subprocess,pathlib
+          REPO='stfpase03-blip/Fighting-Underground'
+          OWNER='stfpase03-blip'
+          PREVIEW=OWNER+'/Fighting-Underground-Test'
+          BRANCH='studio-review'
+          SITE='https://stfpase03-blip.github.io/Fighting-Underground-Test'
+          ROOT={'index.html','manifest.json','package.json','LIZENZEN.txt','package-lock.json','sw.js','service-worker.js'}
+          DIR={'a','assets','css','js','lib'}
+          TYPES={'.js','.mjs','.css','.json','.html','.png','.jpg','.jpeg','.webp','.svg','.avif','.gif','.mp3','.ogg','.wav','.m4a','.glb','.gltf','.bin','.wasm','.woff','.woff2','.ttf','.otf','.txt','.ktx2','.basis'}
+          REQUIRED={'index.html','manifest.json','package.json','LIZENZEN.txt','js/spiel.js','js/mensch.js','css/ui.css','lib/three.module.js','a/mensch.daten.json','a/clips.daten.json'}
+          EXCLUDED=re.compile(r'(^|[._-])(test|tests|spec|probe|preview|vorschau|backup|bak|tmp|temp|draft|entwurf|demo|old|alt|env|secret|secrets|credentials|token|key|password)([._-]|$)',re.I)
+          def call(args,*,data=None,cwd=None,check=True):
+           p=subprocess.run(args,input=data,stdout=subprocess.PIPE,stderr=subprocess.PIPE,cwd=cwd)
+           if check and p.returncode:raise RuntimeError('Befehl fehlgeschlagen: '+args[0]+' '+args[1])
+           return p
+          def git(*args,data=None,cwd=None,check=True):return call(['git',*args],data=data,cwd=cwd,check=check)
+          def gittext(*args,cwd=None):return git(*args,cwd=cwd).stdout.decode().strip()
+          def sha(s):return isinstance(s,str) and re.fullmatch('[0-9a-f]{40}',s)
+          def select(n):
+           p=pathlib.PurePosixPath(n)
+           if not p.parts or p.is_absolute() or '..' in p.parts or '\\' in n or '\x00' in n:raise ValueError('Ungültiger Pfad')
+           if n not in ROOT and p.parts[0] not in DIR:return False
+           if any(x.startswith('.') or EXCLUDED.search(x) for x in p.parts):return False
+           if p.suffix.lower() not in TYPES:raise ValueError('Unbekannter Spiel-Dateityp: '+n)
+           return True
+          def tree(commit,cwd=None):
+           if not sha(commit):raise ValueError('Ungültiger Commit')
+           result={}
+           for line in git('ls-tree','-r','-z',commit,cwd=cwd).stdout.split(b'\0'):
+            if not line:continue
+            meta,p=line.split(b'\t',1); n=p.decode('utf-8')
+            if not select(n):continue
+            mode,typ,h=meta.decode().split()
+            if mode not in ('100644','100755') or typ!='blob' or not sha(h):raise ValueError('Unsichere Spieldatei')
+            result[n]=h
+           if not REQUIRED<=result.keys():raise ValueError('Spiel-Startdateien fehlen')
+           return result
+          def digest(entries):return hashlib.sha256(json.dumps(entries,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+          def getblob(h,cwd=None):
+           if not sha(h):raise ValueError('Ungültiger Blob')
+           b=git('cat-file','blob',h,cwd=cwd).stdout
+           if hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()!=h:raise ValueError('Blob-Prüfsumme falsch')
+           return b
+          def check_js(b):
+           call(['node','--input-type=module','--check'],data=b)
+          import base64,urllib.request,urllib.error,uuid,time
+          REV=re.compile(r'^Überarbeiten:\s*(Kleidung|Körper|Tattoos?|Haare|Kampf|Planung)\s*[-–—:|]\s*(.+)$',re.I|re.S)
+          AREA={'kleidung':'robe','körper':'body','tattoo':'tattoo','tattoos':'tattoo','haare':'hair','kampf':'combat','planung':'plan'}
+          SECRETS=re.compile(r'(?:AIza[\w-]{25,}|sk-[\w-]{16,}|gsk_[\w-]{16,}|gh[pousr]_[\w-]{16,}|github_pat_[\w-]{16,})',re.I)
+          META=re.compile(r'^Studio-Dev: ([0-9a-f]{40})$',re.M)
+          MARK=re.compile(r'<!-- studio-review dev=([0-9a-f]{40}) head=([0-9a-f]{40}) -->')
+          RMARK=re.compile(r'<!-- studio-revision comment=(\d+) task=([a-f0-9-]{36}) -->')
+          def api(path,method='GET',body=None):
+           if not path.startswith('repos/'+REPO+'/'):raise ValueError('Fremdes Repository')
+           args=['gh','api','-X',method,path]
+           if body is not None:args+=['--input','-']
+           p=call(args,data=None if body is None else json.dumps(body).encode())
+           return json.loads(p.stdout) if p.stdout.strip() else {}
+          def readjson(branch,name):
+           d=api(f'repos/{REPO}/contents/{name}?ref={branch}')
+           if d.get('encoding')!='base64' or not sha(d.get('sha')):raise ValueError('Datei ungültig')
+           return d['sha'],json.loads(base64.b64decode(d['content']))
+          def import_revision(c,m):
+           b=m.group(2).strip()
+           if not 5<=len(b)<=700 or SECRETS.search(b):raise ValueError('Ungültige Überarbeitung')
+           tid=str(uuid.uuid5(uuid.NAMESPACE_URL,f'https://github.com/{REPO}/pull-review-comment/{c["id"]}'))
+           entry={'id':tid,'area':AREA[m.group(1).lower()],'summary':b,'createdAt':c.get('created_at','')}
+           file='studio-v4/eingang.json'
+           for attempt in range(3):
+            h,d=readjson('studio-office',file)
+            if d.get('version')!=1 or not isinstance(d.get('tasks'),list):raise ValueError('Auftragseingang ungültig')
+            if any(t.get('id')==tid for t in d['tasks']):return tid
+            d['tasks'].append(entry)
+            try:
+             api(f'repos/{REPO}/contents/{file}','PUT',{'branch':'studio-office','sha':h,'message':'Studio-Test: Überarbeitung aufnehmen','content':base64.b64encode((json.dumps(d,ensure_ascii=False,indent=2)+'\n').encode()).decode()})
+             return tid
+            except RuntimeError:
+             if attempt==2:raise
+             time.sleep(2)
+          def ancestry(a,b):return git('merge-base','--is-ancestor',a,b,check=False).returncode==0
+          def getsource(head,number=None):
+           if not sha(head):raise ValueError('Ungültiger PR-Commit')
+           if git('cat-file','-e',head+'^{commit}',check=False).returncode:
+            if number is None:raise ValueError('Commit fehlt')
+            git('fetch','--no-tags','origin',f'refs/pull/{int(number)}/head')
+           m=META.search(gittext('show','-s','--format=%B',head))
+           if not m:raise ValueError('Kein Studio-Testpaket')
+           return m.group(1)
+          def valid_pr(p):
+           m=MARK.search(p.get('body') or '')
+           return bool(m and (p.get('head',{}).get('repo') or {}).get('full_name','').lower()==REPO.lower() and p['head']['ref']==BRANCH and p['base']['ref']=='main' and p['head']['sha']==m.group(2))
+          def review_body(head,dev,changed,ready=False):
+           url=f'{SITE}/test/{head[:12]}/index.html'
+           groups=[]
+           if any(n in changed for n in ('js/mensch.js','js/robe.js','js/koerper-realismus.js','js/passform.js','js/kante.js','js/figur.js')):groups.append('Körperform, Gesicht, Haut oder Kleidung: Passform bei Bewegung und im Editor prüfen.')
+           if any('tattoo' in n for n in changed):groups.append('Tattoos: Motive, Tinte, Farben und Hautübergänge prüfen.')
+           if any('frisur' in n for n in changed):groups.append('Haare: Form und Material prüfen.')
+           groups.append('Kampf, Steuerung, Menü und Laden auf iPhone/iPad prüfen.')
+           return '\n'.join([f'<!-- studio-review dev={dev} head={head} -->','## Testpaket '+head[:12],
+           ('🟢 **Testlink bereit – bitte selbst testen.**' if ready else '🟡 **Testversion wird vorbereitet. Noch nicht zusammenführen.**'),
+           f'[Testversion spielen]({url})','',
+           '**Zusammenhängende Änderungen seit der letzten Freigabe:**',*[f'- {s}' for s in groups],'',
+           'Die Testversion enthält nur Spieldateien und nutzt flüchtigen Testspeicher; die normale Karriere wird nicht geladen oder gespeichert.',
+           'Alle Änderungen in diesem Paket testen. Die technischen Prüfungen sind kein Grafik- oder Spieltest.','',
+           '**Wenn alles gut ist:** In der GitHub-App auf „Zusammenführen“ (Merge) tippen. Niemals einen Entwurf oder ungeprüften Stand zusammenführen. Nur du veröffentlichst.',
+           '**Wenn etwas geändert werden soll:** Hier kommentieren, z. B.','',
+           '`Überarbeiten: Kleidung – Die Robe soll noch lockerer fallen.`','',
+           'Bereiche: Kleidung, Körper, Tattoos, Haare, Kampf, Planung. Keine privaten Daten oder Schlüssel (öffentlich). Die Änderungsanfrage wird zurückgestellt und eine Überarbeitung im Studio beauftragt.','',
+           '**Geänderte Dateien:**',*[f'- `{n}`' for n in changed],'',
+           'Die offizielle Spielversion und ihre automatische Drive-Sicherung werden erst nach deiner Freigabe aktualisiert.'])+'\n'
+          def preview_ready(head,entries):
+           root=f'{SITE}/test/{head[:12]}'
+           try:
+            with urllib.request.urlopen(root+'/review.json?sha='+head,timeout=12) as res:j=json.load(res)
+            with urllib.request.urlopen(root+'/index.html?sha='+head,timeout=12) as res:header=res.read(2048).decode('utf-8')
+            return j.get('commit')==head and j.get('source_tree_digest')==digest(entries) and ('FU-TEST '+head[:12]) in header
+           except (OSError,ValueError,urllib.error.HTTPError):return False
+          def revise(p):
+           latest=api(f'repos/{REPO}/pulls/{p["number"]}')
+           if latest.get('merged') or not valid_pr(latest):return False
+           previous=RMARK.search(latest.get('body') or '')
+           seen=int(previous.group(1)) if previous else 0
+           comments=api(f'repos/{REPO}/issues/{p["number"]}/comments?per_page=100&sort=created&direction=desc')
+           eligible=[]
+           for c in comments:
+            if c.get('user',{}).get('login','').lower()!=OWNER or c.get('author_association')!='OWNER' or c.get('id',0)<=seen:continue
+            m=REV.fullmatch((c.get('body') or '').strip())
+            if not m or not 5<=len(m.group(2).strip())<=700 or SECRETS.search(m.group(2)):continue
+            eligible.append((c,m))
+           if not eligible:return False
+           c,m=max(eligible,key=lambda v:v[0]['id'])
+           tid=import_revision(c,m)
+           # Keep the original marker, append a deterministic revision marker.
+           b=RMARK.sub('',latest.get('body') or '')+'\n\n<!-- studio-revision comment='+str(c['id'])+' task='+tid+' -->\n\n🟠 Überarbeitung übernommen; keine Veröffentlichung.\n'
+           api(f'repos/{REPO}/pulls/{p["number"]}','PATCH',{'body':b,'state':'closed'})
+           return True
+          def changed_between(a,b):
+           A,B=tree(a),tree(b)
+           return sorted(n for n in A.keys()|B.keys() if A.get(n)!=B.get(n))
+          def main():
+           if os.environ.get('GITHUB_REPOSITORY','').lower()!=REPO.lower():raise ValueError('Falsches Repository')
+           git('config','core.hooksPath','/dev/null')
+           git('fetch','--no-tags','origin','main','studio-dev')
+           main=gittext('rev-parse','origin/main');dev=gittext('rev-parse','origin/studio-dev')
+           prs=api(f'repos/{REPO}/pulls?state=all&head={OWNER}:{BRANCH}&base=main&per_page=100&sort=created&direction=desc')
+           prs=[p for p in prs if valid_pr(p)]
+           active=[p for p in prs if p['state']=='open']
+           if len(active)>1:raise ValueError('Mehr als ein aktiver Test')
+           if active:
+            p=active[0];head=p['head']['sha'];source=getsource(head,p['number'])
+            if revise(p):print('Überarbeitung eingereiht.');return
+            parent=gittext('rev-parse',head+'^')
+            if changed_between(parent,main):
+             if not p.get('draft'):call(['gh','pr','ready',str(p['number']),'--undo','--repo',REPO])
+             print('Spielversion hat sich unabhängig geändert; Test nicht freigeben.');return
+            if preview_ready(head,tree(head)):
+             b=review_body(head,source,changed_between(parent,head),True)
+             if p.get('body')!=b:api(f'repos/{REPO}/pulls/{p["number"]}','PATCH',{'body':b})
+             if p.get('draft'):call(['gh','pr','ready',str(p['number']),'--repo',REPO])
+             print('Testlink bereit, Eigentümer entscheidet.')
+            else:print('Testveröffentlichung steht noch aus.')
+            return
+           # A rejected test is not silently discarded or republished. Wait for requested revision.
+           last=prs[0] if prs else None
+           if last and not last.get('merged_at'):
+            if revise(last):return
+            marker=RMARK.search(last.get('body') or '')
+            if not marker:print('Test zurückgestellt. Überarbeiten-Kommentar nötig.');return
+            _,queue=readjson('studio-dev','studio-v4/aufgaben.json')
+            if not any(t.get('id')==marker.group(2) and t.get('status')=='proposed' for t in queue):
+             print('Warte auf fertiggestellten Überarbeitungsvorschlag.');return
+           # For incremental packages use the last released dev snapshot, not an already-applied patch.
+           merged=next((p for p in prs if p.get('merged_at')),None)
+           base=gittext('merge-base',main,dev)
+           if merged:
+            merge=merged.get('merge_commit_sha')
+            if not sha(merge) or not ancestry(merge,main):raise ValueError('Letzte Freigabe nicht in main')
+            base=getsource(merged['head']['sha'],merged['number'])
+            if not ancestry(base,dev):raise ValueError('Entwicklungsverlauf geändert')
+           paths=changed_between(base,dev)
+           if not paths:print('Keine neuen Spieldateien.');return
+           remote=gittext('ls-remote','origin','refs/heads/'+BRANCH)
+           previous=remote.split()[0] if remote else ''
+           if previous and not sha(previous):raise ValueError('Testzweig ungültig')
+           known={p['head']['sha'] for p in prs}
+           if previous and previous not in known:
+            # Recover an orphaned test branch if PR creation stopped after the push.
+            git('fetch','--no-tags','origin',BRANCH)
+            oldsource=getsource(previous)
+            if gittext('rev-parse',previous+'^')!=main:raise ValueError('Nicht zugeordneter Testzweig, keine Überschreibung')
+            if not ancestry(oldsource,dev):raise ValueError('Testzweig stammt nicht aus der Entwicklung')
+            head=previous;source=oldsource
+           else:
+            git('checkout','--detach',main)
+            patch=git('diff','--binary',base,dev,'--',*paths).stdout
+            if not patch:return
+            git('apply','--index','--3way','--whitespace=nowarn',data=patch)
+            names=git('diff','--cached','--name-only','-z').stdout.decode().strip('\0').split('\0')
+            if names==['']:print('Änderungen schon enthalten.');return
+            if any(not select(n) or n not in paths for n in names):raise ValueError('Unerlaubte Datei im Testpaket')
+            git('diff','--cached','--check')
+            git('config','user.name','Fighting Underground Studio')
+            git('config','user.email','studio-bot@users.noreply.github.com')
+            git('commit','-m','Studio-Testpaket (Spieltest offen)','-m','Studio-Dev: '+dev)
+            head=gittext('rev-parse','HEAD');source=dev
+            entries=tree(head)
+            for n,h in entries.items():
+             if n.startswith('js/') and n.endswith(('.js','.mjs')):check_js(getblob(h))
+            if gittext('ls-remote','origin','refs/heads/main').split()[0]!=main:raise ValueError('main hat sich geändert')
+            git('push',f'--force-with-lease=refs/heads/{BRANCH}:{previous}','origin',f'{head}:refs/heads/{BRANCH}')
+           changed=changed_between(main,head)
+           if not changed:print('Kein Testpaket nötig.');return
+           # Only create a DRAFT. No API call ever approves or merges a PR.
+           p=api(f'repos/{REPO}/pulls','POST',{'title':'TEST – Fighting Underground '+head[:12],'head':BRANCH,'base':'main','body':review_body(head,source,changed),'draft':True})
+           print('Test-Entwurf erstellt:',p['number'])
+          if __name__=='__main__':main()
+          PYSTUDIO
