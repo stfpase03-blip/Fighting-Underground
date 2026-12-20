@@ -25,7 +25,7 @@ export function skinMat(o){
 vec3 pnA(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=normalize(dFdx(sp)),sy=normalize(dFdy(sp)),r1=cross(sy,sn),r2=cross(sn,sx);float de=dot(sx,r1)*fd;return normalize(abs(de)*sn-sign(de)*(dH.x*r1+dH.y*r2));}
 `+s.fragmentShader
    .replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
-    'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n float rawL=dot(geometryNormal,directLight.direction);reflectedLight.directDiffuse += directLight.color*vec3(.42,.13,.07)*max(0.,clamp((rawL+.45)/1.45,0.,1.)-max(rawL,0.))*BRDF_Lambert(material.diffuseColor)*(1.-gSc);'))
+    'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n float rawL=dot(geometryNormal,directLight.direction);reflectedLight.directDiffuse += directLight.color*vec3(.25,.095,.055)*max(0.,clamp((rawL+.45)/1.45,0.,1.)-max(rawL,0.))*BRDF_Lambert(material.diffuseColor)*(1.-gSc);'))
    .replace('#include <map_fragment>',`#include <map_fragment>
  diffuseColor.rgb*=1.+min(dot(texture(uBartM,vMapUv).rg,uBartK)*1.15,1.)*uBartD;diffuseColor.rgb=tonF(diffuseColor.rgb,uTone);{float sc=clamp(vSc,0.,1.);gSc=sc;if(sc>.01){float hs=fract(sin(dot(floor(vMapUv*vec2(2600.,900.)),vec2(12.9898,78.233)))*43758.5453);diffuseColor.rgb=mix(diffuseColor.rgb,uHairC*(.4+.45*hs),min(1.,sc*1.08));}}diffuseColor.rgb*=1.-texture(uTat,vMapUv).rgb*.9;vec4 dm=texture(uDmg,vMapUv);float swl=clamp(vSw*90.,0.,1.),br=dm.r,cu=dm.b,bd=smoothstep(.1,.5,dm.a),cc=smoothstep(.55,.85,cu);
  diffuseColor.rgb*=mix(vec3(1.),vec3(1.04,.8,.78),swl*.4);
@@ -34,21 +34,21 @@ vec3 pnA(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=normalize(dFdx(sp)),sy=normal
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.003,.003),cc);
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*vec3(.55,.06,.05),vec3(.07,.003,.003),smoothstep(.3,.8,dm.a)),bd);
  float drt=smoothstep(.04,.5,dm.g);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.3+vec3(.035,.026,.018),drt*.85);`)
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(mix(roughnessFactor,roughnessFactor*.58,uSweat),.2,1.);roughnessFactor=mix(roughnessFactor,.8,gSc*.9);roughnessFactor=mix(roughnessFactor,roughnessFactor*.85,swl);roughnessFactor=mix(roughnessFactor,.16,max(bd,cc));roughnessFactor=mix(roughnessFactor,1.,texture(uDmg,vMapUv).g*.6);')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(mix(mix(.48,.91,roughnessFactor),mix(.30,.66,roughnessFactor),clamp(uSweat,0.,1.)),.30,1.);roughnessFactor=mix(roughnessFactor,.8,gSc*.9);roughnessFactor=mix(roughnessFactor,roughnessFactor*.85,swl);roughnessFactor=mix(roughnessFactor,.16,max(bd,cc));roughnessFactor=mix(roughnessFactor,1.,texture(uDmg,vMapUv).g*.6);')
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n {float hh=-cc*1.4+bd*.25;normal=pnA(-vViewPosition,normal,vec2(dFdx(hh),dFdy(hh)),faceDirection);}')};
  return m}
 
 const FI=['thumb','index','middle','ring','pinky'];
 const TX={};const ctex=(u,srgb=true,rep=false)=>TX[u]||(TX[u]=tex(u,srgb,rep));
 // Stoffe: je Kleidungsstueck eigenes Muster, Bund, Saum, Naehte (aux = Abstand zum oberen / unteren Rand in Metern)
-export const KM={boxer:0,mma:1,jogger:2,leggings:2,fshort:0,jeans:3,gihose:4,gijacke:4,bh:5,tank:5,shirt:5,hoodie:6,kapuze:6,leder:7,kragen:7,schuhe:8,bandage:9,handschuh:10,guertel:11,gende:11,tjacke:14,bikini:5,bband:5,bhband:5,slip:5,tanga:5};
+export const KM={boxer:0,mma:1,jogger:2,leggings:2,fshort:0,jeans:3,gihose:4,gijacke:4,bh:5,tank:5,shirt:5,robe:5,hoodie:6,kapuze:6,leder:7,kragen:7,schuhe:8,bandage:9,handschuh:10,guertel:11,gende:11,tjacke:14,bikini:5,bband:5,bhband:5,slip:5,tanga:5};
 // Falten: wie stark (enge Teile fast keine), am Saum, an Knie/Ellbogen und am Bund mehr
-const FAL={leggings:.1,fshort:.1,bh:.15,bikini:.1,slip:.1,tanga:.1,bband:0,bhband:0,tank:.35,mma:.45,boxer:.8,shirt:.9,jeans:.8,jogger:1.1,gihose:1.2,gijacke:1.1,hoodie:1.1,leder:.8,kapuze:.12,kragen:.3,schuhe:.5,handschuh:.4,bandage:0,guertel:0,gende:0};
+const FAL={leggings:.1,fshort:.1,bh:.15,bikini:.1,slip:.1,tanga:.1,bband:0,bhband:0,tank:.35,mma:.45,boxer:.8,shirt:.9,robe:.32,jeans:.8,jogger:1.1,gihose:1.2,gijacke:1.1,hoodie:1.1,leder:.8,kapuze:.12,kragen:.3,schuhe:.5,handschuh:.4,bandage:0,guertel:0,gende:0};
 const RO=[.42,.8,.88,.86,.88,.85,.9,.4,.62,.9,.5,.85,.22,.3,.86];
 // Stoff-Glanz (Sheen): weicher Schimmer an den Kanten wie bei echten Fasern; Leder, Schuhe, Handschuhe ohne
 const SHEEN=[.3,.15,.2,.12,.18,.15,.22,0,0,.12,0,.12,0,0,.2];
 export function kleidMat(key,c,c2,fab,fal,su){
- const k=KM[key],sh=SHEEN[k],m=new(sh?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:c,normalMap:fal,normalScale:new T.Vector2(.9,.9),roughnessMap:fab,roughness:RO[k],side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});if(sh){m.sheen=sh;m.sheenRoughness=.75;m.sheenColor=new T.Color(c).lerp(new T.Color(1,1,1),.1)}m.defines={USE_UV:''};if(k==12)m.metalness=.85;
+ const k=KM[key],sh=key=='robe'?.09:SHEEN[k],m=new(sh?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:c,normalMap:fal,normalScale:new T.Vector2(...(key=='robe'?[.28,.28]:[.55,.55])),roughnessMap:fab,roughness:key=='robe'?.92:RO[k],side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});if(sh){m.sheen=sh;m.sheenRoughness=.75;m.sheenColor=new T.Color(c).lerp(new T.Color(1,1,1),.1)}m.defines={USE_UV:''};if(k==12)m.metalness=.85;
  const u={uC2:{value:new T.Color(c2)},uK:{value:k},uFa:{value:FAL[key]??1},uKn:{value:[0,1,2,3,4].includes(k)&&key!='gijacke'?.44:.29},uDmg:su?su.uDmg:{value:blank},uTat:su?su.uTat:{value:blank},uTone:su?su.uTone:{value:new T.Vector3(1,1,1)},uSkin:{value:su?su.map:blank}};m.userData.u=u;
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
   s.vertexShader='attribute vec2 aux,buv;varying vec2 vU,vA,vBu,vCS;varying vec3 vB;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvU=uv;vA=aux;vB=position;vBu=buv;vCS=vec2(cos(uv.x*6.2832),sin(uv.x*6.2832));');
@@ -110,8 +110,8 @@ export class Figur{
    const m=new T.SkinnedMesh(g,mat);m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=true;m.bind(f.skel,new T.Matrix4());m.name=key;f.root.add(m);f.m[key]=m;return m};
   const sk=o.skin||'ben',[d,n,r,eye,brow,lash,hair,fab,fal]=await Promise.all([ctex(`a/${sk}_d.jpg`),ctex(`a/${sk}_n.jpg`,false),ctex(`a/${sk}_r.jpg`,false),ctex(`a/${o.eye}.png`),ctex(`a/${o.brow}.png`),ctex('a/lash.png'),o.hair&&parts.hair?(o.hairTex=='proc'?frisurTex():ctex(`a/${o.hairTex||'hair'}.png`)):null,ctex('a/stoff.png',false,true),ctex('a/falten.jpg',false,true)]);
   fab.repeat.set(12,6);fal.repeat.set(2.5,2);fal.rotation=Math.PI/2;
-  f.tAll=parts.body.tAll;f.skin=skinMat({map:d,normalMap:n,roughnessMap:r,roughness:1,normalScale:new T.Vector2(1,1)});if(o.tone)f.skin.userData.u.uTone.value.set(...o.tone);if(/^mann[12]$/.test(sk)){const u=f.skin.userData.u;u.uBartM.value=await ctex('a/bart.png',false);u.uBartK.value.set(sk=='mann1'?1:0,sk=='mann2'?1:0);bartFarbe(f,o.bartc)}mesh('body',f.skin);if(parts.body.scalp)kopfhaut(f,parts.body,o.hairc);
-  mesh('eyes',new T.MeshStandardMaterial({map:eye,roughness:.12,envMapIntensity:1.3}),false);
+  f.tAll=parts.body.tAll;f.skin=skinMat({map:d,normalMap:n,roughnessMap:r,roughness:1,normalScale:new T.Vector2(.64,.64)});if(o.tone)f.skin.userData.u.uTone.value.set(...o.tone);if(/^mann[12]$/.test(sk)){const u=f.skin.userData.u;u.uBartM.value=await ctex('a/bart.png',false);u.uBartK.value.set(sk=='mann1'?1:0,sk=='mann2'?1:0);bartFarbe(f,o.bartc)}mesh('body',f.skin);if(parts.body.scalp)kopfhaut(f,parts.body,o.hairc);
+  mesh('eyes',new T.MeshStandardMaterial({map:eye,roughness:.22,envMapIntensity:.85}),false);
   const bm=mesh('brows',new T.MeshStandardMaterial({map:brow,color:o.hairc,transparent:true,opacity:1.35,vertexColors:o.hairTex=='proc',depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}),false);swell(bm.material,f.skin.userData.u);
   swell(mesh('lash',new T.MeshStandardMaterial({map:lash,color:0x0a0706,transparent:true,depthWrite:false,roughness:.8,side:T.DoubleSide}),false).material,f.skin.userData.u);
   if(hair){const hm=mesh('hair',new T.MeshStandardMaterial({map:hair,bumpMap:hair,bumpScale:3,color:o.hairc,alphaTest:.6,opacity:1.25,vertexColors:o.hairTex=='proc',roughness:.72,envMapIntensity:.5,side:T.DoubleSide})),h2=new T.SkinnedMesh(hm.geometry,new T.MeshStandardMaterial({map:hair,color:o.hairc,transparent:true,depthWrite:false,roughness:.8,envMapIntensity:.3,side:T.DoubleSide}));swell(hm.material,f.skin.userData.u);swell(h2.material,f.skin.userData.u);f.h2=h2;h2.frustumCulled=false;h2.bind(f.skel,new T.Matrix4());h2.renderOrder=2;f.root.add(h2)}
