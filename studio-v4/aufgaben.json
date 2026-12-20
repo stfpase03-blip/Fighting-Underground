@@ -106,12 +106,23 @@
   {
     "id": "haar-qualitaet",
     "role": "3D-Figur",
-    "status": "pending",
+    "status": "proposed",
     "summary": "Untersuche eine konkrete Ursache für kantige oder unnatürlich glänzende Haare. Verbessere nur einen klaren Material-/Geometriefehler. Erhalte alle vorhandenen Frisuren, Farben und Kopfverankerungen.",
     "files": [
       "js/frisur.js",
       "js/figur.js"
-    ]
+    ],
+    "collaboration": [
+      "Juna hat einen validierten Patch an Ella übergeben",
+      "Ella: Code-Review bestanden; echter Spieltest offen"
+    ],
+    "developerName": "Juna",
+    "developer": "Gemini / gemini-3.5-flash-lite",
+    "reviewerName": "Ella",
+    "reviewer": "Gemini / gemini-3.1-flash-lite",
+    "validation": "JavaScript-Syntax + KI-Code-Review; Grafik und Spiel nicht getestet.",
+    "result": "Verbessere die Material-Eigenschaften der Haare in js/figur.js für eine natürliche, weniger plastische und kantige Optik durch angepasste Roughness, Specular/EnvMap-Werte und weicheren Alpha-Test.",
+    "updatedAt": "2026-12-20T18:59:24.664Z"
   },
   {
     "id": "kampf-qa",
