@@ -28,12 +28,12 @@
     "runId": "50659931416-1",
     "taskId": "kleidung-shorts",
     "role": "3D & Kleidung",
-    "phase": "Entwicklung",
+    "phase": "Qualitätssicherung",
     "startedAt": "2026-12-20T17:58:09.443Z",
     "active": true,
-    "provider": "Gemini",
-    "model": "gemini-3.5-flash-lite",
-    "updatedAt": "2026-12-20T17:58:16.202Z",
+    "provider": "",
+    "model": "",
+    "updatedAt": "2026-12-20T17:58:17.567Z",
     "detail": "Antwort empfangen"
   },
   "events": [
@@ -70,6 +70,7 @@
     "50659931416-1:1",
     "50659931416-1:2",
     "50659931416-1:3",
-    "50659931416-1:4"
+    "50659931416-1:4",
+    "50659931416-1:5"
   ]
 }
