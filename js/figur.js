@@ -44,11 +44,11 @@ const TX={};const ctex=(u,srgb=true,rep=false)=>TX[u]||(TX[u]=tex(u,srgb,rep));
 export const KM={boxer:0,mma:1,jogger:2,leggings:2,fshort:0,jeans:3,gihose:4,gijacke:4,bh:5,tank:5,shirt:5,hoodie:6,kapuze:6,leder:7,kragen:7,schuhe:8,bandage:9,handschuh:10,guertel:11,gende:11,tjacke:14,bikini:5,bband:5,bhband:5,slip:5,tanga:5};
 // Falten: wie stark (enge Teile fast keine), am Saum, an Knie/Ellbogen und am Bund mehr
 const FAL={leggings:.1,fshort:.1,bh:.15,bikini:.1,slip:.1,tanga:.1,bband:0,bhband:0,tank:.35,mma:.45,boxer:.8,shirt:.9,jeans:.8,jogger:1.1,gihose:1.2,gijacke:1.1,hoodie:1.1,leder:.8,kapuze:.12,kragen:.3,schuhe:.5,handschuh:.4,bandage:0,guertel:0,gende:0};
-const RO=[.42,.8,.88,.86,.88,.85,.9,.4,.62,.9,.5,.85,.22,.3,.86];
+const RO=[.72,.92,.97,.96,.98,.97,.98,.76,.82,.98,.76,.94,.22,.3,.97];
 // Stoff-Glanz (Sheen): weicher Schimmer an den Kanten wie bei echten Fasern; Leder, Schuhe, Handschuhe ohne
-const SHEEN=[.3,.15,.2,.12,.18,.15,.22,0,0,.12,0,.12,0,0,.2];
+const SHEEN=[.08,.025,.035,.025,.035,.025,.04,0,0,.025,0,.025,0,0,.035];
 export function kleidMat(key,c,c2,fab,fal,su){
- const k=KM[key],sh=SHEEN[k],m=new(sh?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:c,normalMap:fal,normalScale:new T.Vector2(.9,.9),roughnessMap:fab,roughness:RO[k],side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});if(sh){m.sheen=sh;m.sheenRoughness=.75;m.sheenColor=new T.Color(c).lerp(new T.Color(1,1,1),.1)}m.defines={USE_UV:''};if(k==12)m.metalness=.85;
+ const k=KM[key],sh=SHEEN[k],m=new(sh?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:c,normalMap:fal,normalScale:new T.Vector2(.55,.55),roughnessMap:fab,roughness:RO[k],envMapIntensity:k==12?.8:.32,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});if(sh){m.sheen=sh;m.sheenRoughness=.95;m.sheenColor=new T.Color(c).lerp(new T.Color(1,1,1),.1)}m.defines={USE_UV:''};if(k==12)m.metalness=.85;
  const u={uC2:{value:new T.Color(c2)},uK:{value:k},uFa:{value:FAL[key]??1},uKn:{value:[0,1,2,3,4].includes(k)&&key!='gijacke'?.44:.29},uDmg:su?su.uDmg:{value:blank},uTat:su?su.uTat:{value:blank},uTone:su?su.uTone:{value:new T.Vector3(1,1,1)},uSkin:{value:su?su.map:blank}};m.userData.u=u;
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
   s.vertexShader='attribute vec2 aux,buv;varying vec2 vU,vA,vBu,vCS;varying vec3 vB;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvU=uv;vA=aux;vB=position;vBu=buv;vCS=vec2(cos(uv.x*6.2832),sin(uv.x*6.2832));');
@@ -84,7 +84,7 @@ float rib(float x,float k){float f=fwidth(x*k)+1e-3;return sin(x*k)*clamp(1.-f*.
   float tr=(max(d0.b,.85*dx.b)*1.2+pow(d0.r,3.)*.35)*(.5+tn),hole=smoothstep(.6,.64,tr),fray=smoothstep(.45,.6,tr)-hole;
   col=mix(col,col*1.3+.06,fray*.7);hh+=fray*.5*sin(vB.x*3000.+vB.y*2000.);
   if(hole>.5){if(!gl_FrontFacing)discard;vec3 sk=tonF(texture(uSkin,vBu).rgb,uTone)*(1.-texture(uTat,vBu).rgb*.9);sk=mix(sk,sk*vec3(.55,.06,.05),smoothstep(.1,.5,d0.a));sk=mix(sk,vec3(.07,.003,.003),smoothstep(.55,.85,d0.b));col=sk;rM=.55;hh=0.;}}
- if(!gl_FrontFacing){col*=.55;rM*=1.8;}diffuseColor.rgb=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*rM,.05,1.);')
+ if(uK!=7&&uK!=8&&uK!=10&&uK!=12){float weave=rib(vU.x,1100.)*rib(vU.y,950.);col*=1.+weave*.035;hh+=weave*.035;}\n if(!gl_FrontFacing){col*=.55;rM*=1.8;}diffuseColor.rgb=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*rM,uK==12?.12:((uK==7||uK==8||uK==10)?.64:(uK==0?.66:.83)),1.);')
    .replace('#include <normal_fragment_maps>','vec3 nG=normal;\n#include <normal_fragment_maps>\n normal=normalize(mix(nG,normal,clamp(FA,0.,1.)));normal=pnA(-vViewPosition,normal,vec2(dFdx(hh),dFdy(hh))*.9,faceDirection);if(!gl_FrontFacing)normal=normalize(normal+vec3(0.,0.,1.2));')};
  return m}
 export class Figur{
