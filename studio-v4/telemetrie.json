@@ -25,16 +25,15 @@
     }
   },
   "current": {
-    "runId": "50679703834-1",
-    "taskId": "e27b9461-05c0-59a0-aec4-623f266587ed",
+    "runId": "50745117038-1",
+    "taskId": "510d049d-7a8a-5570-b604-ff287a59c510",
     "role": "3D & Kleidung",
-    "phase": "Job beendet",
-    "startedAt": "2026-12-20T21:04:23.769Z",
-    "active": false,
-    "provider": "Gemini",
-    "model": "gemini-3.1-flash-lite",
-    "updatedAt": "2026-12-20T21:04:36.366Z",
-    "detail": "Bearbeitung abgeschlossen; Veröffentlichung auf studio-dev folgt."
+    "phase": "Vorbereitung",
+    "startedAt": "2026-12-21T06:42:52.995Z",
+    "active": true,
+    "provider": "",
+    "model": "",
+    "updatedAt": "2026-12-21T06:42:53.228Z"
   },
   "events": [
     "50628342667-1:1",
@@ -95,6 +94,7 @@
     "50679703834-1:5",
     "50679703834-1:6",
     "50679703834-1:7",
-    "50679703834-1:8"
+    "50679703834-1:8",
+    "50745117038-1:1"
   ]
 }
