@@ -7,9 +7,8 @@ const delta=(a,b)=>{let d=Math.abs(a-b);if(d>TAU)d-=TAU;return Math.min(d,TAU-d)
 function armWeight(pt,i,ix){const S=pt.jw instanceof Uint8Array?255:pt.jw instanceof Uint16Array?65535:1;let w=0;for(let j=0;j<4;j++){const b=pt.ji[i*4+j];if(b===ix.upperarm_l||b===ix.upperarm_r||b===ix.lowerarm_l||b===ix.lowerarm_r||b===ix.hand_l||b===ix.hand_r)w+=pt.jw[i*4+j]/S}return w}
 // Bundhöhe aus dem tatsächlich vorhandenen Oberteil bestimmen.
 export function robeWaist(pt,J,ix){
- const C=J[ix.pelvis],nom=C[1]+.085, ys=[];
- for(const i of new Set(pt.t)){const x=pt.p[i*3]-C[0],y=pt.p[i*3+1];if(armWeight(pt,i,ix)<.35&&Math.abs(x)<.23&&y<C[1]+.19&&y>C[1]-.22)ys.push(y)}
- ys.sort((a,b)=>a-b);return Math.max(nom,ys.length?ys[Math.floor(ys.length*.08)]+.035:nom);
+ const C=J[ix.pelvis],nom=C[1]+.085;
+ return nom; // Mantel durchgehend ab Hüfte
 }
 // Signierter Schnitt: der Gürtel deckt die Naht zwischen Oberteil und Mantel ab.
 export function robeCut(pt,waist,ix={}){return Float32Array.from({length:pt.p.length/3},(_,i)=>armWeight(pt,i,ix)>.35?1:pt.p[i*3+1]-(waist-.021));}
@@ -24,8 +23,8 @@ function geometry(base){const p=[],t=[],uv=[],aux=[],buv=[],ji=[],jw=[],jg=base.
  return {put,strip,result};
 }
 export function robePieces(base,J,ix,waist,body,trousers=[],AW=null){
- const C=J[ix.pelvis],knee=(J[ix.calf_l][1]+J[ix.calf_r][1])/2,hem=Math.max(knee+.08,waist-.45),len=clamp(waist-hem,.24,.48);
- const upper=cloud(base.p,C,[...new Set(base.t)].filter(i=>armWeight(base,i,ix)<.35)),lower=[...cloud(body,C,AW?Array.from({length:AW.length},(_,i)=>i).filter(i=>AW[i]<.35):null),...trousers.flatMap(p=>cloud(p,C))].filter(q=>q.y<waist+.04&&q.y>waist-len-.05);
+ const C=J[ix.pelvis],knee=(J[ix.calf_l][1]+J[ix.calf_r][1])/2,hem=Math.max(knee+.05,waist-.65),len=clamp(waist-hem,.40,.65);
+ const upper=cloud(base.p,C,[...new Set(base.t)].filter(i=>armWeight(base,i,ix)<.35));
  let band=upper.filter(q=>Math.abs(q.y-waist)<.055);if(!band.length)band=upper;
  if(!band.length)throw Error('Boxrobe: Oberteil besitzt keine aktiven Punkte');
  const profile=Array.from({length:N},(_,i)=>{const a=i/N*TAU,b=nearest(band,a,waist);return Math.max(.065,radial(band,a,waist,.047,.16)||b.r)});

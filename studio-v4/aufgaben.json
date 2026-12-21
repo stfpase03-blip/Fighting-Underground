@@ -188,5 +188,59 @@
     },
     "planningOnly": true,
     "validation": "Planungsauftrag: noch keine automatisch freigegebenen Quelldateien. Aufgabe muss eingegrenzt werden."
+  },
+  {
+    "role": "3D & Kleidung",
+    "files": [
+      "js/mensch.js"
+    ],
+    "optionalFiles": [
+      "js/robe.js",
+      "js/passform.js"
+    ],
+    "writeFiles": [
+      "js/mensch.js",
+      "js/robe.js",
+      "js/passform.js"
+    ],
+    "id": "510d049d-7a8a-5570-b604-ff287a59c510",
+    "summary": "Die Boxrobe sitzt noch etwas zu eng und fällt noch durch die Hose durch. Bitte bearbeiten, dass die Robe über anderen klamottenteilen drüber liegt ohne das diese durchscheinen und die Robe so gestalten das die von oben bis unten runter fällt und nicht unten erst breiter wird. Die soll ein durchgehendes Stück sein",
+    "status": "proposed",
+    "createdAt": "2026-12-21T06:22:20Z",
+    "assignment": {
+      "by": "Leonie",
+      "mode": "automatic",
+      "staff": "Nora – Kleidung",
+      "reason": "Fachbereich aus dem Auftrag erkannt"
+    },
+    "collaboration": [
+      "Nora hat einen validierten Patch an Ella übergeben",
+      "Ella: Code-Review bestanden; echter Spieltest offen"
+    ],
+    "developerName": "Nora",
+    "developer": "Gemini / gemini-3.1-flash-lite",
+    "reviewerName": "Ella",
+    "reviewer": "Gemini / gemini-3.1-flash-lite",
+    "validation": "JavaScript-Syntax + KI-Code-Review; Grafik und Spiel nicht getestet.",
+    "result": "Aktualisierung der Robe: Durchgehendes Design als Mantel, angepasst um das Durchscheinen durch andere Kleidung zu verhindern und eine fließende Passform sicherzustellen.",
+    "updatedAt": "2026-12-21T06:43:21.463Z"
+  },
+  {
+    "role": "CEO / Planung",
+    "files": [],
+    "writeFiles": [],
+    "manual": true,
+    "id": "807b8940-e6b0-5de4-bab2-a27deddf483e",
+    "summary": "Die tattoos werden mir garnicht angezeigt wenn ich diese im Editor probieren will, bitte beheben. Die Haare, Klamotten und Haut können soweit erstmal ins Spiel aber bitte mach eine neue aufgae, dass die Haarstruktur und Optik noch weiter bearbeitet wird. Stand jetzt kann aber Schonmal rein",
+    "status": "review-needed",
+    "createdAt": "2026-12-21T06:27:39Z",
+    "assignment": {
+      "by": "Leonie",
+      "mode": "automatic",
+      "staff": "Leonie – Planung",
+      "reason": "Mehrere Fachbereiche erkannt – erst eingrenzen"
+    },
+    "planningOnly": true,
+    "validation": "Planungsauftrag: noch keine automatisch freigegebenen Quelldateien. Aufgabe muss eingegrenzt werden."
   }
 ]
