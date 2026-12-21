@@ -573,3 +573,9 @@ html body #menu.mnu .tile:not(.big) b {
   color: #171a20 !important;
 }
 
+
+/* Fluessige Arena- und Kaempferauswahl auf Mobilgeraeten */
+html body #kw{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(226,231,239,.94);overflow:auto;touch-action:pan-y;place-items:safe center}
+html body #kw .kk{backdrop-filter:none;-webkit-backdrop-filter:none}
+.kwstatus{min-height:1em;font-size:13px;font-weight:600;color:#35475e;text-align:center}
+#kw button:disabled{opacity:.55;cursor:wait}
