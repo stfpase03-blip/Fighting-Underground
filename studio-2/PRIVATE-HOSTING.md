@@ -1,4 +1,4 @@
-# Studio 2.0 – private Eigentümersteuerung (Entwicklungszweig)
+# Pixel Studio – private Eigentümersteuerung (Entwicklungszweig)
 
 ## Lokal
 `node studio-2/private-server.mjs` startet einen ausschließlich auf 127.0.0.1 gebundenen Entwicklungsserver. Der Sitzungszugang wird im Terminal ausgegeben. Kein Live-Versand; keine Secrets im Browser. Der Server erlaubt nur explizit freigegebene Dateien. Unbestätigte Einreichungen sind im Journal über Neustarts blockiert. Ein produktiver Mehrprozessbetrieb ist damit nicht zugelassen.
@@ -11,3 +11,5 @@ Sämtliche Schreibaktionen sind standardmäßig gesperrt. Kein Google-Drive-Zugr
 Google Apps Script hat kostenlose Verbraucher-Kontingente, begrenzte Ausführungsdauer und UrlFetch-Kontingente; Erschöpfung stoppt das Skript. Keine kostenpflichtigen Fallbacks. Die bestehende KI-Automatik wird nicht gestartet oder verändert. Testen auf iOS einschließlich eingebetteter Spielstände bleibt erforderlich; in der Google-Vorschau kann Browserpartitionierung den offiziellen Spielstand trennen.
 
 Tests: `node --test studio-2/*.test.mjs`; lokaler HTTP-Test mit simuliertem GitHub; Google-Test mit simulierten Apps-Script-Diensten. Keine realen API-Schreibaufrufe und noch kein überprüfter Google-Produktivbetrieb.
+
+Die neue private Backup-Funktion speichert ausschließlich die explizit zusammengeführten Projektmetadaten und Auftragsentwürfe in der eigenen Script Property PIXEL_WORKSPACE_V1. Sie benötigt Eigentümerprüfung und prüft die Sicherungsversion unter Sperre, hat keine externen Netzwerkaufrufe und ist auf 7500 UTF-8-Bytes begrenzt. Keine Geheimnisse eingeben. Kein automatischer Upload, kein Überschreiben bei Konflikten, keine Übertragung von Spielständen.

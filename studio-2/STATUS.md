@@ -1,3 +1,7 @@
-# Studio 2.0 – Entwicklungsstand
+# Pixel Studio – Entwicklungsstand
 
-Separater Zweig vom offiziellen Spiel. Kein Merge, keine KI-Aufrufe, keine Workflow-Aktivierung. Erste Oberfläche mit echten lesenden Daten, privaten Aktionen noch gesperrt. Tests: 9 lokale Logiktests bestanden; Browserprüfung nicht möglich.
+- Projektkatalog, getrennte lokale CEO-Entwürfe, bisheriges Fighting Underground als Standardprojekt, zehn Mitarbeiter und animiertes Büro; lokal implementiert.
+- Private Google-Sicherung vorbereitet, mit simulierten Diensten getestet; Google-Identitätsbestätigung und Online-Deployment ausstehend.
+- Neue Projekte nur lokal planbar; keine echten neuen Agenten oder Schreibrechte eingerichtet. Bestehende Automatik nicht aktiviert/verändert.
+- 39 lokale Tests grün. Chromium fehlt im Entwicklungscontainer, daher keine verifizierte Browser-/iOS-Darstellung.
+- Absolutes zusätzliches Budget 0,00 EUR. Keine KI-API-Aufrufe, keine kostenpflichtigen Dienste oder neuen Workflows. Live-Versand, automatische Veröffentlichung und Rücknahme bleiben gesperrt, solange Voraussetzungen nicht belegt sind.

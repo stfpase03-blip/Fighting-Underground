@@ -5,3 +5,15 @@ test('Google owner and cost guard deny by default, no outgoing fetches',()=>{for
 test('Google dispatch shares existing bridge format, durable receipt, explicit confirmation',()=>{const f=fixture({cost:true});assert.throws(()=>f.sandbox.studioSubmit(draft,false));assert.equal(f.calls.length,0);assert.equal(f.sandbox.studioSubmit(draft,true).commentId,42);assert.equal(f.sandbox.studioSubmit(draft,true).commentId,42);assert.equal(f.calls.filter(c=>c.method==='post').length,1);assert.ok(!f.data.get('FU_TASK_draft-1').includes(draft.summary))});
 test('Google request uncertainty does not retry and expired approval denies',()=>{const f=fixture({cost:true,fail:true});assert.throws(()=>f.sandbox.studioSubmit(draft,true));assert.throws(()=>f.sandbox.studioSubmit(draft,true));assert.equal(f.calls.filter(c=>c.method==='post').length,1);f.data.set('STUDIO_COST_VERIFIED_UNTIL','0');assert.equal(f.sandbox.studioSession().writeEnabled,false)});
 test('Google bundle contains valid script and no external source modules',()=>{const html=readFileSync(new URL('../studio-2/Google-Studio.html',import.meta.url),'utf8');const js=html.match(/<script type="module">([\s\S]+)<\/script>/)[1];assert.doesNotThrow(()=>new vm.Script(js));assert.ok(!html.includes('src="app.mjs"'))});
+test('Google script refuses other project before any fetch',()=>{const f=fixture({cost:true});assert.throws(()=>f.sandbox.studioSubmit({...draft,projectId:'ritter'},true));assert.equal(f.calls.length,0)});
+test('private workspace backup preserves project boundaries and refuses stale overwrites',()=>{
+ const f=fixture(),w={projects:[{id:'ritter',name:'Ritterkampfspiel',repo:'',adapter:'fu'}],drafts:[{...draft,projectId:'ritter'}]};
+ assert.equal(f.sandbox.studioWorkspaceRead().revision,0);assert.equal(f.sandbox.studioWorkspaceSave(w,0).revision,1);
+ const result=f.sandbox.studioWorkspaceRead();assert.equal(result.workspace.projects[0].adapter,'none');assert.equal(result.workspace.drafts[0].projectId,'ritter');
+ assert.throws(()=>f.sandbox.studioWorkspaceSave(w,0));assert.throws(()=>f.sandbox.studioWorkspaceSave({...w,drafts:[{...draft,projectId:'unknown'}]},1));
+ assert.equal(f.sandbox.studioWorkspaceRead().revision,1);assert.equal(f.calls.length,0);
+});
+test('private workspace rejects unrelated identity and credentials',()=>{
+ const f=fixture({active:'other@example.invalid'});assert.throws(()=>f.sandbox.studioWorkspaceRead());assert.throws(()=>f.sandbox.studioWorkspaceSave({projects:[],drafts:[]},0));
+ const g=fixture();assert.throws(()=>g.sandbox.studioWorkspaceSave({projects:[],drafts:[{...draft,summary:'github_pat_'+ 'x'.repeat(40)}]},0));assert.equal(g.calls.length,0);
+});

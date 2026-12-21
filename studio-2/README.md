@@ -1,4 +1,4 @@
-# Studio 2.0 – zweiter Entwicklungsstand
+# Pixel Studio – Entwicklungszentrale
 
 Neue Oberfläche, getrennt vom produktiven Büro. Keine Installation oder Änderung an der Spielversion, keine KI-Anfrage, keine Workflow-Aktivierung. Lokal ohne Abhängigkeiten über `python3 -m http.server 8123 --bind 127.0.0.1` im Repository-Ordner aufrufen (`/studio-2/`). Die Oberfläche fragt ausschließlich öffentliche GitHub-Daten per GET ab. Keine Anmeldedaten im Frontend.
 
@@ -8,7 +8,7 @@ Neue Oberfläche, getrennt vom produktiven Büro. Keine Installation oder Änder
 - Das offizielle Spiel ist eingebettet. Bestehende Spielstände liegen im Browser; im lokalen Entwicklungsmodus kann der Browser fremde Origins anders behandeln.
 - Das Testlabor zeigt Workflow-Ergebnisse. Es behauptet nicht, dass ein grüner Lauf einen neuen Test veröffentlicht hat.
 - Release-Policy in core.mjs ist eine getestete, konservative, noch nicht aktive Entscheidungsfunktion. Kein automatischer Merge/Rollback.
-- Die Oberfläche fragt alle 5 Minuten ab, damit der anonyme GitHub-API-Verbrauch klein bleibt. 429 und Verbindungsfehler werden nicht als Leerlauf ausgegeben. Schnelleres bestätigtes Live-Tracking ist ein Folgeschritt.
+- Die Oberfläche fragt alle 10 Minuten ab, damit der anonyme GitHub-API-Verbrauch klein bleibt. 429 und Verbindungsfehler werden nicht als Leerlauf ausgegeben. Schnelleres bestätigtes Live-Tracking ist ein Folgeschritt.
 - Nächste Schritte: private, eigentümer-authentifizierte Steuerung mit minimalen Rechten; Abrechnungsstatus nachweisen; CEO-Modellchat/Transkription nur bei nachgewiesen kostenlosen Kontingenten; sichere Freigabe und Rücknahme; tatsächliche Tests auf Geräten; Umstellung des produktiven Büros.
 
 Tests: `node --test studio-2/*.test.mjs`; `node --check studio-2/app.mjs`. Optionaler Browser-Smoke-Test: `node studio-2/studio-2-browser.cjs` mit Playwright und installiertem Chromium (optional CHROMIUM_PATH). Browser-Test konnte im Entwicklungscontainer wegen fehlender Chromium-Binärdatei nicht gestartet werden.
@@ -20,3 +20,11 @@ Tests: `node --test studio-2/*.test.mjs`; `node --check studio-2/app.mjs`. Optio
 - Freigabe und Wiederherstellung sind als reine Entscheidungslogik an den konkreten Versionsstand gebunden; keine Schreibrechte, keine automatischen GitHub-Aktionen.
 - Alte Büro-Serverdatei enthält direkten KI-Fallback und ungeschützte Schreibschnittstellen; nicht für Studio 2 verwenden. Ob dieser alte Server irgendwo läuft, ist nicht geprüft.
 - Das bestehende GitHub-Auftragsformat wird weiterverwendet; ein sicherer, privater, serverseitiger Zugang bleibt erforderlich. Keine Secrets im Browser speichern.
+
+## Projektübergreifende Zentrale (Pixel Studio)
+
+- Fighting Underground bleibt das unveränderte Standardprojekt; die zehn bisherigen Mitarbeiter bleiben erhalten. Die bestehenden Draft-Schlüssel werden weitergelesen; alte Entwürfe ohne Projekt-ID gehören weiterhin zu Fighting Underground.
+- Neue Projekte (maximal 50 insgesamt) sind lokale Arbeitsbereiche mit getrennten CEO-Entwürfen. Ein optionaler Repository-Vermerk ist nur Metadatum, keine Anbindung und keine Zugriffsfreigabe. Die Oberfläche lädt keine fremden Repository-Daten automatisch.
+- Nur das Standardprojekt darf über die vorhandene Issue-2-Bridge eingereicht werden, wenn Eigentümer und Nullkostenprüfung bestätigt sind. Beide Server sperren andere Projekt-IDs. Kein KI-Chat, kein Agentenstart und kein automatisches Veröffentlichungsrecht neu eingerichtet.
+- Das Google-Bundle enthält eine explizite, private, additiv zusammenführende Projektsicherung mit Versionsvergleich. Für echte Nutzung muss die überarbeitete Google-Web-App bereitgestellt und authentifiziert werden. Keine zusätzlichen OAuth-Rechte, keine GitHub- oder KI-Aufrufe bei der Sicherung. Maximal 7500 UTF-8-Bytes pro Sicherung; Konflikte werden nicht überschrieben; gelöschte Entwürfe können aus einer Sicherung zurückkehren.
+- Technisch: 39 lokale Tests bestanden (einschließlich simulierter Google-Dienste). Browser-Test erweitert, aber lokale Chromium-Binärdatei fehlt; Geräte- und Online-Test ausstehend. Die bestehende Spielversion, Spielstandspeicher und Automatikschalter wurden nicht verändert.
