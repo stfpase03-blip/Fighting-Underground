@@ -30,10 +30,10 @@ export const SPIELER={name:'Du',sex:'m',muscle:.83,weight:.47,height:.56,cup:.5,
 export const AMBOSS={name:'Amboss',sex:'m',muscle:.95,weight:.66,height:.6,cup:.5,face:1,haut:4,bart:2,haare:'',hairc:'#15100e',brauen:'brow2',augen:'eye2',
  unten:{t:'boxer',c:'#7d1512',c2:'#14110f'},oben:{t:'',c:'#202020',c2:'#202020'},haende:{t:'bandage',c:'#96201e',c2:'#202020'},fuesse:{t:'',c:'#202020',c2:'#e8e4dc'},tat:{}};
 // Passform je Teil: s = Anteil des Abstands aus dem Baukasten, min = kleinster Abstand (m), it = wie oft spannen (0 = Form bleibt, z.B. Schuhe)
-const FIT={boxer:{s:.85,min:.003,it:12},mma:{s:.7,min:.0025,it:10,taut:1},jogger:{s:.8,min:.003,it:12},jeans:{s:1,min:.003,it:14},gihose:{s:.85,min:.004,it:12},
+const FIT={boxer:{s:.40,min:.003,it:12},mma:{s:.35,min:.003,it:10,taut:1},jogger:{s:.38,min:.003,it:12},jeans:{s:.42,min:.003,it:14},gihose:{s:.48,min:.004,it:12},
  bh:{s:.5,min:.0015,it:12,taut:1},tank:{s:.7,min:.002,it:10,taut:1,drape:1.6},shirt:{s:.85,min:.003,it:12,drape:1.2},hoodie:{s:.9,min:.004,it:12,drape:1.1},leder:{s:.9,min:.004,it:10,drape:1.1},gijacke:{s:.9,min:.004,it:12,drape:1.2},
  bikini:{s:.5,min:.0015,it:8,taut:1},leggings:{s:.08,min:.0012,it:14,taut:1},fshort:{s:.08,min:.0012,it:14,taut:1},slip:{s:.5,min:.002,it:0},tanga:{s:.5,min:.002,it:0},
- muay:{s:1,min:.003,it:10},bball:{s:1.15,min:.004,it:10},cargo:{s:1.05,min:.004,it:12},
+ muay:{s:.52,min:.004,it:10},bball:{s:.48,min:.004,it:10},cargo:{s:.45,min:.004,it:12},
  stringer:{s:.7,min:.002,it:10,taut:1,drape:1.6},langarm:{s:.5,min:.002,it:12,taut:1},crop:{s:.7,min:.0025,it:12},tjacke:{s:.9,min:.004,it:10,drape:1.1},tjacke_o:{s:.9,min:.004,it:10,drape:1.1},weste:{s:.9,min:.004,it:10,drape:1.1},robe:{s:.9,min:.004,it:12,drape:1.2}},
  OBEN=['bh','tank','shirt','hoodie','leder','gijacke','bikini'],HOSE=['jogger','jeans','gihose','leggings','cargo'],
  // Leggings nutzen die Form der Jogginghose, nur eng (Hautschnitt)
@@ -187,7 +187,7 @@ export async function bau(d){const HOOD=!!(d.oben&&d.oben.t=='hoodie'),NH=d.haar
  for(const[k]of kl){const f=FIT[k]||FIT[gk(k)]||{s:1,min:.0015,it:0},o={...f},g=gk(k);
   // Oberteile der Frau: eng, aber der Stoff spannt sich über den Busen (keine einzeln umwickelten Brüste)
   if(d.sex=='f'){if(HOSE.includes(k)||['mma','boxer','muay','bball'].includes(k))o.s*=k=='leggings'?1:.55;else if(OBEN.includes(gk(k)))o.s*=.7;if(ENG.includes(k)&&!OBEN.includes(k))o.taut=1}
-  else if(f.it){o.s=Math.min(1.3,o.s*1.25);if(o.drape)o.drape*=1.2;o.min*=1.3}
+  else if(f.it){o.s=Math.min(1.3,o.s*(HOSE.includes(k)||SHORTS.includes(k)?1:1.25));if(o.drape)o.drape*=1.2;o.min*=1.3}
   const{P}=anpassen(KK,G,shell,KB(`k.${g}.i`),KB(`k.${g}.w`),KB(`k.${g}.o`),KB(`k.${g}.t`),KB(`k.${g}.aux`),o);if(HOSE.includes(k)){BU[k]=bundHoch(KK,G,P,PY,k=='leggings'?PY+.17:null,true,d.sex=='f'?.004:.006,KB(`k.${g}.t`));saum(KK,G,P,FY)}else if(k=='fshort'){BU[k]=bundHoch(KK,G,P,PY,null,true,.002,KB(`k.${g}.t`));{const y0=Math.max(PY-.06,CR+.03),yi=CR-.008;SY[k]=(x,z)=>yi+(y0-yi)*sms(.035,.1,Math.abs(x))}WG[k]=saum(KK,G,P,SY[k],.012);{const t0=KB(`k.${g}.t`),w=WG[k],q=[];for(let j=0;j<t0.length;j+=3)if(!(w[t0[j]]&&w[t0[j+1]]&&w[t0[j+2]]))q.push(t0[j],t0[j+1],t0[j+2]);anlegen(KK,G,P,q,.0022,SY[k],PY-.01)}}else if(k=='bball'){BU[k]=bundHoch(KK,G,P,PY,null,true,d.sex=='f'?.004:.006,KB(`k.${g}.t`));const yk=KN+.035;SY[k]=()=>yk;WG[k]=saum(KK,G,P,yk,.015)}else if(k=='crop'){const yc=PY+.19;SY[k]=()=>yc;WG[k]=saum(KK,G,P,yc,.012)}else if(k=='boxer'||k=='mma'||k=='muay')bundHoch(KK,G,P,PY,null,false,d.sex=='f'?.004:.006,KB(`k.${g}.t`));if(gk(k)=='tank')TR[k]=traeger(KK,G,P,Math.max(.003,o.min));if(!EIGEN.includes(k)&&f.it)aufHaut(KK,G,P,Math.max(.0025,o.min));if(CUT[k]){const c=CUT[k],I3=KB(`k.${g}.i`),W3=KB(`k.${g}.w`),n=I3.length/3,w=new Uint8Array(n);for(let i=0;i<n;i++){let b=0;for(let j=1;j<3;j++)if(W3[i*3+j]>W3[i*3+b])b=j;w[i]=c(I3[i*3+b])?1:0}CW[k]=w;{const t0=KB(`k.${g}.t`),q=[];for(let j=0;j<t0.length;j+=3)if(w[t0[j]]+w[t0[j+1]]+w[t0[j+2]]<2)q.push(t0[j],t0[j+1],t0[j+2]);randGlatt(P,q,10,.5);aufHaut(KK,G,P,Math.max(.0025,o.min))}const cb=new Uint8Array(13380);for(let q=0;q<13380;q++)cb[q]=c(q)?1:0;CB[k]=cb}
   if(k=='robe'){randGlatt(P,KB(`k.${g}.t`),8,.5);aufHaut(KK,G,P,Math.max(.0025,o.min))}
   KP[k]=P;if(!SOLO.includes(k))schicht(KK,G,shell,P)}
