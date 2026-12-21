@@ -1,0 +1,10 @@
+// Single-process durable journal. Contains only task ID, hash, and receipt; never credentials or task text.
+import {createHash,randomBytes} from 'node:crypto';
+import {readFileSync,writeFileSync,mkdirSync,renameSync,openSync,closeSync,fsyncSync,unlinkSync,existsSync} from 'node:fs';
+import {dirname,resolve} from 'node:path';
+const idOK=id=>typeof id==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(id);
+export const fingerprint=text=>createHash('sha256').update(text).digest('hex');
+function validate(d){if(d?.version!==1||!Array.isArray(d.entries)||d.entries.length>10000)throw Error('Auftragsjournal beschädigt.');const map=new Map();for(const e of d.entries){if(!idOK(e?.id)||map.has(e.id)||!(/^[a-f0-9]{64}$/.test(e.hash||''))||!['uncertain','submitted'].includes(e.status)||(e.status==='submitted'&&(!Number.isSafeInteger(e.commentId)||e.commentId<=0)))throw Error('Auftragsjournal beschädigt.');map.set(e.id,e)}return map}
+export function openJournal(filename){const file=resolve(filename);mkdirSync(dirname(file),{recursive:true,mode:0o700});let entries=existsSync(file)?validate(JSON.parse(readFileSync(file,'utf8'))):new Map();
+function save(next){const temp=file+'.'+randomBytes(8).toString('hex')+'.tmp';let fd;try{fd=openSync(temp,'wx',0o600);writeFileSync(fd,JSON.stringify({version:1,entries:[...next.values()]})+'\n');fsyncSync(fd);closeSync(fd);fd=undefined;renameSync(temp,file);const dir=openSync(dirname(file),'r');try{fsyncSync(dir)}finally{closeSync(dir)}entries=next}catch(e){if(fd!==undefined)closeSync(fd);try{unlinkSync(temp)}catch{}throw e}}
+return {get(id){return entries.get(id)||null},begin(id,hash){if(!idOK(id)||!(/^[a-f0-9]{64}$/.test(hash))||entries.has(id)||entries.size>=10000)throw Error('Auftragsjournal: Einreichung nicht eindeutig.');const next=new Map(entries);next.set(id,{id,hash,status:'uncertain'});save(next)},confirm(id,commentId){const e=entries.get(id);if(e?.status!=='uncertain'||!Number.isSafeInteger(commentId)||commentId<=0)throw Error('Auftragsjournal: ungültige Bestätigung.');const next=new Map(entries);next.set(id,{...e,status:'submitted',commentId});save(next)}}}
