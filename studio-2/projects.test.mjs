@@ -36,3 +36,4 @@ test('merge backup without overwriting conflicting project or losing drafts',asy
  assert.throws(()=>mergeWorkspace(p,[old],{projects:[{...p[1],name:'Andere'}],drafts:[]}));
  assert.throws(()=>mergeWorkspace(p,[old],{projects:[],drafts:[{...old,summary:'Neuer Text'}]}));
 });
+test('repository annotation can be edited without changing identity or granting adapter',async()=>{const {updateProjectRepo}=await import('../studio-2/projects.mjs');const p=addProject([DEFAULT_PROJECT],'Ritterkampfspiel','',()=> 'ritter');const next=updateProjectRepo(p,'ritter','owner/example');assert.equal(next[1].id,'ritter');assert.equal(next[1].adapter,'none');assert.equal(next[1].repo,'owner/example');assert.throws(()=>updateProjectRepo(p,DEFAULT_PROJECT.id,'other/repo'))});

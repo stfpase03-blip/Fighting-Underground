@@ -19,3 +19,4 @@ export function mergeWorkspace(projects,drafts,remote){
  if(ps.length>50||ds.length>50)throw Error('Lokales Speicherlimit erreicht. Keine Daten überschrieben.');
  return {projects:ps,drafts:ds}
 }
+export function updateProjectRepo(projects,id,repo){if(id===DEFAULT_PROJECT.id)throw Error('Das bestehende Projekt bleibt unverändert.');if(!projects.some(p=>p.id===id))throw Error('Projekt nicht gefunden.');return projects.map(p=>p.id===id?localProject({...p,repo:repo.trim()}):p)}

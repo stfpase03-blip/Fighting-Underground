@@ -17,3 +17,12 @@ test('private workspace rejects unrelated identity and credentials',()=>{
  const f=fixture({active:'other@example.invalid'});assert.throws(()=>f.sandbox.studioWorkspaceRead());assert.throws(()=>f.sandbox.studioWorkspaceSave({projects:[],drafts:[]},0));
  const g=fixture();assert.throws(()=>g.sandbox.studioWorkspaceSave({projects:[],drafts:[{...draft,summary:'github_pat_'+ 'x'.repeat(40)}]},0));assert.equal(g.calls.length,0);
 });
+
+test('private project reading stays off and enforces owner, separate cost gate and allowlist',()=>{
+ const f=fixture({cost:true}),repo='stfpase03-blip/example';assert.throws(()=>f.sandbox.studioReadProject(repo));assert.equal(f.calls.length,0);
+ for(const [k,v] of Object.entries({STUDIO_READS:'ON',STUDIO_READ_COST_MAX_EUR:'0',STUDIO_READ_COST_VERIFIED_UNTIL:String(Date.now()+60000),STUDIO_GITHUB_READ_TOKEN:'fake-read',STUDIO_READ_REPOS:JSON.stringify([repo])}))f.data.set(k,v);
+ assert.throws(()=>f.sandbox.studioReadProject('other/example'));assert.throws(()=>f.sandbox.studioReadProject('stfpase03-blip/other'));assert.equal(f.calls.length,0);
+ f.sandbox.UrlFetchApp.fetch=(url,opt)=>{f.calls.push({url,opt});let data=url.endsWith('/example')?{full_name:repo,owner:{login:'stfpase03-blip'},private:true,default_branch:'main'}:url.includes('/commits?')?[]:{workflow_runs:[]};return {getResponseCode:()=>200,getContentText:()=>JSON.stringify(data)}};
+ const o=f.sandbox.studioReadProject(repo);assert.equal(o.visibility,'private');assert.equal(f.calls.length,3);for(const call of f.calls){assert.equal(call.opt.method,'get');assert.equal(call.opt.headers.Authorization,'Bearer fake-read');assert.equal(call.opt.followRedirects,false)}
+ f.data.set('STUDIO_READ_COST_VERIFIED_UNTIL','0');assert.throws(()=>f.sandbox.studioReadProject(repo));assert.equal(f.calls.length,3)
+});
