@@ -28,13 +28,13 @@
     "runId": "50745117038-1",
     "taskId": "510d049d-7a8a-5570-b604-ff287a59c510",
     "role": "3D & Kleidung",
-    "phase": "Qualitätssicherung",
+    "phase": "Job beendet",
     "startedAt": "2026-12-21T06:42:52.995Z",
-    "active": true,
+    "active": false,
     "provider": "Gemini",
     "model": "gemini-3.1-flash-lite",
-    "updatedAt": "2026-12-21T06:43:20.373Z",
-    "detail": "Antwort empfangen"
+    "updatedAt": "2026-12-21T06:43:21.687Z",
+    "detail": "Bearbeitung abgeschlossen; Veröffentlichung auf studio-dev folgt."
   },
   "events": [
     "50628342667-1:1",
@@ -106,6 +106,7 @@
     "50745117038-1:8",
     "50745117038-1:9",
     "50745117038-1:10",
-    "50745117038-1:11"
+    "50745117038-1:11",
+    "50745117038-1:12"
   ]
 }
