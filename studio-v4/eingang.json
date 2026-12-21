@@ -18,6 +18,18 @@
         "reason": "Mehrere Fachbereiche erkannt – erst eingrenzen",
         "staff": "Leonie – Planung"
       }
+    },
+    {
+      "id": "510d049d-7a8a-5570-b604-ff287a59c510",
+      "area": "robe",
+      "summary": "Die Boxrobe sitzt noch etwas zu eng und fällt noch durch die Hose durch. Bitte bearbeiten, dass die Robe über anderen klamottenteilen drüber liegt ohne das diese durchscheinen und die Robe so gestalten das die von oben bis unten runter fällt und nicht unten erst breiter wird. Die soll ein durchgehendes Stück sein",
+      "createdAt": "2026-12-21T06:22:20Z",
+      "assignment": {
+        "by": "Leonie",
+        "mode": "automatic",
+        "reason": "Fachbereich aus dem Auftrag erkannt",
+        "staff": "Nora – Kleidung"
+      }
     }
   ]
 }
