@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {TEAM,combine,liveRun,staffState,nextRun,counts,releaseDecision,splitDraft} from '../studio-2/core.mjs';
+test('ten unique roles',()=>assert.equal(new Set(TEAM.map(p=>p.id)).size,10));
+test('queue supersedes inbox; no duplicate',()=>{let t=combine([{id:'x',role:'Kleidung',status:'proposed'}],{tasks:[{id:'x',area:'robe'},{id:'y',area:'hair'}]});assert.equal(t.length,2);assert.equal(counts(t).proposed,1);assert.equal(counts(t).waiting,1)});
+test('stale telemetry cannot claim work',()=>assert.equal(liveRun({current:{active:true,runId:'12-1'}},[{id:12,run_attempt:2,status:'in_progress'}]),null));
+test('active verified match',()=>assert.ok(liveRun({current:{active:true,runId:'12-1'}},[{id:12,status:'in_progress'}])));
+test('network loss never claims idle',()=>assert.equal(staffState(TEAM[0],[],null,[],null,false)[0],'unknown'));
+test('schedule crosses hour',()=>assert.equal(nextRun(new Date('2026-12-21T06:48:00Z')).toISOString(),'2026-12-21T07:17:00.000Z'));
+test('release fails closed',()=>assert.equal(releaseDecision({files:['js/robe.js']}),'review'));
+test('safe allowlist only with all gates',()=>{let all={testsPassed:true,visualPassed:true,savesUnchanged:true,costVerified:true,ownerEnabled:true};assert.equal(releaseDecision({...all,files:['js/robe.js']}),'eligible');assert.equal(releaseDecision({...all,files:['js/robe.js','js/spiel.js']}),'review');assert.equal(releaseDecision({...all,visualPassed:false,files:['js/robe.js']}),'review')});
+test('CEO draft splits explicit lines, ambiguous stays plan',()=>{assert.deepEqual(splitDraft('Haare realistischer; Tattoos reparieren').map(t=>t.area),['hair','tattoo']);assert.equal(splitDraft('Haare und Tattoos verbessern')[0].area,'plan')});
