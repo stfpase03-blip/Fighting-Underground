@@ -4,7 +4,8 @@ import{E,QS,setze,beiAenderung}from'./einst.js';import{W}from'./kern.js';import{
 // ---------- Anwenden ----------
 let schattenGr=-1;
 function grafik(){const q=QS[E.q],k=W.H&&W.H.key;if(!k)return;
- if(q.sh!=schattenGr){schattenGr=q.sh;k.castShadow=q.sh>0;if(q.sh){k.shadow.mapSize.set(q.sh,q.sh);if(k.shadow.map){k.shadow.map.dispose();k.shadow.map=null}}}
+ const mobil=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,sh=mobil&&E.q==='hoch'?1024:q.sh;
+ if(sh!=schattenGr){schattenGr=sh;k.castShadow=sh>0;if(sh){k.shadow.mapSize.set(sh,sh);if(k.shadow.map){k.shadow.map.dispose();k.shadow.map=null}}}
  if(W.H.dust){W.H.dust.userData.fx=!!q.fx;W.H.dust.visible=!!q.fx&&W.H.dust.userData.an!==false}}
 function anwenden(e,k){snd.mix(e);const r=document.documentElement.style;r.setProperty('--ks',e.ks);r.setProperty('--ko',e.ko);if(!k||k=='q')grafik()}
 // beim Start (nach dem Laden der Halle) einmal alles setzen

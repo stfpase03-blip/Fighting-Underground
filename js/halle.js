@@ -34,12 +34,13 @@ export async function halle(S0,R){
  const E=new RoomEnvironment();E.background=new T.Color(0x0c0f15);const em=(c,i,w,h,p)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(...p);m.lookAt(0,0,0);E.add(m)};em(0xffdcae,14,2.4,1.2,[1.5,4.5,3]);em(0x86aef0,6,4,1.6,[-5,3,-5]);em(0xffb070,4,3,1,[5,2.5,-4]);em(0x6f6558,.6,12,12,[0,-4,0]);em(0x8ea4c8,.5,8,5,[0,2,7]);
  zusammen(S);
  const pm=new T.PMREMGenerator(R);const envK=pm.fromScene(E,.03).texture;E.dispose();
- // Arenen umschalten: jede wird beim ersten Mal gebaut, dann nur noch sichtbar/unsichtbar
+ // Keller bleibt, ansonsten nur die gewählte Arena im Speicher (große Texturen schonen iOS).
  const A={keller:{g:S,bg:KB.bg,fog:KB.fog,env:.16,key:{c:0xffd6a4,i:120,p:[1.2,5.2,2.9]},dust:true,envT:envK}};let envH=null;
+ const freigeben=a=>{const gs=new Set(),ms=new Set(),ts=new Set();a.g.traverse(o=>{if(o.geometry)gs.add(o.geometry);for(const m of(o.material?(Array.isArray(o.material)?o.material:[o.material]):[])){ms.add(m);for(const v of Object.values(m))if(v?.isTexture)ts.add(v)}});if(a.bg?.isTexture)ts.add(a.bg);a.g.removeFromParent();for(const t of ts)t.dispose();for(const m of ms)m.dispose();for(const g of gs)g.dispose()};
  const H={dust,key,pt,name:'keller',tick(t){dust.rotation.y=Math.sin(t*.05)*.12;dust.position.y=Math.sin(t*.13)*.14;const a=A[H.name];if(a&&a.tick)a.tick(t)},
-  arena(n){if(!A[n]&&!BAU[n])n='keller';if(!A[n]){A[n]=BAU[n]();S0.add(A[n].g);if(A[n].env>.3){if(!envH){const E2=new RoomEnvironment();envH=pm.fromScene(E2,.04).texture;E2.dispose()}A[n].envT=envH}else A[n].envT=envK}
+  arena(n){if(n!=='keller'&&!Object.hasOwn(BAU,n))n='keller';if(!A[n]){A[n]=BAU[n]();S0.add(A[n].g);if(A[n].env>.3){if(!envH){const E2=new RoomEnvironment();envH=pm.fromScene(E2,.04).texture;E2.dispose()}A[n].envT=envH}else A[n].envT=envK}
    for(const k in A)A[k].g.visible=k==n;const a=A[n];S0.background=a.bg instanceof T.Texture?a.bg:new T.Color(a.bg);S0.fog=a.fog.length==2?new T.FogExp2(...a.fog):new T.Fog(...a.fog);S0.environment=a.envT;S0.environmentIntensity=a.env;
-   key.color.setHex(a.key.c);key.userData.c=a.key.c;key.intensity=a.key.i;key.position.set(...a.key.p);key.distance=a.key.d||14;dust.userData.an=a.dust;dust.visible=a.dust&&dust.userData.fx!==false;H.name=n;return n}};
+   key.color.setHex(a.key.c);key.userData.c=a.key.c;key.intensity=a.key.i;key.position.set(...a.key.p);key.distance=a.key.d||14;dust.userData.an=a.dust;dust.visible=a.dust&&dust.userData.fx!==false;H.name=n;for(const k of Object.keys(A))if(k!=='keller'&&k!==n){freigeben(A[k]);delete A[k]}return n}};
  H.arena('keller');return H}
 
 // gleiche Stoffe zu einem Netz zusammenfassen (weniger Zeichen-Aufrufe am Handy)

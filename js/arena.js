@@ -21,9 +21,9 @@ function rauschen(N,f,okt=5,pers=.5,seed=1){const out=new Float32Array(N*N),r=zu
 // Zellen (Steine, Körnung): F1/F2 Abstand zum nächsten/zweitnächsten Punkt, ID Zufall je Zelle
 function zellen(N,n,seed){n=Math.max(2,Math.round(n));const r=zuf(seed),px=new Float32Array(n*n),py=new Float32Array(n*n),id=new Float32Array(n*n);for(let i=0;i<n*n;i++){px[i]=r();py[i]=r();id[i]=r()}
  const s=N/n,F1=new Float32Array(N*N),F2=new Float32Array(N*N),ID=new Float32Array(N*N);
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const cx=Math.floor(x/s),cy=Math.floor(y/s);let d1=9,d2=9,b=0;
-  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const gx=cx+i,gy=cy+j,k=((gy+n)%n)*n+((gx+n)%n),qx=(gx+px[k])*s-x,qy=(gy+py[k])*s-y,d=Math.sqrt(qx*qx+qy*qy)/s;if(d<d1){d2=d1;d1=d;b=id[k]}else if(d<d2)d2=d}
-  const q=y*N+x;F1[q]=d1;F2[q]=d2;ID[q]=b}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const cx=Math.floor(x/s),cy=Math.floor(y/s);let d1=81,d2=81,b=0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const gx=cx+i,gy=cy+j,k=((gy+n)%n)*n+((gx+n)%n),qx=(gx+px[k])*s-x,qy=(gy+py[k])*s-y,d=(qx*qx+qy*qy)/(s*s);if(d<d1){d2=d1;d1=d;b=id[k]}else if(d<d2)d2=d}
+  const q=y*N+x;F1[q]=Math.sqrt(d1);F2[q]=Math.sqrt(d2);ID[q]=b}
  return{F1,F2,ID}}
 // Zeichnen auf eine kachelbare Leinwand; W(x,y,rand,zeichne) malt an den Kanten auch auf der Gegenseite
 function leinwand(N,seed,f,bg='#000'){const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,N,N);g.lineCap=g.lineJoin='round';

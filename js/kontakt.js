@@ -9,3 +9,6 @@ export function kontakt(f){if(!f.ks)f.ks=[fleck(),fleck(),fleck()];const P=f.pos
  for(let k=0;k<3;k++){const m=f.ks[k];m.visible=an;if(!an)continue;const p=P[k==2?0:12+k*8],h=Math.max(0,p.y-(k==2?.1:.04));
   if(k<2){const a=.5*(1-sm(h/.3));m.material.opacity=a;m.position.set(p.x,.0025,p.z);m.scale.set(.32+h*.6,1,.2+h*.4)}
   else{const a=.38*(1-sm((h-.2)/.9));m.material.opacity=a;m.position.set(p.x,.0022,p.z);const s=.75+Math.max(0,.9-h)*.6;m.scale.set(s,1,s*.7)}}}
+
+// Geometrie und Textur sind geteilt; nur die pro Kämpfer erzeugten Materialien entsorgen.
+export function kontaktWeg(f){for(const m of f.ks||[]){m.removeFromParent();m.material.dispose()}f.ks=null}

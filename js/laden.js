@@ -9,6 +9,8 @@ tipp();tt=setInterval(tipp,3200);
 export function bootFertig(){const b=$('boot');$('menu').hidden=false;b.classList.add('weg');clearInterval(tt);setTimeout(()=>b.hidden=true,550)}
 export function bootFehler(html){const b=$('boot');clearInterval(tt);b.querySelector('#ld').hidden=true;$('tip').innerHTML=html}
 // VS-Karte: zeigt Namen und Modus, mindestens ms lang; gibt Promise, dann weg() für den Übergang in die Arena
-export function vs(n1,n2,sub2,modus,ms=1700){const v=$('vs');$('vs1').textContent=n1;$('vs2').textContent=n2;$('vs1s').textContent='Spieler';$('vs2s').textContent=sub2||'';$('vsm').textContent=modus;snd.riser();if(window.vorbereiten)setTimeout(window.vorbereiten,60);// Shader vorab bauen, während die VS-Karte steht (kein Ruckler beim ersten Treffer)
+export function nachBild(){return new Promise(r=>{let done=false;const finish=()=>{if(!done){done=true;clearTimeout(timer);r()}};const timer=setTimeout(finish,140);requestAnimationFrame(()=>requestAnimationFrame(finish))})}
+let vsGen=0;
+export function vs(n1,n2,sub2,modus,ms=1700){const seq=++vsGen,v=$('vs');$('vs1').textContent=n1;$('vs2').textContent=n2;$('vs1s').textContent='Spieler';$('vs2s').textContent=sub2||'';$('vsm').textContent=modus;snd.riser();
  v.classList.remove('weg');v.hidden=false;for(const e of v.querySelectorAll('.sd,.vv')){e.style.animation='none';void e.offsetWidth;e.style.animation=''}
- const t0=performance.now();return{warte:()=>new Promise(r=>setTimeout(r,Math.max(0,ms-(performance.now()-t0)))),weg:()=>{v.classList.add('weg');setTimeout(()=>{v.hidden=true},480)}}}
+ const t0=performance.now();return{bereit:nachBild,warte:async()=>{if(window.vorbereiten)await Promise.race([window.vorbereiten(),new Promise(r=>setTimeout(r,1800))]);await new Promise(r=>setTimeout(r,Math.max(0,ms-(performance.now()-t0))))},weg:()=>{if(seq!==vsGen)return;v.classList.add('weg');setTimeout(()=>{if(seq===vsGen)v.hidden=true},480)}}}

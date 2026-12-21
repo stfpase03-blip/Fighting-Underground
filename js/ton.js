@@ -1,75 +1,162 @@
-// Töne: echte CC0-Aufnahmen aus assets/sfx (Kenney Impact/Interface Sounds, Free SFX Library; siehe LIZENZEN.txt)
-// Keine Oszillator-Stimmen. Nur Aufnahmen, dazu gefiltertes Rauschen für Atem und Nässe.
-// Mischpult: M Gesamt, FX Schläge/Treffer, AMB Atmosphäre (Hallen-Aufnahme + Raumrauschen), UI Menü-Klicks
-let C=null,M,FX,AMB,UI,RV,N,on=true,ambSrc=null;const MX={vol:.9,volOn:1,fx:1,fxOn:1,amb:.7,ambOn:1};
-const setG=(g,v)=>{if(g&&C)g.gain.setTargetAtTime(v,C.currentTime,.05)};
-export function mix(m){Object.assign(MX,m);on=!!(MX.volOn&&MX.fxOn);setG(M,MX.volOn?MX.vol:0);setG(FX,MX.fxOn?MX.fx:0);setG(AMB,MX.ambOn?MX.amb:0)}
-const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+// Fighting Underground: Tonmischung, kurze Foley-Effekte und originaler Soundtrack.
+// Kein Streaming, keine API, keine zusätzlichen Abhängigkeiten. Alle Dateien liegen im Spiel.
+import{G}from'./kern.js';
 
-// Dateien (alle .mp3, läuft auch in Safari auf dem iPhone)
-const n=(s,k)=>Array.from({length:k},(_,i)=>s+i);
-const SETS={punsch:n('punsch_',5),punschL:n('punsch_m',3),koerper:n('koerper_',3),metall:n('metall_',3),metallH:n('metall_h',2),holz:n('holz_',3),klinge:n('klinge_',3),schritt:n('schritt_',3),
- wuschL:['wusch_fast-hard','wusch_fast-medium','wusch_fast-soft'],wuschM:['wusch_medium-hard'],wuschS:['wusch_slow-hard','wusch_slow-medium']};
-const EINZEL=['glocke','schnitt','zischen','wucht','sub','bass','riser','ko_metall','halle','ui_klick','ui_wahl','ui_ok','ui_zurueck'];
-const B={};let laden=null;
-function holen(){if(laden)return laden;const alle=[...Object.values(SETS).flat(),...EINZEL];
- laden=Promise.all(alle.map(async k=>{try{const r=await fetch('assets/sfx/'+k+'.mp3');const a=await r.arrayBuffer();B[k]=await new Promise((ok,no)=>{const p=C.decodeAudioData(a,ok,no);if(p&&p.then)p.then(ok,no)})}catch(_){}}))
-  .then(()=>{if(B.halle&&!ambSrc){ambSrc=C.createBufferSource();ambSrc.buffer=B.halle;ambSrc.loop=true;ambSrc.loopStart=.06;ambSrc.loopEnd=B.halle.duration-.06;const g=C.createGain();g.gain.value=.55;ambSrc.connect(g).connect(AMB);ambSrc.start()}});return laden}
-
-// Der Browser erlaubt Ton erst nach einer Berührung (iPhone: beim ersten Touch entsperren)
-export function unlock(){try{if(!C){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}C=new A();build();holen()}
- if(C.state!='running'){C.resume();const s=C.createBufferSource();s.buffer=C.createBuffer(1,1,22050);s.connect(C.destination);s.start(0)}}catch(_){}}
-document.addEventListener('visibilitychange',()=>{if(C&&!document.hidden&&C.state!='running')C.resume()});
-function build(){M=C.createGain();M.gain.value=MX.volOn?MX.vol:0;FX=C.createGain();FX.gain.value=MX.fxOn?MX.fx:0;AMB=C.createGain();AMB.gain.value=MX.ambOn?MX.amb:0;UI=C.createGain();UI.gain.value=.5;
- FX.connect(M);AMB.connect(M);UI.connect(M);const cp=C.createDynamicsCompressor();cp.threshold.value=-12;cp.knee.value=8;cp.ratio.value=5;cp.attack.value=.002;cp.release.value=.15;M.connect(cp).connect(C.destination);
- // Hall der leeren Halle (Impulsantwort aus Rauschen)
- const sr=C.sampleRate,len=sr*2.2|0,ir=C.createBuffer(2,len,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const t=i/sr;lp+=(Math.random()*2-1-lp)*(.6*Math.exp(-t*2.2)+.04);d[i]=lp*Math.exp(-t*2.6)*Math.min(1,t/.015)}}
- RV=C.createConvolver();RV.buffer=ir;const wet=C.createGain();wet.gain.value=.4;RV.connect(wet).connect(FX);
- N=C.createBuffer(1,sr*2,sr);const d=N.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- // tiefes Raumrauschen unter der Hallen-Aufnahme
- const b=C.createBuffer(1,sr*4,sr),bd=b.getChannelData(0);let l=0;for(let i=0;i<bd.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;bd[i]=l*3.5}
- const s=C.createBufferSource();s.buffer=b;s.loop=true;const f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=200;const g=C.createGain();g.gain.value=.03;s.connect(f).connect(g).connect(AMB);s.start()}
-// Ausgang mit Richtung links/rechts und Hallanteil
-function out(pan,wet,bus){const g=C.createGain();let o=g;if(C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan||0));g.connect(p);o=p}o.connect(bus||FX);if(wet){const w=C.createGain();w.gain.value=wet;o.connect(w).connect(RV)}return g}
-// Aufnahme abspielen: Tonhöhe leicht zufällig (0.90-1.10), damit kein Schlag gleich klingt
-function sp(k,dst,o={}){const b=B[Array.isArray(k)?pick(k):k];if(!b)return;const t=C.currentTime+(o.at||0),s=C.createBufferSource();s.buffer=b;s.playbackRate.value=(o.r||1)*rnd(o.r0||.9,o.r1||1.1);let x=s;
- if(o.lp||o.hp){const f=C.createBiquadFilter();f.type=o.lp?'lowpass':'highpass';f.frequency.value=o.lp||o.hp;x=x.connect(f)}const g=C.createGain();g.gain.value=o.g??1;x.connect(g).connect(dst);s.start(t);if(o.d)s.stop(t+o.d)}
-// gefiltertes Rauschen (Atem, Nässe)
-function noise(o,dst){const t=C.currentTime+(o.at||0),s=C.createBufferSource();s.buffer=N;const f=C.createBiquadFilter();f.type=o.ft||'bandpass';f.frequency.setValueAtTime(o.f,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.d);f.Q.value=o.q||1;
- const g=C.createGain(),a=o.a||.002;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.g,t+a);g.gain.setTargetAtTime(0,t+a+(o.h||0),o.d/3);s.connect(f).connect(g).connect(dst);s.start(t,Math.random()*1.5);s.stop(t+a+(o.h||0)+o.d*2.5)}
-const ok=()=>C&&on&&C.state=='running';
-// Waffen-Gruppen: scharf (Schnitt), schwer (tiefer Schwung), Material beim Aufprall
-const SCHARF={messer:1,machete:1},SCHWER={machete:1,holz:1,alu:1,rohr:1,brech:1},HOLZ={holz:1},METALL={alu:1,rohr:1,brech:1,stock:1,kette:1,ring:1};
-
-// Luft beim Ausholen; waffe = Schlüssel aus WAFFEN (oder leer für Fäuste/Tritte), tritt = Fußtechnik
-export function whoosh(k,pan,at=0,waffe,tritt){if(!ok())return;const o=out(pan,.12);
- if(waffe&&SCHWER[waffe]){sp(SETS.wuschS,o,{at:Math.max(0,at-.12),g:.9*k,r:.85});if(SCHARF[waffe])sp('zischen',o,{at,g:.22,r0:1.1,r1:1.3,d:.35})}
- else if(tritt)sp(SETS.wuschM,o,{at:Math.max(0,at-.05),g:.75*k});
- else{sp(SETS.wuschL,o,{at,g:.7*k,r0:.95,r1:1.2});if(waffe=='messer')sp('zischen',o,{at,g:.18,r0:1.3,r1:1.5,d:.25})}}
-// Treffer: z = 'head' | 'torso' | 'leg' | 'block', k = Stärke 0..1, waffe = Schlüssel des Angreifers
-export function hit(z,k,pan,crit,wet,waffe){if(!ok())return;const o=out(pan,.25);k=Math.min(1.3,.45+k*.6);
- if(z=='block'){if(waffe&&(METALL[waffe]||SCHARF[waffe]))sp(SETS.metall,o,{g:.8*k});else if(waffe&&HOLZ[waffe])sp(SETS.holz,o,{g:.8*k});sp(SETS.punschL,o,{g:.45*k,lp:1800,r:.85});return}
- const sub=g=>sp('bass',o,{g,r0:.95,r1:1.05,d:.25});
- if(waffe&&SCHARF[waffe]){sp(SETS.klinge,o,{g:.9*k});sp('schnitt',o,{g:.6*k,r0:1,r1:1.2});sp(SETS.koerper,o,{g:.4*k,at:.01});sub(.25*k)}
- else if(waffe&&HOLZ[waffe]){sp(SETS.holz,o,{g:.95*k,r:.9});sp(SETS.koerper,o,{g:.7*k});sub(.5*k)}
- else if(waffe&&METALL[waffe]&&waffe!='ring'){sp(SETS.metallH,o,{g:.8*k,r:.85});sp(SETS.punsch,o,{g:.6*k});sub(.5*k)}
- else{// Faust, Schlagring, Tritte
-  if(z=='leg')sp(SETS.punschL,o,{g:.9*k});else sp(k>.75?SETS.punsch:SETS.punschL,o,{g:1*k});
-  if(z!='head')sp(SETS.koerper,o,{g:.55*k,at:.005});sub(.35*k);if(waffe=='ring')sp(SETS.metall,o,{g:.25*k,r:1.3})}
- if(crit){sp('wucht',o,{g:.7});sub(.5)}
- if(wet){noise({f:rnd(700,1000),q:3,d:.05,g:.28,at:.01},o);noise({f:rnd(1600,2400),q:5,d:.03,g:.15,at:.03},o)}}
-// Körper schlägt auf den Boden
-export function fall(k,pan){if(!ok())return;const o=out(pan,.5);sp(SETS.koerper,o,{g:1*k,r:.8});sp('sub',o,{g:.55*k,r0:.9,r1:1});sp(SETS.schritt,o,{g:.5*k,at:rnd(.09,.14),r:.7})}
-// leiser Schritt
-export function step(pan){if(!ok())return;sp(SETS.schritt,out(pan,.1),{g:rnd(.25,.4)})}
-// Atem beim Schlagen: nur gefiltertes Rauschen (ausatmen), keine Stimme; v = Stimmlage
-export function breath(v,k,pan){if(!ok())return;const o=out(pan,.1),d=rnd(.09,.14);noise({ft:'bandpass',f:900*v,f2:600*v,q:.9,d,g:.32*k,a:.012},o);noise({ft:'highpass',f:2400,d:d*.7,g:.08*k,a:.01},o)}
-// schwerer Treffer / Aufstehen: dumpfer Stoß + gepresster Atem (keine Stimme)
-export function grunt(v,k,pan){if(!ok())return;const o=out(pan,.15);sp('bass',o,{g:.35*k,r:.8,d:.25});noise({ft:'bandpass',f:500*v,f2:320*v,q:1.2,d:.2,g:.4*k,a:.02,h:.04},o);noise({ft:'lowpass',f:300,d:.12,g:.3*k,a:.005},o)}
-// Glocke: Rundenbeginn (1), Level (2), K.o. (3)
-export function clang(n=1){if(!ok())return;const o=out(0,.5);for(let r=0;r<n;r++)sp('glocke',o,{at:r*.28,g:.75,r0:.98,r1:1.02});if(n>=3)sp('ko_metall',o,{g:.5,r0:.95,r1:1})}
-// Spannung vor dem Kampf (VS-Karte)
-export function riser(){if(!ok())return;sp('riser',out(0,.2),{g:.45,r0:.97,r1:1.03})}
-// Menü-Töne: 'klick' | 'wahl' | 'ok' | 'zurueck' (laufen über den Gesamtregler, nicht über "Schläge")
-export function ui(a='klick'){if(!C||!MX.volOn||C.state!='running')return;sp('ui_'+a,UI,{g:a=='klick'?.8:.6,r0:.98,r1:1.02})}
-export const geladen=()=>Object.keys(B).length+'/'+(Object.values(SETS).flat().length+EINZEL.length)+' '+(C&&C.state);
+let C=null,M,FX,AMB,UI,MUSIC,ROOM,loaded=null,clock=null,ambSrc=null;
+const MX={vol:.9,volOn:1,fx:1,fxOn:1,amb:.7,ambOn:1};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const names=(stem,count)=>Array.from({length:count},(_,i)=>stem+i);
+const SETS={
+ head:names('fu_kopf',3), torso:names('fu_koerper',3), leg:names('fu_bein',2), block:names('fu_block',2),
+ fall:names('fu_boden',2), step:names('fu_schritt',2), breath:names('fu_atem',2),
+ metal:names('metall_',3), metalHeavy:names('metall_h',2), wood:names('holz_',3), blade:names('klinge_',3),
+ air:['wusch_fast-hard','wusch_fast-medium','wusch_fast-soft'],
+ airMedium:['wusch_medium-hard','wusch_fast-hard'],
+ airHeavy:['wusch_slow-hard','wusch_slow-medium']
+};
+const SINGLE=['glocke','schnitt','zischen','halle','riser','ui_klick','ui_wahl','ui_ok','ui_zurueck'];
+const TRACKS={
+ menu:['fu_menu_nacht','fu_menu_lichter','fu_menu_tief'],
+ fight:['fu_kampf_runde','fu_kampf_stahl','fu_kampf_druck']
+};
+const B=Object.create(null),lastPick=new Map();
+const allSfx=[...new Set([...SINGLE.filter(k=>k.startsWith('ui_')),...Object.values(SETS).flat(),...SINGLE.filter(k=>!k.startsWith('ui_')&&k!=='halle'),'halle'])];
+const gain=(node,value,time=.045)=>{if(!node||!C)return;node.gain.cancelScheduledValues(C.currentTime);node.gain.setTargetAtTime(value,C.currentTime,time)};
+const hidden=()=>document.hidden===true;
+const paused=()=>G.mode==='pause';
+function levels(){
+ if(!C)return;
+ // Headroom prevents clipping when footsteps, effects and music overlap.
+ gain(M,hidden()||!MX.volOn?0:clamp(Number(MX.vol)||0,0,1)*.84);
+ gain(FX,hidden()||paused()||!MX.fxOn?0:clamp(Number(MX.fx)||0,0,1));
+ gain(AMB,hidden()||!MX.ambOn?0:clamp(Number(MX.amb)||0,0,1));
+ gain(MUSIC,paused()?.26:.62);
+ gain(ROOM,paused()?0:.10);
+}
+export function mix(m){Object.assign(MX,m);levels();syncMusic()}
+function choose(set){
+ if(!Array.isArray(set))return set;
+ const available=set.filter(k=>B[k]);if(!available.length)return null;
+ const prev=lastPick.get(set),others=available.filter(k=>k!==prev);
+ const a=others.length?others:available,k=a[Math.floor(Math.random()*a.length)];lastPick.set(set,k);return k;
+}
+async function decode(k,normalize=false){
+ const r=await fetch('assets/sfx/'+k+'.mp3');if(!r.ok)throw Error('Tondatei nicht verfügbar: '+k);
+ const data=await r.arrayBuffer();
+ const b=await new Promise((ok,no)=>{const p=C.decodeAudioData(data,ok,no);if(p&&p.then)p.then(ok,no)});
+ if(normalize){let peak=0;for(let ch=0;ch<b.numberOfChannels;ch++){const d=b.getChannelData(ch);for(let i=0;i<d.length;i++)peak=Math.max(peak,Math.abs(d[i]))}
+  if(peak>.78){const factor=.78/peak;for(let ch=0;ch<b.numberOfChannels;ch++){const d=b.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]*=factor}}}
+ return b;
+}
+function loadEffects(){
+ if(loaded)return loaded;
+ let nextEffect=0;
+ const worker=async()=>{while(nextEffect<allSfx.length){const k=allSfx[nextEffect++];try{
+  B[k]=await decode(k,true);
+  if(k==='halle'&&!ambSrc){const s=C.createBufferSource();s.buffer=B[k];s.loop=true;
+   // Low-frequency room recording was too prominent; no synthetic bass bed.
+   const f=C.createBiquadFilter();f.type='highpass';f.frequency.value=95;s.connect(f).connect(ROOM);ambSrc=s;s.start()}
+ }catch(e){console.warn('Tondatei nicht verfügbar: '+k)}}};
+ loaded=Promise.allSettled(Array.from({length:4},worker));return loaded;
+}
+function build(){
+ M=C.createGain();M.gain.value=0;FX=C.createGain();AMB=C.createGain();UI=C.createGain();MUSIC=C.createGain();ROOM=C.createGain();
+ FX.connect(M);UI.gain.value=.40;UI.connect(M);MUSIC.connect(AMB);ROOM.connect(AMB);AMB.connect(M);
+ const cp=C.createDynamicsCompressor();cp.threshold.value=-7;cp.knee.value=12;cp.ratio.value=3;cp.attack.value=.003;cp.release.value=.11;
+ M.connect(cp).connect(C.destination);levels();
+}
+function resume(){if(C&&C.state!=='running'&&!hidden()){try{const p=C.resume();if(p&&p.catch)p.catch(()=>{})}catch(_){}}}
+export function unlock(){
+ if(hidden())return;
+ try{
+  if(!C){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+   C=new A();build();loadEffects();
+   // Safari requires activation by a touch. The silent buffer also unlocks older iOS.
+   const s=C.createBufferSource();s.buffer=C.createBuffer(1,1,22050);s.connect(C.destination);s.onended=()=>s.disconnect();s.start();
+   clock=setInterval(syncMusic,300);
+  }
+  resume();syncMusic();
+ }catch(e){console.warn('Ton konnte nicht aktiviert werden',e)}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!C)return;
+ if(hidden()){M.gain.cancelScheduledValues(C.currentTime);M.gain.setValueAtTime(0,C.currentTime)}
+ else{resume();levels();syncMusic()}
+});
+// Music is selected by the actual game mode, with no change to gameplay logic.
+// At most one track load per active mode; old asynchronous loads cannot start after switching.
+let wanted=null,playing=null,pending=null,generation=0,retryAt=0,lastMode=null;
+const next={menu:0,fight:0};
+function group(){const mode=G.mode==='pause'?G.pm:G.mode;return ['intro','fight','ko','horde','mzko'].includes(mode)?'fight':'menu'}
+function retire(track){
+ if(!track)return;
+ const t=C.currentTime;track.g.gain.cancelScheduledValues(t);track.g.gain.setTargetAtTime(0,t,.10);
+ try{track.s.stop(t+.55)}catch(_){}
+}
+function syncMusic(){
+ if(!C)return;
+ if(lastMode!==G.mode){lastMode=G.mode;levels()}
+ const g=group();
+ if(wanted!==g){wanted=g;generation++;pending=null;retryAt=0;const old=playing;playing=null;retire(old)}
+ if(hidden()||C.state!=='running'||!MX.volOn||!MX.ambOn||!MX.amb||!MX.vol||playing||pending||Date.now()<retryAt)return;
+ const token=generation,id=TRACKS[g][next[g]++%TRACKS[g].length];pending=token;
+ decode(id).then(b=>{
+  if(token!==generation)return;
+  pending=null;
+  if(hidden()||C.state!=='running'||!MX.volOn||!MX.ambOn||!MX.amb||!MX.vol)return;
+  const s=C.createBufferSource();s.buffer=b;const volume=C.createGain();volume.gain.value=0;s.connect(volume).connect(MUSIC);
+  const tr={s,g:volume,id};playing=tr;s.onended=()=>{try{s.disconnect();volume.disconnect()}catch(_){}if(playing===tr){playing=null;syncMusic()}};
+  volume.gain.setTargetAtTime(1,C.currentTime,.12);s.start();
+ }).catch(()=>{if(token===generation){pending=null;retryAt=Date.now()+3500}});
+}
+// One sound source per layer. Short fades, mild pitch variation and moderate stereo positioning.
+function sp(set,pan=0,o={},bus=FX){
+ const k=choose(set),b=k&&B[k];if(!b||!C)return;
+ const t=C.currentTime+Math.max(0,o.at||0),s=C.createBufferSource();s.buffer=b;
+ const rate=(o.r||1)*rnd(.965,1.035);s.playbackRate.value=rate;
+ const dur=Math.min(b.duration/rate,o.d||Infinity);if(!(dur>0))return;
+ let x=s;const nodes=[s];
+ if(o.hp||o.lp){const f=C.createBiquadFilter();f.type=o.hp?'highpass':'lowpass';f.frequency.value=o.hp||o.lp;x.connect(f);x=f;nodes.push(f)}
+ const g=C.createGain(),v=clamp(o.g??.5,0,.92);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.0015,dur*.1));
+ const tail=Math.min(.025,dur*.25);g.gain.setValueAtTime(v,t+dur-tail);g.gain.linearRampToValueAtTime(0,t+dur);
+ x.connect(g);x=g;nodes.push(g);
+ if(C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=clamp((Number(pan)||0)*.62,-.65,.65);x.connect(p);x=p;nodes.push(p)}
+ x.connect(bus);s.onended=()=>{for(const n of nodes)try{n.disconnect()}catch(_){}};
+ s.start(t);s.stop(t+dur);
+}
+const ok=()=>C&&MX.volOn&&MX.fxOn&&MX.fx>0&&MX.vol>0&&C.state==='running'&&!hidden()&&!paused();
+const strength=k=>clamp(Number(k)||0,0,1);
+const SCHARF={messer:1,machete:1},SCHWER={machete:1,holz:1,alu:1,rohr:1,brech:1},METALL={alu:1,rohr:1,brech:1,stock:1,kette:1,ring:1};
+export function whoosh(k,pan,at=0,waffe,tritt){
+ if(!ok())return;k=strength(k);
+ if(waffe&&SCHWER[waffe])sp(SETS.airHeavy,pan,{at:Math.max(0,at-.075),g:.21+.22*k,d:.35,hp:150});
+ else if(tritt)sp(SETS.airMedium,pan,{at:Math.max(0,at-.035),g:.20+.24*k,d:.26,hp:180});
+ else sp(SETS.air,pan,{at,g:.16+.21*k,d:.18,hp:230});
+}
+export function hit(z,k,pan,crit,wet,waffe){
+ if(!ok())return;k=strength(k);
+ const power=clamp(.37+.48*k+(crit?.05:0),.37,.87);
+ if(z==='block'){
+  sp(SETS.block,pan,{g:power*.78});
+  if(waffe&&SCHARF[waffe]||waffe&&METALL[waffe])sp(SETS.metal,pan,{g:.18+.12*k,d:.12,hp:320});
+  else if(waffe==='holz')sp(SETS.wood,pan,{g:.22+.12*k,d:.14});
+  return;
+ }
+ const body=z==='head'?SETS.head:z==='leg'?SETS.leg:SETS.torso;
+ if(waffe&&SCHARF[waffe]){sp(SETS.blade,pan,{g:.32+.24*k,d:.15,hp:260});sp(body,pan,{g:power*.53})}
+ else if(waffe==='holz'){sp(SETS.wood,pan,{g:.30+.24*k,d:.18});sp(body,pan,{g:power*.6})}
+ else if(waffe&&METALL[waffe]&&waffe!=='ring'){sp(SETS.metalHeavy,pan,{g:.27+.22*k,d:.18,hp:190});sp(body,pan,{g:power*.58})}
+ else{sp(body,pan,{g:power});if(waffe==='ring')sp(SETS.metal,pan,{g:.12+.08*k,d:.10,hp:500})}
+ // No bass-808, pitched groan or wet noise on every hit.
+}
+export function fall(k,pan){if(!ok())return;sp(SETS.fall,pan,{g:.42+.42*strength(k)})}
+export function step(pan){if(!ok())return;sp(SETS.step,pan,{g:rnd(.12,.22)})}
+export function breath(v,k,pan){if(!ok())return;sp(SETS.breath,pan,{g:.055+.07*strength(k),d:.18,hp:280})}
+// A very quiet unvoiced exhale rather than a distorted vocal sound.
+export function grunt(v,k,pan){if(!ok())return;sp(SETS.breath,pan,{g:.08+.09*strength(k),d:.22,hp:210})}
+export function clang(n=1){if(!ok())return;for(let i=0;i<Math.min(n,3);i++)sp('glocke',0,{at:i*.31,g:.38,d:.65})}
+export function riser(){if(!ok())return;sp('riser',0,{g:.13,d:1.1,hp:180})}
+export function ui(a='klick'){if(!C||!MX.volOn||C.state!=='running'||hidden())return;sp('ui_'+a,0,{g:a==='klick'?.46:.38,d:.24},UI)}
+export const geladen=()=>Object.keys(B).length+'/'+allSfx.length+' '+(C&&C.state)+(playing?' · '+playing.id:'');
