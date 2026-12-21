@@ -10,7 +10,7 @@
       "reported": 7
     },
     "Gemini / gemini-3.1-flash-lite": {
-      "calls": 6,
+      "calls": 7,
       "success": 6,
       "errors": 0,
       "totalTokens": 191194,
@@ -32,9 +32,9 @@
     "startedAt": "2026-12-21T06:42:52.995Z",
     "active": true,
     "provider": "Gemini",
-    "model": "gemini-3.5-flash-lite",
-    "updatedAt": "2026-12-21T06:43:00.987Z",
-    "detail": "Anfrage fehlgeschlagen"
+    "model": "gemini-3.1-flash-lite",
+    "updatedAt": "2026-12-21T06:43:02.368Z",
+    "detail": "Anfrage läuft"
   },
   "events": [
     "50628342667-1:1",
@@ -99,6 +99,7 @@
     "50745117038-1:1",
     "50745117038-1:2",
     "50745117038-1:3",
-    "50745117038-1:4"
+    "50745117038-1:4",
+    "50745117038-1:5"
   ]
 }
