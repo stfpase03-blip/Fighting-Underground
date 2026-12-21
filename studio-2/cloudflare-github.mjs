@@ -1,0 +1,29 @@
+// Server-only GitHub adapters. Tokens never go into assets, browser responses or OAuth sessions.
+import {command,REPO} from './management.mjs';
+import {ownedRepo,validateOverview} from './repo-reader.mjs';
+const GH='https://api.github.com',ISSUE=GH+'/repos/'+REPO+'/issues/2',SHA=/^[a-f0-9]{40}$/i,encoder=new TextEncoder();
+const digest=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const strip=(v,n=200)=>typeof v==='string'?v.slice(0,n):'';
+const date=v=>typeof v==='string'&&Number.isFinite(Date.parse(v))?v:null;
+export function createCloudGitHub(env,{fetcher=globalThis.fetch,now=Date.now}={}){
+ function gate(mode){const read=mode==='read',exp=Number(env[read?'STUDIO_READ_COST_VERIFIED_UNTIL':'STUDIO_COST_VERIFIED_UNTIL']||0);return env.STUDIO_HOSTING_FREE==='ON'&&env.STUDIO_MAX_EUR==='0'&&env[read?'STUDIO_READS':'STUDIO_WRITES']==='ON'&&env[read?'STUDIO_READ_COST_MAX_EUR':'STUDIO_COST_MAX_EUR']==='0'&&Number.isFinite(exp)&&exp>now()&&exp<=now()+86400000&&typeof env[read?'STUDIO_GITHUB_READ_TOKEN':'STUDIO_GITHUB_WRITE_TOKEN']==='string'&&env[read?'STUDIO_GITHUB_READ_TOKEN':'STUDIO_GITHUB_WRITE_TOKEN'].length>0}
+ function allowed(repo){if(!repo||!gate('read'))return false;try{const list=JSON.parse(env.STUDIO_READ_REPOS||'[]');return Array.isArray(list)&&list.length<=50&&list.some(r=>ownedRepo(r)?.toLowerCase()===repo.toLowerCase())}catch{return false}}
+ async function request(url,mode,method='GET',body){if(!gate(mode))throw Error('Kostenfreigabe fehlt.');if(mode==='read'&&method!=='GET'||mode==='write'&&(![GH+'/user',ISSUE,ISSUE+'/comments'].includes(url)||(method==='POST')!==(url===ISSUE+'/comments')))throw Error('Ziel oder Methode gesperrt.');const token=env[mode==='read'?'STUDIO_GITHUB_READ_TOKEN':'STUDIO_GITHUB_WRITE_TOKEN'];const r=await fetcher(url,{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Pixel-Studio',...(body?{'Content-Type':'application/json'}:{})},redirect:'error',signal:AbortSignal.timeout(10000),...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('GitHub-Anfrage nicht bestätigt.');return r.json()}
+ async function identity(mode){const u=await request(GH+'/user',mode);if(String(u?.id)!==env.OWNER_ID||u?.login?.toLowerCase()!==env.OWNER_LOGIN.toLowerCase())throw Error('GitHub-Eigentümer stimmt nicht.')}
+ async function readProject(value){const repo=ownedRepo(value);if(!allowed(repo))throw Error('Lesezugriff nicht freigegeben.');const root=GH+'/repos/'+repo;
+  const get=path=>{if(!allowed(repo))throw Error('Lesezugriff abgelaufen.');return request(root+path,'read')};
+  await identity('read');const meta=await get(''),branch=meta?.default_branch;if(meta?.owner?.login?.toLowerCase()!==env.OWNER_LOGIN.toLowerCase()||meta?.full_name?.toLowerCase()!==repo.toLowerCase()||typeof meta.private!=='boolean'||typeof branch!=='string'||branch.length<1||branch.length>250||/[\x00-\x1f\x7f]/.test(branch))throw Error('Repository-Ziel nicht bestätigt.');
+  let commits=null,runs=null;try{const c=await get('/commits?sha='+encodeURIComponent(branch)+'&per_page=8');if(Array.isArray(c))commits=c.slice(0,8).filter(x=>SHA.test(x?.sha||'')).map(x=>({sha:x.sha,message:strip(x.commit?.message?.split('\n')[0]),date:date(x.commit?.committer?.date)}))}catch{}
+  try{const r=(await get('/actions/runs?per_page=5'))?.workflow_runs;if(Array.isArray(r))runs=r.slice(0,5).filter(x=>Number.isSafeInteger(x?.id)&&x.id>0).map(x=>({id:x.id,name:strip(x.name),status:strip(x.status,40),conclusion:strip(x.conclusion,40),sha:SHA.test(x.head_sha||'')?x.head_sha:null,date:date(x.created_at)}))}catch{}
+  return validateOverview({repo,visibility:meta.private?'private':'public',branch,archived:meta.archived===true,commits,runs},repo)
+ }
+ const lookup=async id=>env.DB.prepare('SELECT hash, status, comment_id FROM submissions WHERE id = ?').bind(id).first();
+ function receipt(p,h){if(p.hash!==h)throw Error('Auftrags-ID bereits verwendet.');if(p.status!=='submitted'||!Number.isSafeInteger(p.comment_id)||p.comment_id<=0)throw Error('Vorheriger Versand unbestätigt; Eingang prüfen.');return {status:'submitted',queueConfirmed:false,commentId:p.comment_id}}
+ async function submit(draft,confirmed){if(!gate('write')||confirmed!==true)throw Error('Versand gesperrt.');const text=command(draft),id=draft?.id;if(typeof id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(id))throw Error('Ungültige Auftrags-ID.');const h=await digest(text),prior=await lookup(id);if(prior)return receipt(prior,h);
+  await identity('write');const i=await request(ISSUE,'write');if(i?.number!==2||i?.state!=='open'||i?.user?.login?.toLowerCase()!==env.OWNER_LOGIN.toLowerCase()||i?.title!=='KI-Studio – Aufgaben & Fortschritt'||i.pull_request)throw Error('Auftragseingang stimmt nicht.');if(!gate('write'))throw Error('Kostenfreigabe abgelaufen.');
+  const reserved=await env.DB.prepare("INSERT OR IGNORE INTO submissions (id, hash, status, comment_id) VALUES (?, ?, 'uncertain', NULL)").bind(id,h).run();if(reserved?.meta?.changes!==1){const p=await lookup(id);if(!p)throw Error('Journal nicht bestätigt.');return receipt(p,h)}
+  const c=await request(ISSUE+'/comments','write','POST',{body:text});if(!Number.isSafeInteger(c?.id)||c.id<=0||c?.user?.login?.toLowerCase()!==env.OWNER_LOGIN.toLowerCase())throw Error('Einreichung unbestätigt.');
+  const saved=await env.DB.prepare("UPDATE submissions SET status = 'submitted', comment_id = ? WHERE id = ? AND hash = ? AND status = 'uncertain'").bind(c.id,id,h).run();if(saved?.meta?.changes!==1)throw Error('Einreichung unbestätigt.');return {status:'submitted',queueConfirmed:false,commentId:c.id}
+ }
+ return {readEnabled:()=>gate('read'),writeEnabled:()=>gate('write'),readProject,submit}
+}

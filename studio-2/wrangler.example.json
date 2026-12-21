@@ -1,0 +1,30 @@
+{
+  "name": "pixel-studio",
+  "main": "./cloudflare-worker.mjs",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./cloudflare-dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pixel-studio-private",
+      "database_id": "REPLACE_WITH_VERIFIED_FREE_DATABASE_ID"
+    }
+  ],
+  "vars": {
+    "STUDIO_HOSTING_FREE": "OFF",
+    "STUDIO_MAX_EUR": "0",
+    "STUDIO_ORIGIN": "REPLACE_WITH_EXACT_HTTPS_WORKERS_DEV_ORIGIN",
+    "OWNER_ID": "SET_IN_PRIVATE_ACCOUNT",
+    "OWNER_LOGIN": "SET_IN_PRIVATE_ACCOUNT",
+    "GITHUB_CLIENT_ID": "SET_IN_PRIVATE_ACCOUNT",
+    "STUDIO_READS": "OFF",
+    "STUDIO_WRITES": "OFF",
+    "STUDIO_READ_REPOS": "[]"
+  }
+}

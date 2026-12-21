@@ -34,3 +34,7 @@ Tests: `node --test studio-2/*.test.mjs`; `node --check studio-2/app.mjs`. Optio
 - Versionshistorie und gemeldete Workflow-Ergebnisse sind projektbezogen. Fehlende Daten werden als unbekannt ausgewiesen, nicht als bestandene Tests. Agentenstatus bleibt unbekannt und Spiel-/Testvorschau sowie Versand bleiben gesperrt.
 - Private Google-Leseanbindung im Code vorbereitet: getrenntes Lese-Token, explizite Repository-Allowlist und befristete Nullkostenfreigabe. Standardmäßig OFF. Kein privater Repository-Code, keine Zugangsdaten und keine privaten Repository-Namen in diesem öffentlichen Repository gespeichert.
 - 46 lokale Tests bestanden; Geräte-/Online-Test steht aus. Die bisherige Google-App hat noch den vorherigen gespeicherten Stand, bis Google die Autorisierung wieder zulässt.
+
+## Cloudflare-Alternative ohne Google-Anmeldung
+- Siehe CLOUDFLARE-HOSTING.md. Owner-only GitHub-Anmeldung, private serverseitige Sitzungen und versionsgeprüfte D1-Sicherung vorbereitet.
+- Separate serverseitige GitHub-Lese-/Versandadapter standardmäßig gesperrt; keine neuen Tokens oder Agenten eingerichtet. Kein tatsächliches Deployment.

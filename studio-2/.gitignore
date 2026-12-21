@@ -1,0 +1,6 @@
+cloudflare-dist/
+wrangler.json
+wrangler.jsonc
+.dev.vars
+.dev.vars.*
+.wrangler/
