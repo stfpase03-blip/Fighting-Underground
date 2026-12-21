@@ -30,6 +30,18 @@
         "reason": "Fachbereich aus dem Auftrag erkannt",
         "staff": "Nora – Kleidung"
       }
+    },
+    {
+      "id": "807b8940-e6b0-5de4-bab2-a27deddf483e",
+      "area": "plan",
+      "summary": "Die tattoos werden mir garnicht angezeigt wenn ich diese im Editor probieren will, bitte beheben. Die Haare, Klamotten und Haut können soweit erstmal ins Spiel aber bitte mach eine neue aufgae, dass die Haarstruktur und Optik noch weiter bearbeitet wird. Stand jetzt kann aber Schonmal rein",
+      "createdAt": "2026-12-21T06:27:39Z",
+      "assignment": {
+        "by": "Leonie",
+        "mode": "automatic",
+        "reason": "Mehrere Fachbereiche erkannt – erst eingrenzen",
+        "staff": "Leonie – Planung"
+      }
     }
   ]
 }
