@@ -48,10 +48,10 @@ function frame(t){
   if(lt&&mode!=='menu'){
    sl+=Math.min(t-lt,100);if(++fc>=45){const a=sl/fc;
     // gegen mehrere Gegner: lieber etwas weicher als ruckelig
-    const min=G.mode==='horde'&&a>26?.72:.85;
+    const min=G.mode==='horde'&&a>22?.75:.85;
     if(a>22&&qual>min)qual=Math.max(min,qual*.94);
     else if(a<15.5&&qual<1)qual=Math.min(1,qual/.96);
-    if(FPS)FPS.textContent=Math.round(1000/a)+' fps · '+Math.round(qual*100)+'% · '+R.info.render.calls+' dc';fc=0;sl=0
+    if(FPS)FPS.textContent=Math.round(1000/a)+' fps · '+Math.round(qual*100)+'% · '+R.info.render.calls+' dc · v3';fc=0;sl=0
    }
   }
   lt=t;lastDraw=t;
