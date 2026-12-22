@@ -21,9 +21,7 @@ const FREI=[
  ['waffe:kette','Story: Kapitel 1 (Hinterhof) schaffen',z=>z.kap>=1],
  ['kleid:leder','Story: Kapitel 2 (Fabrik) schaffen',z=>z.kap>=2],
  ['waffe:stock','Story: Kapitel 2 (Fabrik) schaffen',z=>z.kap>=2],
- ['tat:set','Story: Kapitel 3 (Hafen-Dock) schaffen',z=>z.kap>=3],
  ['waffe:holz','Story: Kapitel 3 (Hafen-Dock) schaffen',z=>z.kap>=3],
- ['tat:narben','Story: Kapitel 4 (Underground-Arena) schaffen',z=>z.kap>=4],
  ['waffe:machete','Story: Kapitel 4 (Underground-Arena) schaffen',z=>z.kap>=4],
  ['waffe:rohr','Story: Champion-Kampf gewinnen',z=>z.kap>=5],
  ['waffe:brech','Story: Champion-Kampf gewinnen',z=>z.kap>=5],
@@ -32,7 +30,7 @@ const FREI=[
  ['waffe:alu','Ein Turnier gewinnen',z=>z.turniere>=1],
  ['kleid:handschuh','Meilenstein: 10 Siege in Story oder Turnier',z=>z.siege>=10],
  ['kleid:schuhe','Meilenstein: Stufe 3 erreichen',z=>stufe(z.xp)>=3]];
-const NAMEN={'kleid:hoodie':'Hoodie','waffe:kette':'Kette','kleid:leder':'Lederjacke','waffe:stock':'Teleskop-Schlagstock','tat:set':'Tattoo-Set „Underground“','waffe:holz':'Baseballschläger (Holz)','tat:narben':'Kampfnarben',
+const NAMEN={'kleid:hoodie':'Hoodie','waffe:kette':'Kette','kleid:leder':'Lederjacke','waffe:stock':'Teleskop-Schlagstock','waffe:holz':'Baseballschläger (Holz)',
  'waffe:machete':'Machete','waffe:rohr':'Eisenrohr','waffe:brech':'Brechstange','kleid:gijacke':'Kampfsportjacke','kleid:gihose':'Kampfsporthose','waffe:alu':'Baseballschläger (Alu)','kleid:handschuh':'Handschuhe','kleid:schuhe':'Schuhe'};
 const fr=()=>{try{return new Set(JSON.parse(localStorage.getItem('fu-frei')||'[]'))}catch(_){return new Set()}};
 // ist ein Teil frei? Teile ohne Eintrag sind immer frei

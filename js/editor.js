@@ -60,7 +60,6 @@ function slots(){const e=$('eds');e.innerHTML='';for(const[s,n,z]of[['m','Kämpf
 const nackt=()=>D.sex=='f'?D.oben.t=='bh':!D.oben.t;
 function oberteil(){const o=D.oben;if(nackt()){if(o.alt){o.t=o.alt;delete o.alt}}else{o.alt=o.t;o.t=D.sex=='f'?'bh':''}draw();go()}
 function knoepfe(){const p=$('edpo'),o=$('edob');if(p){p.textContent=ed.pose?'Pose: locker':'Pose: Kampf';p.setAttribute('aria-pressed',String(!!ed.pose))}if(o&&tab=='tattoo'){o.textContent=ohne?'Oberteil zeigen':'Oberteil ausblenden';o.setAttribute('aria-pressed',String(!ohne))}else if(o){o.textContent=nackt()?(D.oben.alt?'Oberteil an':'Oberkörper frei'):'Oberkörper frei';o.setAttribute('aria-pressed',String(nackt()))}}
-const lk=i=>i==15?'tat:narben':i>=8&&i<15?'tat:set':'';
 // Tattoos: Ebenen. Ändern malt nur die Tattoo-Schicht neu (schnell), baut den Kämpfer nicht neu
 const tg=(w=70)=>{clearTimeout(tt);tt=setTimeout(()=>ctx.tattoo(D),w)};
 // Tattoo-Reiter: oben die Ebenen (Tattoos), darunter drei kurze Seiten: Motiv, Stelle, Lage. Kein Rollen in Rollen
@@ -72,20 +71,20 @@ const sleeveOrt=o=>GANZ[o]?o:/^(oschenkel|wade)/.test(o)?(/R$|^wade$/.test(o)?'b
 function motivWahl(e){const T=D.tat,G=GRUPPEN.includes(tgr)?tgr:GRUPPEN[0];
  setTimeout(()=>{const a=document.querySelector('#ed .tgr [aria-pressed=true]'),b=a&&a.parentNode;if(b)b.scrollLeft=a.offsetLeft-b.offsetLeft-(b.clientWidth-a.offsetWidth)/2},0);
  return h('div',{},h('div',{class:'zn tgr'},...GRUPPEN.map(g=>h('button',{'aria-pressed':String(g==G),on:{click:()=>{tgr=g;draw()}}},g))),
- h('div',{class:'mg'},...MOTIVE.map((t,i)=>[t,i]).filter(([t])=>t.g==G).map(([t,i])=>{const id=lk(i),zu2=id&&!frei(id);const b=h('button',{class:'tb'+(zu2?' lk':''),'aria-pressed':String(!!e&&e.m==i),'aria-label':t.n,title:zu2?bedingung(id):t.n,on:{click:()=>{if(id&&sperre(id)){draw();return}
+ h('div',{class:'mg'},...MOTIVE.map((t,i)=>[t,i]).filter(([t])=>t.g==G).map(([t,i])=>{const b=h('button',{class:'tb','aria-pressed':String(!!e&&e.m==i),'aria-label':t.n,title:t.n,on:{click:()=>{
   let x=e;if(x)x.m=i;else{x=ebene(i,'brust');T.push(x);ti=T.length-1}
-  if(t.s&&!GANZ[x.o]){x.o=sleeveOrt(x.o);Object.assign(x,{x:0,y:0,s:1,r:0});ortBlick(x.o)}else if(!t.s&&GANZ[x.o]){x.o='brust';ortBlick(x.o)}else if(!e)ortBlick(x.o);draw();tg(0)}}});b.append(bild(i,58),h('span',{},(zu2?'🔒 ':'')+t.n.replace(/^Sleeve /,'')));return b})))}
+  if(t.s&&!GANZ[x.o]){x.o=sleeveOrt(x.o);Object.assign(x,{x:0,y:0,s:1,r:0});ortBlick(x.o)}else if(!t.s&&GANZ[x.o]){x.o='brust';ortBlick(x.o)}else if(!e)ortBlick(x.o);draw();tg(0)}}});b.append(bild(i,58),h('span',{},t.n.replace(/^Sleeve /,'')));return b})))}
 function tattooTab(p){const T=D.tat;if(ti>=T.length)ti=T.length-1;const e=T[ti];
  // Ebenen
  const L=h('div',{class:'tl'},...T.map((x,i)=>{const b=h('button',{'aria-pressed':String(i==ti),on:{click:()=>{ti=i;tgr=(MOTIVE[x.m]||{}).g||tgr;ortBlick(x.o);draw()}}});b.append(bild(x.m,30),h('span',{},(MOTIVE[x.m]||{n:'?'}).n),h('small',{},(ORTE.find(o=>o[0]==x.o)||[])[1]||''));return b}));
- if(T.length<12)L.prepend(h('button',{class:'neu',on:{click:()=>{const z=e?(GANZ[e.o]?spg(e.o):e.o):'brust';T.push(ebene(e?e.m:16,z));ti=T.length-1;ts='motiv';ortBlick(z);draw();tg(0)}}},'+ Neues Tattoo'));
- p.append(h('h3',{},'Deine Tattoos ('+T.length+'/12)'),L);
+ if(T.length<20)L.prepend(h('button',{class:'neu',on:{click:()=>{const z=e?(GANZ[e.o]?spg(e.o):e.o):'brust';T.push(ebene(e?e.m:16,z));ti=T.length-1;ts='motiv';ortBlick(z);draw();tg(0)}}},'+ Neues Tattoo'));
+ p.append(h('h3',{},'Deine Tattoos ('+T.length+'/20)'),L);
  if(!e){p.append(h('p',{class:'hw'},'Sleeves kommen auf den Arm, andere Motive auf die Brust. Die Stelle kannst du danach ändern.'),motivWahl(null));return}
  p.append(h('div',{class:'seg'},...[['motiv','Motiv'],['stelle','Stelle'],['lage','Lage']].map(([k,n])=>h('button',{'aria-pressed':String(ts==k),on:{click:()=>{ts=k;draw()}}},n))));
  if(ts=='motiv')p.append(motivWahl(e));
  if(ts=='stelle')p.append(h('div',{class:'zn'},...ORTE.map(([o,n])=>h('button',{'aria-pressed':String(o==e.o),class:T.some(x=>x.o==o)?'hat':'',on:{click:()=>{e.o=o;ortBlick(o);draw();tg(0)}}},n))));
  if(ts=='lage')p.append(slider('Links/Rechts','x',-1,1,e,()=>tg(),.01,0),slider('Hoch/Runter','y',-1,1,e,()=>tg(),.01,0),slider('Größe','s',.3,2.5,e,()=>tg(),.01,1),slider('Drehung','r',-180,180,e,()=>tg(),1,0),slider('Deckkraft','a',.15,1,e,()=>tg(),.01,1),
-  h('div',{class:'ch'},h('button',{on:{click:()=>{Object.assign(e,{x:0,y:0,s:1,r:0,a:1});draw();tg(0)}}},'Mitte'),...(T.length<12?[h('button',{on:{click:()=>{T.push({...e,o:spg(e.o),x:-e.x,r:-e.r});ti=T.length-1;ortBlick(T[ti].o);draw();tg(0)}}},'Spiegeln'),h('button',{on:{click:()=>{T.push({...e,x:Math.max(-1,e.x-.3)});ti=T.length-1;draw();tg(0)}}},'Kopie')]:[]),
+  h('div',{class:'ch'},h('button',{on:{click:()=>{Object.assign(e,{x:0,y:0,s:1,r:0,a:1});draw();tg(0)}}},'Mitte'),...(T.length<20?[h('button',{on:{click:()=>{T.push({...e,o:spg(e.o),x:-e.x,r:-e.r});ti=T.length-1;ortBlick(T[ti].o);draw();tg(0)}}},'Spiegeln'),h('button',{on:{click:()=>{T.push({...e,x:Math.max(-1,e.x-.3)});ti=T.length-1;draw();tg(0)}}},'Kopie')]:[]),
    h('button',{on:{click:()=>{if(ti>0){[T[ti-1],T[ti]]=[T[ti],T[ti-1]];ti--;draw();tg(0)}}}},'Nach hinten')));
  p.append(h('div',{class:'ch'},h('button',{class:'weg',on:{click:()=>{T.splice(ti,1);ti=Math.max(0,ti-1);draw();tg(0)}}},'Tattoo löschen')))}
 function draw(){slots();$('eds').style.display=tab=='tattoo'?'none':'';knoepfe();const t=$('edt'),p=$('edp');t.innerHTML='';for(const[k,n,f]of TABS)t.append(h('button',{'aria-pressed':String(k==tab),on:{click:()=>{const vor=JSON.stringify(bauD().oben);tab=k;if(k=='tattoo')ed.pose=1;if(JSON.stringify(bauD().oben)!=vor)go();if(k=='tattoo'&&D.tat[ti])ortBlick(D.tat[ti].o);else blick(f,0);draw()}}},n));p.innerHTML='';if(hinweis){p.append(h('p',{class:'hw'},hinweis));hinweis=''}
@@ -107,7 +106,7 @@ const pick=a=>a[Math.random()*a.length|0],rc=()=>pick(KLF),rr=(a,b)=>a+Math.rand
 function zufall(){const f=D.sex=='f';D.muscle=Math.random()*.7+.3;D.weight=Math.random()*.7+.15;D.height=hoehe(D.sex,f?1.6+Math.random()*.25:1.68+Math.random()*.27);D.cup=Math.random();D.face=Math.random()*ctx.faces(D.sex).length|0;D.haut=Math.random()*WAHL.haut.length|0;
  D.haare=pick(WAHL.haare)[0];D.hairc=pick(HAARF);D.augen=pick(WAHL.augen)[0];D.brauen=pick(WAHL.brauen)[0];D.bart=pick(WAHL.bart)[0];D.bartc=Math.random()<.5?null:D.hairc;D.g={kiefer:rr(.25,.75),kinn:rr(.3,.7)};D.glanz=rr(.1,.5);D.narbe=Math.random()<.25?pick(NARBEN)[0]:'';
  for(const s of['unten','oben','haende','fuesse']){const t=pick(WAHL[s])[0],F=FARBEN[t];D[s]={t,c:F?pick(F.c):rc(),c2:F&&F.c2?pick(F.c2):rc()}}if(!D.unten.t)D.unten.t='boxer';if(D.sex=='f'&&!D.oben.t)D.oben.t='bh';if(D.sex=='m'&&D.oben.t=='bh')D.oben.t='';
- D.b={};for(const[k]of KF)D.b[k]=.5+(Math.random()-.5)*.7;const FR=MOTIVE.map((_,i)=>i).filter(i=>!lk(i)||frei(lk(i)));D.tat=[];ti=0;
+ D.b={};for(const[k]of KF)D.b[k]=.5+(Math.random()-.5)*.7;const FR=MOTIVE.map((_,i)=>i).filter(i=>!MOTIVE[i].s&&MOTIVE[i].g!='Narben');D.tat=[];ti=0;
  for(let n=Math.random()*4|0;n>0;n--){const o=pick(ORTE)[0];if(o=='gesicht'&&Math.random()<.7)continue;D.tat.push({...ebene(pick(FR),o),x:rr(-.2,.2),y:rr(-.2,.2),s:rr(.7,1.3),r:rr(-15,15),a:rr(.7,1)})}}
 function neu(d){D=structuredClone(d);D.tat=liste(D.tat).map(e=>({...ebene(),...e}));ti=0}
 export function set(d){neu(d);draw();run()}
