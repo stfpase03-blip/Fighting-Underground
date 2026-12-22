@@ -1,5 +1,5 @@
 // Turnier: 8 Kämpfer im K.-o.-Baum (Viertelfinale, Halbfinale, Finale), Gegner gleichen Geschlechts, Leben erholt sich nur teilweise
-import{$,G,W}from'./kern.js';import{gegner,ligaL}from'./liga.js';import{kampfMatch,menu}from'./menue.js';import{kaempferWahl}from'./auswahl.js';
+import{$,G,W}from'./kern.js';import{gegner,ligaL}from'./liga.js';import{kampfMatch,menu}from'./menue.js';import{kaempferBereit}from'./auswahl.js';
 import{karriere,sichernK,belohnen,trophae}from'./karriere.js';import{msg}from'./kampf.js';
 const RUNDE=['Viertelfinale','Halbfinale','Finale'];
 let TU=null;// {sp:[8 Teilnehmer], r:[[Sieger je Spiel] je Runde], st:Runde des Spielers, hp, aus}
@@ -31,4 +31,4 @@ function ende(sieg,rest){simuliere(TU.st,sieg);const r=TU.st;
  const k=karriere();k.turniere++;sichernK(k);trophae('Turniersieg');const b=belohnen(700,220,1);msg('Turniersieger!');
  zeige(`Turniersieger! Trophäe gewonnen. +${b.geld} $, +${b.xp} XP.`,[['Menü',()=>{TU=null;weg();menu()},1]])}
 // Start aus dem Menü
-export async function turnier(){if(G.busy)return;if(!(await kaempferWahl('Turnier')))return;$('menu').hidden=true;neu();runde()}
+export async function turnier(){if(G.busy)return;if(!(await kaempferBereit()))return;$('menu').hidden=true;neu();runde()}

@@ -1,5 +1,5 @@
 // Story: vom Straßenkämpfer zur Underground-Legende. 5 Kapitel (Bezirke), Intro-Karte vor jedem Kampf, Geld und XP, Werte kaufen
-import{$,G,W}from'./kern.js';import{gegner,ligaL}from'./liga.js';import{kampfMatch,menu}from'./menue.js';import{kaempferWahl}from'./auswahl.js';
+import{$,G,W}from'./kern.js';import{gegner,ligaL}from'./liga.js';import{kampfMatch,menu}from'./menue.js';import{kaempferBereit}from'./auswahl.js';
 import{karriere,sichernK,belohnen,trophae,stufe,freiXP}from'./karriere.js';import{werteListe}from'./upgrades.js';
 // Kapitel: Bezirk, Lichtstimmung (Farbe der Hauptlampe), Kämpfe (L = Stärke in der Liga, t = Intro-Text)
 export const KAP=[
@@ -23,7 +23,7 @@ function uebersicht(info){const k=karriere(),l=stufe(k.xp),o=pane();
  o.append(el('div','pin',kopf,info?el('p','pm',info):null,el('div','sgrid',kl,el('div',null,el('h4',null,'Upgrades für XP'),werteListe(uebersicht))),kn))}
 // Intro-Karte: Bezirk, Gegner, Text
 function intro(c,i){const K=KAP[c],f=K.k[i],g=gegner(f.L),o=pane();licht(K.licht);
- const go=el('button','bt2');go.textContent='Kämpfen';go.onclick=()=>{weg();kampfMatch(g,{need:2,werte:true,titel:'Story · '+K.n,unter:'Kapitel '+(c+1),ende:(s)=>nach(c,i,s)})};
+ const go=el('button','bt2');go.textContent='Kämpfen';go.onclick=()=>{weg();kampfMatch(g,{licht:()=>licht(K.licht),need:2,werte:true,titel:'Story · '+K.n,unter:'Kapitel '+(c+1),ende:(s)=>nach(c,i,s)})};
  const zu=el('button','bt3');zu.textContent='Zurück';zu.onclick=()=>uebersicht();
  o.append(el('div','pin intro',el('small','kp','Kapitel '+(c+1)+' · '+K.n),el('h2',null,g.n),el('p','it',f.t),el('div','pk',zu,go)))}
 // nach dem Kampf: Belohnung, Fortschritt, Freischaltungen
@@ -31,4 +31,4 @@ function nach(c,i,sieg){const k=karriere(),last=c==KAP.length-1&&i==KAP[c].k.len
  if(b.auf)t+=' Stufe '+b.stufe+' erreicht: Werte können weiter steigen.';
  if(sieg&&c==k.kap&&i==k.kampf){const z=karriere();z.kampf++;if(z.kampf>=KAP[c].k.length){z.kap++;z.kampf=0;z.geld+=200;t+=' Kapitel geschafft: +200 $.';if(last){t+=' Du bist die Legende des Untergrunds!';z.trophaeen.push('Champion')}}sichernK(z)}
  uebersicht(t)}
-export async function story(){if(G.busy)return;if(!(await kaempferWahl('Story')))return;$('menu').hidden=true;uebersicht()}
+export async function story(){if(G.busy)return;if(!(await kaempferBereit()))return;$('menu').hidden=true;uebersicht()}
