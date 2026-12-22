@@ -41,24 +41,28 @@ function choose(set){
  const prev=lastPick.get(set),others=available.filter(k=>k!==prev);
  const a=others.length?others:available,k=a[Math.floor(Math.random()*a.length)];lastPick.set(set,k);return k;
 }
+const mitZeit=(p,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('Zeit abgelaufen')),ms);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);no(e)})});
 async function decode(k,normalize=false){
- const r=await fetch('assets/sfx/'+k+'.mp3');if(!r.ok)throw Error('Tondatei nicht verfügbar: '+k);
- const data=await r.arrayBuffer();
- const b=await new Promise((ok,no)=>{const p=C.decodeAudioData(data,ok,no);if(p&&p.then)p.then(ok,no)});
+ // Zeitlimit: eine hängende Anfrage (schlechtes Netz, iPhone-Unterbrechung) darf die Musik nicht für immer blockieren
+ const r=await mitZeit(fetch('assets/sfx/'+k+'.mp3'),20000);if(!r.ok)throw Error('Tondatei nicht verfügbar: '+k);
+ const data=await mitZeit(r.arrayBuffer(),20000);
+ const b=await mitZeit(new Promise((ok,no)=>{const p=C.decodeAudioData(data,ok,no);if(p&&p.then)p.then(ok,no)}),10000);
  if(normalize){let peak=0;for(let ch=0;ch<b.numberOfChannels;ch++){const d=b.getChannelData(ch);for(let i=0;i<d.length;i++)peak=Math.max(peak,Math.abs(d[i]))}
   if(peak>.78){const factor=.78/peak;for(let ch=0;ch<b.numberOfChannels;ch++){const d=b.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]*=factor}}}
  return b;
 }
+// fehlt nach einem Netz-Aussetzer ein Ton, wird er später nachgeladen
+let fxRetry=0;
 function loadEffects(){
  if(loaded)return loaded;
- let nextEffect=0;
- const worker=async()=>{while(nextEffect<allSfx.length){const k=allSfx[nextEffect++];try{
+ const list=allSfx.filter(k=>!B[k]);let nextEffect=0;
+ const worker=async()=>{while(nextEffect<list.length){const k=list[nextEffect++];try{
   B[k]=await decode(k,true);
   if(k==='halle'&&!ambSrc){const s=C.createBufferSource();s.buffer=B[k];s.loop=true;
    // Low-frequency room recording was too prominent; no synthetic bass bed.
    const f=C.createBiquadFilter();f.type='highpass';f.frequency.value=95;s.connect(f).connect(ROOM);ambSrc=s;s.start()}
  }catch(e){console.warn('Tondatei nicht verfügbar: '+k)}}};
- loaded=Promise.allSettled(Array.from({length:4},worker));return loaded;
+ loaded=Promise.allSettled(Array.from({length:4},worker)).then(()=>{if(allSfx.some(k=>!B[k])){loaded=null;fxRetry=Date.now()+5000}});return loaded;
 }
 function build(){
  M=C.createGain();M.gain.value=0;FX=C.createGain();AMB=C.createGain();UI=C.createGain();MUSIC=C.createGain();ROOM=C.createGain();
@@ -66,7 +70,18 @@ function build(){
  const cp=C.createDynamicsCompressor();cp.threshold.value=-7;cp.knee.value=12;cp.ratio.value=3;cp.attack.value=.003;cp.release.value=.11;
  M.connect(cp).connect(C.destination);levels();
 }
-function resume(){if(C&&C.state!=='running'&&!hidden()){try{const p=C.resume();if(p&&p.catch)p.catch(()=>{})}catch(_){}}}
+const still=p=>{if(p&&p.catch)p.catch(()=>{})};
+function resume(){if(C&&C.state!=='running'&&!hidden()){try{still(C.resume())}catch(_){}}}
+// iPhone: nach Anruf, Sperre oder App-Wechsel bleibt der Ton manchmal stumm -> Ton-Gerät kurz neu anstoßen
+let anstossen=false,uhr=-1,steht=0;
+function neustart(){try{still(C.suspend());still(C.resume())}catch(_){}}
+function waechter(){
+ if(hidden())return;
+ if(C.state!=='running'){resume();return}
+ if(C.currentTime===uhr){if(++steht>=4){steht=0;neustart()}}else steht=0;
+ uhr=C.currentTime;
+ if(fxRetry&&!loaded&&Date.now()>fxRetry){fxRetry=0;loadEffects()}
+}
 export function unlock(){
  if(hidden())return;
  try{
@@ -75,14 +90,15 @@ export function unlock(){
    C=new A();build();loadEffects();
    // Safari requires activation by a touch. The silent buffer also unlocks older iOS.
    const s=C.createBufferSource();s.buffer=C.createBuffer(1,1,22050);s.connect(C.destination);s.onended=()=>s.disconnect();s.start();
-   clock=setInterval(syncMusic,300);
+   clock=setInterval(()=>{waechter();syncMusic()},300);
   }
+  if(anstossen&&C.state==='running'){anstossen=false;neustart()}
   resume();syncMusic();
  }catch(e){console.warn('Ton konnte nicht aktiviert werden',e)}
 }
 document.addEventListener('visibilitychange',()=>{
  if(!C)return;
- if(hidden()){M.gain.cancelScheduledValues(C.currentTime);M.gain.setValueAtTime(0,C.currentTime)}
+ if(hidden()){anstossen=true;M.gain.cancelScheduledValues(C.currentTime);M.gain.setValueAtTime(0,C.currentTime)}
  else{resume();levels();syncMusic()}
 });
 // Music is selected by the actual game mode, with no change to gameplay logic.
