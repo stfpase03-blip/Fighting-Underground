@@ -24,7 +24,10 @@ function control(f,e,dt){const i=f.in;{const back=i.x*f.dir<-.35;if(back&&!f.wb)
  const want=e.x>=f.x?1:-1;if(want!=f.dir&&Math.abs(e.x-f.x)>.2){f.snap(.3);f.dir=want}
  if(f.dash){f.kb=f.dash*3.4;f.dash=0;f.bt=0}
  const cr=i.y<-.5;f.cr+=((cr?1:0)-f.cr)*Math.min(1,dt*13);
- const fw=Math.abs(i.x)>.35&&!cr?i.x*f.dir:0,t=fw>0?1.15:fw<0?-.95:0;f.mv+=(t-f.mv)*Math.min(1,dt*9);if(Math.abs(f.mv)<.03)f.mv=0;f.x+=f.mv*f.dir*dt*(f.tempo||1)*(f.lahm>0?.7:1)*(.8+.2*mud(f))}
+ let fw=Math.abs(i.x)>.35&&!cr?i.x*f.dir:0;
+ // die KI wechselt die Richtung nicht im Zittertakt: nach einer Umkehr kurz stehen
+ if(f.o.ai){f.rt=(f.rt||0)+dt;const v=Math.sign(fw);if(v&&v!=f.rv){if(f.rv&&f.rt<.28)fw=0;else{f.rv=v;f.rt=0}}}
+ const t=fw>0?1.15:fw<0?-.95:0;f.mv+=(t-f.mv)*Math.min(1,dt*9);if(Math.abs(f.mv)<.03)f.mv=0;f.x+=f.mv*f.dir*dt*(f.tempo||1)*(f.lahm>0?.7:1)*(.8+.2*mud(f))}
 // Sprung (a.d = Richtung in der Welt, 0 = auf der Stelle) und Rolle (vor oder zurück)
 function akro(f,a){if(f.rag)return;f.mv=0;f.bt=0;f.cr=0;if(a.k=='sprung'){f.go('akro','sprung',.08,f.tempo||1);f.vx=a.d*1.9;snd.breath(VO(f),.6,pan(f))}
  else{f.go('akro',a.d*f.dir>0?'rolle':'rolleR',.1,f.tempo||1);snd.whoosh(.5,pan(f),.1,null,1)}}
