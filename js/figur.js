@@ -1,6 +1,6 @@
 // Figuren: laedt Koerper, Haut, Haare und Kleidung und bewegt das Skelett
 import * as T from '../lib/three.module.js';
-import{Feder,federMat,kugeln,haarFedern,stoffFedern}from'./feder.js';import{frisurTex}from'./frisur.js';import{HAUT,bartGrenze,bartNetz,fellNetz,bartLook}from'./bart.js';import{haarLook,haarRichtung,haarRand}from'./haarlook.js';
+import{Feder,federMat,kugeln,haarFedern,stoffFedern}from'./feder.js';import{frisurTex}from'./frisur.js';import{HAUT,bartGrenze,bartHaare,haarMat,fellNetz,fellLook}from'./bart.js';import{haarLook,haarRichtung,haarRand}from'./haarlook.js';
 const tl=new T.TextureLoader();
 export const tex=(u,srgb=true,rep=false)=>new Promise((ok,no)=>tl.load(u,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;ok(t)},undefined,()=>no(Error(u))));
 // Datei mit Beschreibung und Messdaten (Base64)
@@ -19,9 +19,9 @@ export const blank=new T.DataTexture(new Uint8Array(4),1,1);blank.needsUpdate=tr
 function kopfhaut(f,b,hc){f.skin.userData.u.uHairC.value.set(hc)}
 // Haut: Licht dringt ein wenig ein und faerbt die Schattengrenze rot. Dazu Flecken, Wunden und Blut aus der Wundenschicht
 export function skinMat(o){
- const m=new T.MeshStandardMaterial(o);m.userData.u={uSweat:{value:.25},uFl:{value:0},uDmg:{value:blank},uDm2:{value:blank},uZeit:{value:0},uTone:{value:new T.Vector3(1,1,1)},uTat:{value:blank},uBartM:{value:blank},uBartK:{value:new T.Vector2()},uBartC:{value:new T.Color('#3d271c')},uHairC:{value:new T.Color()},uSw:{value:Array.from({length:8},()=>new T.Vector4(0,-9,0,0))}};
+ const m=new T.MeshStandardMaterial(o);m.userData.u={uSweat:{value:.25},uFl:{value:0},uDmg:{value:blank},uDm2:{value:blank},uZeit:{value:0},uTone:{value:new T.Vector3(1,1,1)},uTat:{value:blank},uBartK:{value:new T.Vector2()},uBartC:{value:new T.Color('#3d271c')},uHairC:{value:new T.Color()},uSw:{value:Array.from({length:8},()=>new T.Vector4(0,-9,0,0))}};
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.u);swVert(s,8);s.vertexShader='attribute float scalp;varying float vSc;\n'+HAUT.vKopf+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSc=scalp;'+HAUT.vMain);
-  s.fragmentShader=`uniform float uSweat,uFl,uZeit;uniform sampler2D uDmg,uDm2,uTat,uBartM;float wH(vec2 p){vec4 t=texture(uDmg,p);return smoothstep(.12,.7,t.a)*.00032-smoothstep(.55,.95,t.b)*.0011+smoothstep(.1,.45,t.b)*(1.-smoothstep(.5,.8,t.b))*.0008;}
+  s.fragmentShader=`uniform float uSweat,uFl,uZeit;uniform sampler2D uDmg,uDm2,uTat;float wH(vec2 p){vec4 t=texture(uDmg,p);return smoothstep(.12,.7,t.a)*.00032-smoothstep(.55,.95,t.b)*.0011+smoothstep(.1,.45,t.b)*(1.-smoothstep(.5,.8,t.b))*.0008;}
 ${HAUT.fKopf}float wn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(12.99,78.23)),dot(i+vec2(1,0),vec2(12.99,78.23)),dot(i+vec2(0,1),vec2(12.99,78.23)),dot(i+vec2(1,1),vec2(12.99,78.23))))*43758.5);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
 uniform vec3 uTone,uHairC;varying float vSc;float gSc=0.;uniform vec2 uBartK;varying float vSw;vec3 tonF(vec3 c,vec3 t){float l=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(l)*vec3(1.06,.98,.93),clamp(1.-t.g,0.,1.)*.75);return c*pow(t,vec3(2.2));}
 vec3 pnA(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=normalize(dFdx(sp)),sy=normalize(dFdy(sp)),r1=cross(sy,sn),r2=cross(sn,sx);float de=dot(sx,r1)*fd;return normalize(abs(de)*sn-sign(de)*(dH.x*r1+dH.y*r2));}
@@ -117,13 +117,15 @@ export class Figur{
    const m=new T.SkinnedMesh(g,mat);m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=true;m.bind(f.skel,new T.Matrix4());m.name=key;f.root.add(m);f.m[key]=m;return m};
   const sk=o.skin||'ben',hs=/^mann[12]$/.test(sk)?'mann0':sk,[d,n,r,eye,brow,lash,hair,fab,fal]=await Promise.all([ctex(`a/${hs}_d.jpg`),ctex(`a/${hs}_n.jpg`,false),ctex(`a/${hs}_r.jpg`,false),ctex(`a/${o.eye}.png`),ctex(`a/${o.brow}.png`),ctex('a/lash.png'),o.hair&&parts.hair?(o.hairTex=='proc'?frisurTex():ctex(`a/${o.hairTex||'hair'}.png`)):null,ctex('a/stoff.png',false,true),ctex('a/falten.jpg',false,true)]);
   fab.repeat.set(12,6);fal.repeat.set(2.5,2);fal.rotation=Math.PI/2;
-  f.tAll=parts.body.tAll;f.skin=skinMat({map:d,normalMap:n,roughnessMap:r,roughness:1,normalScale:new T.Vector2(1,1)});if(o.tone)f.skin.userData.u.uTone.value.set(...o.tone);if(/^mann[12]$/.test(sk)){const u=f.skin.userData.u;u.uBartM.value=await ctex('a/bart.png',false);u.uBartK.value.set(sk=='mann1'?1:0,sk=='mann2'?1:0);bartFarbe(f,o.bartc??o.hairc)}mesh('body',f.skin);
-  function fell(key,B,farbe,bart){const u=f.skin.userData.u,mt=new T.MeshStandardMaterial({roughness:.7,envMapIntensity:.4});mt.color=farbe;swell(mt,u);bartLook(mt,u,bart);const g=mesh(key,mt,false,B).geometry;g.setAttribute('br',new T.BufferAttribute(B.br,3));g.setAttribute('bl',new T.BufferAttribute(B.bl,2))}
+  f.tAll=parts.body.tAll;f.skin=skinMat({map:d,normalMap:n,roughnessMap:r,roughness:1,normalScale:new T.Vector2(1,1)});if(o.tone)f.skin.userData.u.uTone.value.set(...o.tone);if(/^mann[12]$/.test(sk)){const u=f.skin.userData.u;u.uBartK.value.set(sk=='mann1'?1:0,sk=='mann2'?1:0);bartFarbe(f,o.bartc??o.hairc)}mesh('body',f.skin);
+  function fell(key,B,farbe){const u=f.skin.userData.u,mt=new T.MeshStandardMaterial({roughness:.7,envMapIntensity:.4});mt.color=farbe;swell(mt,u);fellLook(mt,u);const g=mesh(key,mt,false,B).geometry;g.setAttribute('br',new T.BufferAttribute(B.br,3));g.setAttribute('bl',new T.BufferAttribute(B.bl,2))}
   // Bart: Grenze am Kopf, beim Vollbart echte Haare darüber
   if(/^mann[12]$/.test(sk)&&f.ix.head!==undefined){const g=f.m.body.geometry,u=f.skin.userData.u;g.setAttribute('bartg',new T.BufferAttribute(bartGrenze(parts.body,f.J,f.ix),1));
-   if(sk=='mann2')fell('bart',bartNetz(parts.body,g,u.uBartM.value),u.uBartC.value,true)}
+   // Vollbart oder Stoppeln: einzelne Haare
+   const hg=bartHaare(parts.body,g.attributes.normal,f.J,f.ix,sk=='mann2'),mt=new T.MeshStandardMaterial({roughness:.75,envMapIntensity:.35,vertexColors:true,side:T.DoubleSide});mt.color=u.uBartC.value;swell(mt,u);haarMat(mt,u);
+   const bm2=new T.SkinnedMesh(hg,mt);bm2.frustumCulled=false;bm2.receiveShadow=true;bm2.bind(f.skel,new T.Matrix4());bm2.name='bart';f.root.add(bm2);f.m.bart=bm2}
   // kurze Kopfhaare (Buzz, Fade, Seiten) als Fell
-  if(o.fell&&parts.body.scalp&&parts.body.jw)fell('kurz',fellNetz(parts.body,f.m.body.geometry.attributes.normal,parts.body.scalp,()=>o.fell,()=>.5),f.skin.userData.u.uHairC.value,false);if(parts.body.scalp)kopfhaut(f,parts.body,o.hairc);
+  if(o.fell&&parts.body.scalp&&parts.body.jw)fell('kurz',fellNetz(parts.body,f.m.body.geometry.attributes.normal,parts.body.scalp,()=>o.fell,()=>.5),f.skin.userData.u.uHairC.value);if(parts.body.scalp)kopfhaut(f,parts.body,o.hairc);
   mesh('eyes',new T.MeshStandardMaterial({map:eye,roughness:.12,envMapIntensity:1.3}),false);
   const bm=mesh('brows',new T.MeshStandardMaterial({map:brow,color:o.hairc,transparent:true,opacity:1.35,vertexColors:o.hairTex=='proc',depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}),false);swell(bm.material,f.skin.userData.u);
   swell(mesh('lash',new T.MeshStandardMaterial({map:lash,color:0x0a0706,transparent:true,depthWrite:false,roughness:.8,side:T.DoubleSide}),false).material,f.skin.userData.u);
