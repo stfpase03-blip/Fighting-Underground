@@ -27,9 +27,9 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
  const M=56,RH=16,RL=7,pb=.32,PHa=-.5,P=[],UV=[],BUV=[],JI=[],JW=[],T=[],SC=jw instanceof Uint8Array?255:jw instanceof Uint16Array?65535:1,
   yE=N1[1]-.085,tsK=()=>0,
   // Luft zum Kopf: hinten/seitlich gut 2 cm, oben etwas weniger
-  dkK=ph=>.008+.004*(1-sm(.5,1.2,ph));
+  dkK=ph=>.02+.009*(1-sm(.5,1.2,ph));
  const kopfP=(m,ph)=>{const ts=tsK(ph),th=ts+(2*Math.PI-2*ts)*m/M,thw=th>Math.PI?th-2*Math.PI:th,rr=rad(thw,ph)+dkK(ph),
-   vor=.02*Math.exp(-((thw/1.05)**4))*(1-sm(.75,1.35,ph))*sm(-.75,-.2,ph);
+   vor=.03*Math.exp(-((thw/1.05)**4))*(1-sm(.75,1.35,ph))*sm(-.75,-.2,ph);
   return[C[0]+Math.sin(thw)*Math.cos(ph)*rr,C[1]+Math.sin(ph)*rr,C[2]+Math.cos(thw)*Math.cos(ph)*rr+vor]};
  // Hautabstand waagrecht (um die Achse durch C) je Winkel und Höhe, für den Kragen-Teil: ganzer Körper, nicht nur Kopf
  const AB=36,yA=C[1]-.06,HB=12,HR=new Float32Array(AB*HB),hy=y=>Math.min(HB-1,Math.max(0,Math.round((y-yE)/(yA-yE)*(HB-1))));
@@ -45,16 +45,19 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
   const ts=0;
   for(let m=0;m<=M;m++){const th=ts+(2*Math.PI-2*ts)*m/M,thw=th>Math.PI?th-2*Math.PI:th,q=UNT[m],
     y=q[1]+(yE-q[1])*t,r0=Math.hypot(q[0]-C[0],q[2]-C[2]),
-    gap=.022-.044*t,rs=hr(thw,y)+gap,rb=Math.min(.17,hr(thw,yE)-.022),
+    gap=.03-.02*t,rs=hr(thw,y)+gap,rb=Math.min(.138,hr(thw,yE)-.008),
     // Stoff-Dreieck: gerade Linie vom Hinterkopf zum Kragen, nie enger als die Haut
     rl=r0+(rb-r0)*t,rr=t>.99?rb:Math.max(rl,Math.min(rs,.15+.02*(1-t)));
    row.push([C[0]+Math.sin(thw)*rr,y,C[2]+Math.cos(thw)*rr])}
   UN.push(row)}
  rows.push(...UN,...KO);
+ const sack=()=>{for(const row of rows)for(const q of row){const dx=q[0]-C[0],dz=q[2]-C[2],h=Math.hypot(dx,dz);if(h<1e-4)continue;const hi=sm(.2,-.8,dz/h),th=Math.atan2(dx,dz),e=hi*(.03*Math.exp(-(((q[1]-N1[1]-.055)/.055)**2))+.005*Math.sin(q[1]*95+Math.abs(th)*3.2)*Math.exp(-(((q[1]-N1[1]-.02)/.06)**2)))+.004*Math.sin(Math.abs(th)*7+q[1]*30)*sm(C[1],N1[1],q[1]);q[0]+=dx/h*e;q[2]+=dz/h*e}};
  const RT=rows.length-1;
  for(let it=0;it<9;it++){const Q=rows.map(r=>r.map(q=>q.slice()));for(let r=1;r<RT;r++)for(let m=0;m<=M;m++){const a=m%M;for(let c=0;c<3;c++)rows[r][m][c]=Q[r][a][c]*.5+(Q[r-1][a][c]+Q[r+1][a][c]+Q[r][(a+M-1)%M][c]+Q[r][(a+1)%M][c])*.125}
   // Scheitel rund statt spitz
   const s=[0,0,0];for(let m=0;m<M;m++)for(let c=0;c<3;c++)s[c]+=rows[RT-1][m][c]/M;s[1]+=.0015;for(let m=0;m<=M;m++)rows[RT][m]=s.slice()}
+ sack();
+ for(let it=0;it<4;it++){const Q=rows.map(r=>r.map(q=>q.slice()));for(let r=1;r<RT;r++)for(let m=0;m<=M;m++){const a=m%M;for(let c=0;c<3;c++)rows[r][m][c]=Q[r][a][c]*.5+(Q[r-1][a][c]+Q[r+1][a][c]+Q[r][(a+M-1)%M][c]+Q[r][(a+1)%M][c])*.125}}
  for(let r=0;r<=RT;r++)for(let m=0;m<=M;m++){const[x,y,z]=rows[r][m];P.push(x,y,z);UV.push(m/M*2,y*2.5);
    const dx=x-C[0],dy=y-C[1],dz=z-C[2],rr=Math.hypot(dx,dy,dz),i=RI[bin(Math.atan2(dx,dz),Math.max(PH0,Math.min(PH1-.01,Math.asin(Math.max(-1,Math.min(1,dy/rr))))))];BUV.push(i>=0?uv[i*2]:0,i>=0?uv[i*2+1]:0);
    // oben 100 % Kopf, nach unten weich auf Hals und Brustwirbel (unterer Rand hängt am Pullover)
@@ -66,6 +69,6 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
  if(sg<0)for(let i=0;i<T.length;i+=3){const s=T[i+1];T[i+1]=T[i+2];T[i+2]=s}
  // Gesicht als glattes Oval ausschneiden
  let pt={p:new Float32Array(P),uv:new Float32Array(UV),aux:new Float32Array(P.length/3*2).fill(.3),buv:new Float32Array(BUV),ji:new ji.constructor(JI),jw:new jw.constructor(SC==1?JW:JW.map(Math.round)),t:new Uint32Array(T),jg:[]};
- const br=rad(Math.PI/2,0),a=br*.8,b=br*1.2,yc=C[1]-.012,F=new Float32Array(P.length/3);for(let i=0;i<F.length;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];F[i]=z<C[2]+.012?.1:(Math.hypot(x/a,(y-yc)/(y>yc?b*.66:b*.84))-1)*.08}
+ const br=rad(Math.PI/2,0),a=br*.93,b=br*1.2,yc=C[1]-.012,yu=N1[1]-.045,F=new Float32Array(P.length/3);for(let i=0;i<F.length;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];F[i]=z<C[2]+.012?.1:y>yc?(Math.hypot(x/a,(y-yc)/(b*.7))-1)*.08:Math.max((Math.abs(x)/(a*(.16+.84*sm(yu,yc-.035,y)))-1)*.08,(yu-y)*1.2)}
  pt=schneide(pt,[],F);glaette(pt.p,pt.t,8,.5);{const n=pt.p.length/3,R=rand(pt.t,n),d=abstand(pt.p,R,n,e=>pt.p[e[0]*3+1]>yE+.03&&Math.hypot(pt.p[e[0]*3]-pt.p[e[1]*3],pt.p[e[0]*3+1]-pt.p[e[1]*3+1],pt.p[e[0]*3+2]-pt.p[e[1]*3+2])>1e-5&&pt.p[e[0]*3+2]>C[2]&&Math.abs(pt.p[e[0]*3])+Math.abs(pt.p[e[1]*3])>1e-4);for(let i=0;i<n;i++)pt.aux[i*2+1]=Math.min(.3,d[i])}
  return pt}

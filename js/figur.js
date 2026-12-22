@@ -167,7 +167,7 @@ export class Figur{
     const A_=n=='thumb'?[24,38,62]:[78,94,58];if(n=='thumb'){ax=new T.Vector3().crossVectors(d1,P('ring_01').clone().sub(a)).normalize()}
     [1,2,3].forEach(i=>f.bones[f.ix[n+'_0'+i+s]].quaternion.setFromAxisAngle(ax,A_[i-1]*Math.PI/180))}}
   f.q=Array.from({length:22},()=>new T.Quaternion());f.p=new T.Vector3(0,1,0);f.mo=Object.fromEntries(c.morphs.map(m=>[m,0]));f.mo.blink=0;f.zu=[0,0];f.o=o;return f}
- dispose(){this.root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});if(this.tatRT)this.tatRT.dispose();this.root.removeFromParent()}
+ dispose(){this.root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();if(o.skeleton)o.skeleton.dispose()}});if(this.tatRT)this.tatRT.dispose();this.root.removeFromParent()}
  apply(){for(let i=0;i<22;i++)this.bones[i].quaternion.copy(this.q[i]);
   this.bones[0].position.copy(this.hipOff).applyQuaternion(this.q[0]).add(this.p);
   for(const k of['body','brows','lash'])this.c.morphs.forEach((m,i)=>{this.m[k].morphTargetInfluences[i]=this.mo[m]})}

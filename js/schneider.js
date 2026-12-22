@@ -72,6 +72,7 @@ export function werkstatt({v,S,bt,vi,buv,bji,bjw,J,ix,jig,CR,frau}){const N0=133
 
 export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,aw,bw,hw,N0}=W,FY=P('foot_l')[1];
  if(frau){const eng=k=='bh',schmal=k=='tank'||k=='stringer',e=!o.ob?.6:eng?.55:schmal?.6:.68;for(const q of['e1','eb','ea'])if(o[q]>.004)o[q]=.003+(o[q]-.003)*e;if(o.g<5)o.g*=!o.ob?2:schmal?2.8:2.3;if(o.fa)o.fa*=.75;if(o.weit)o.weit=1+(o.weit-1)*.45;if(k=='stringer'){o.ax=-.07;o.tief=.13}if(o.aussen)o.aussen*=.88;if(o.innen)o.innen*=.84;if(o.tief)o.tief*=1.02}
+ else{for(const q of['e1','eb','ea'])if(o[q]>.004)o[q]=.003+(o[q]-.003)*.6;if(o.e0>.004)o.e0=.004+(o.e0-.004)*.6;if(o.fl>0)o.fl*=.6;if(o.weit)o.weit=1+(o.weit-1)*.45;if(o.ga)o.ga=1+(o.ga-1)*.5}
  const Sch=[P('upperarm_l'),P('upperarm_r')],Ell=[P('lowerarm_l'),P('lowerarm_r')],Ha=[P('hand_l'),P('hand_r')],L1=Math.hypot(...Sch[0].map((x,i)=>x-Ell[0][i])),L2=Math.hypot(...Ell[0].map((x,i)=>x-Ha[0][i])),LA=L1+L2;
  const HN=P('neck_01'),BR=P('spine_03'),SX=Math.abs(Sch[0][0]),sx=SX/.168,yS=Sch[0][1];
  // Wirbelsäule: Mitte je Höhe
@@ -139,7 +140,7 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
     // Gürtel schnürt die Jacke
     if(o.gurt){const e=Math.exp(-(((y-PY-.095)/(y>PY+.095?.085:.035))**2));R=mix(R,T.rumpf.mittelR(y,O[1])+.0045,e)}
     const e=mix(Math.max(R-O[2],o.e0),R-O[2],o.g<5?(frau&&!o.arm&&n[2]>.15&&y<yS-.09?1:sm(.008,.03,Math.min(fo,fe))):0)*wt;for(let i=0;i<3;i++)d[i]+=O[3][i]*e;w+=wt}
-   if(o.arm&&a>.02){const wa=sm(.25,.75,a)*(1-w);if(wa>0){const A=oArm[s](x,y,z),Tb=T.arm[s],u=A[0]/LA;let R=Tb.r(A[0],A[1]);const M=Tb.mittel(A[0]);R=Math.max(R+o.ea*.45,mix(R,M,.55)*mix(1,o.ga,sm(.05,.2,u)*(1-(o.arm>.95&&!o.gurt?.75*sm(.75,.97,u):0)))+o.ea);
+   if(o.arm&&a>.02){const wa=sm(.25,.75,a)*(1-w);if(wa>0){const A=oArm[s](x,y,z),Tb=T.arm[s],u=A[0]/LA;let R=Tb.r(A[0],A[1]);const M=Tb.mittel(A[0]);if(!o.gurt)R=mix(R,Math.min(R,M*1.03),.85*(1-sm(.5,.7,u)));R=Math.max(R+o.ea*.3,mix(R,M,.3)*mix(1,o.ga,sm(.05,.2,u)*(1-(o.arm>.95&&!o.gurt?.75*sm(.75,.97,u):0)))+o.ea*.5);
      // Falten quer am Ellbogen und über dem Handgelenk
      const q=Math.exp(-(((A[0]-L1)/.055)**2))+(o.arm>.95?.8*sm(.8,.93,u):0);R+=o.fa*.55*(falte(A[1],A[0],5,1)+q*1.1*Math.sin(A[0]*135+A[1]*1.3+2*weich(A[1]*2,A[0]*20)));
      if(o.bund&&u>.8){const e=1-sm(.045,.075,fe);R=mix(R,Tb.r(A[0],A[1])+.0062,e)}
@@ -166,7 +167,7 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
    // Schritt hängt bei weiten Hosen tiefer
    if(o.g<5){const e=Math.exp(-((x/.05)**2)-(((y-CR)/.05)**2))*(.3*o.eb+.004);d[1]-=e}
    // Oberschenkel und Hüfte: Stoff bleibt nah am Körper (sonst plustert er sich auf), erst ab dem Knie darf er weiter fallen
-   if(o.g<5){const K=P('calf_l')[1],l=Math.hypot(...d),cap=mix(Math.min(o.e1,o.eb)*.45+.0025+o.fl*.8*sm(CR-.04,yBein,y),o.weit?.042:.02,sm(CR-.07,K+.03,y));if(l>cap){const q=mix(cap,l,.12)/l;for(let i=0;i<3;i++)d[i]*=q}}}
+   if(o.g<5){const K=P('calf_l')[1],l=Math.hypot(...d),cap=mix(Math.min(o.e1,o.eb)*.45+.0025+o.fl*.8*sm(CR-.04,yBein,y),o.weit?.028:.016,sm(CR-.07,K+.03,y));if(l>cap){const q=mix(cap,l,.12)/l;for(let i=0;i<3;i++)d[i]*=q}}}
   return d};
  for(const R of[T.rumpf,...(T.arm||[]),...(T.bein||[])])if(R)R.mittelR=function(t,w){let s=0,c=0;for(let i=-2;i<=2;i++){const g=1-Math.abs(i)/3,u=Math.min(this.n-1,Math.max(0,Math.round((t-this.t0)/this.st))),a=((Math.round(w/TAU*NA)+i)%NA+NA)%NA;s+=this.roh[u*NA+a]*g;c+=g}return Math.min(s/c+.002,this.r(t,w))};
  // ---- Netz: Dreiecke in der Nähe der bedeckten Fläche, lange Kanten teilen ----
@@ -213,7 +214,8 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
   glatt(Q,1,.25)}
   // über der Hose bzw. dem Teil darunter bleiben
   if(o.ob&&W.extra.length){const M=96,H=.008,yb=ySaum-.03,Z=Math.ceil((yS-.03-yb)/.008),X=new Float32Array(M*Z);for(const e of W.extra)for(let i=0;i<e.length;i+=3){const j=Math.floor((e[i+1]-yb)/H);if(j<0||j>=Z)continue;const c=rumpf(e[i],e[i+1],e[i+2]),a=((Math.round(c[1]/TAU*M)%M)+M)%M;if(c[2]>X[j*M+a])X[j*M+a]=c[2]}
-   {const Y=new Float32Array(X.length);for(let it=0;it<9;it++){Y.set(X);for(let j=0;j<Z;j++)for(let a=0;a<M;a++){let s=0;const u=Y[Math.min(Z-1,j+1)*M+a],d=Y[Math.max(0,j-1)*M+a],l=Y[j*M+(a+1)%M],r=Y[j*M+(a+M-1)%M],q=Y[j*M+a];X[j*M+a]=it<3?Math.max(q,l,r,it<2?Math.max(u,d):0):(q*2+u+d+l+r)/6}}}
+   {const Y=new Float32Array(X.length);for(let it=0;it<9;it++){Y.set(X);for(let j=0;j<Z;j++)for(let a=0;a<M;a++){let s=0;const u=Y[Math.min(Z-1,j+1)*M+a],d=Y[Math.max(0,j-1)*M+a],l=Y[j*M+(a+1)%M],r=Y[j*M+(a+M-1)%M],q=Y[j*M+a];X[j*M+a]=it<3?Math.max(q,l,r,it<2?Math.max(u,d):0):(q*2+u+d+l+r)/6}}
+    for(let h=1;h<=14;h++){const c=Math.cos(TAU/M*h);Y.set(X);for(let j=0;j<Z;j++)for(let a=0;a<M;a++){const p=Y[j*M+(a+h)%M],q=Y[j*M+(a+M-h)%M],s=2*p*q*c/(p+q||1);if(s>X[j*M+a])X[j*M+a]=s}}}
    for(let g=0;g<nG;g++){const y=Q[g*3+1],j=Math.floor((y-yb)/H);if(j<0||j>=Z||Math.max(val('a0',g),val('a1',g))>.35)continue;const c=rumpf(Q[g*3],y,Q[g*3+2]),a=((Math.round(c[1]/TAU*M)%M)+M)%M;const u_=(c[1]/TAU*M%M+M)%M,a0_=Math.floor(u_)%M,f_=u_-Math.floor(u_),jf=(y-yb)/H-j,at=k=>mix(X[k*M+a0_],X[k*M+(a0_+1)%M],f_),e=mix(at(j),at(Math.min(Z-1,j+1)),jf)+.0035-c[2];if(e>0&&e<.05){const e2=e*mix(1,sm(.0,.05,Math.min(fo[g],fe[g])),sm(yS-.22,yS-.14,y));Q[g*3]+=c[3][0]*e2;Q[g*3+2]+=c[3][2]*e2}}
    glatt(Q,1,.2)}
  // ---- Nähen: Bildpunkte, Saum innen umschlagen ----
@@ -274,4 +276,4 @@ export function rock(W,P,y0,U){mitte(W);const{v,CR}=W,KN=W.P('calf_l')[1],y1=KN+
  const g=(x,Y,Z_)=>{const d=sm(y0-.02,CR-.1,Y)*.96,l=sm(-.09,.09,x),k=sm(W.PY+.02,W.P('spine_01')[1]+.05,Y),u=U?sm(CR-.13,CR+.02,Y):0;if(u>0){// an der Hüfte wie die Hose darunter, sonst sticht sie beim Tritt durch
    let b=0,bd=1e9;for(let i=0;i<U.p.length;i+=3){const e=(U.p[i]-x)**2+(U.p[i+1]-Y)**2+(U.p[i+2]-Z_)**2;if(e<bd){bd=e;b=i/3}}const m=new Map([[I.spine_01,(1-d)*k*(1-u)],[I.pelvis,(1-d)*(1-k)*(1-u)],[I.thigh_l,d*l*(1-u)],[I.thigh_r,d*(1-l)*(1-u)]]);for(let c=0;c<4;c++){const w=U.jw[b*4+c]/255*u;if(w)m.set(U.ji[b*4+c],(m.get(U.ji[b*4+c])||0)+w)}return pak([...m])}
   return pak([[I.spine_01,(1-d)*k],[I.pelvis,(1-d)*(1-k)],[I.thigh_l,d*l],[I.thigh_r,d*(1-l)]])};
- const b=band(W,NW,ze,g,false,WA,TAU+.32);b.kante=1;return b}
+ const b=band(W,NW,ze,g,false,WA,TAU+.32);return b}

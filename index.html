@@ -22,7 +22,7 @@ html,body{height:100%;overflow:hidden;background:var(--soot);color:var(--bone);f
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<style>html,body,#c,#menu.mnu,#vg{height:100dvh;width:100dvw;}</style><style>
+<style>html,body,#c,#menu.mnu,#vg{height:100dvh;width:100dvw;}</style><style>/* iPhone als App vom Startbildschirm: dvh ist dort manchmal zu klein (schwarzer Streifen unten) */@media (display-mode:standalone),(display-mode:fullscreen){html,body,#c,#menu.mnu,#vg{height:100vh;width:100vw}}</style><script>for(const e of['orientationchange','focusout','pageshow'])addEventListener(e,()=>setTimeout(()=>scrollTo(0,0),300))</script><style>
 #rotate-screen{display:none}
 @media (orientation:portrait){
 #rotate-screen{
