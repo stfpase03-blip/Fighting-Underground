@@ -144,7 +144,7 @@ function punkte(B,d){const{I,A}=B,v=new Float32Array(A('v0'));
  {const hg=hoehe(sx,Math.min(2,Math.max(1.6,meter(sx,d.height??.5))));if(hg>.5)add(sx+'.hi',(hg-.5)*2);else add(sx+'.lo',(.5-hg)*2)}
  if(sx=='f'){const cu=d.cup??.5;if(cu<.5)add('f.cup0',1-2*cu);else add('f.cup1',2*cu-1)}
  const kb=d.b||{};for(const k of I.body||[]){const x=((kb[k]??.5)-.5)*2;if(x>0)add(`b.${k}.up`,x);else if(x<0)add(`b.${k}.dn`,-x)}
- kiefer(B,v,d.g||{});return v}
+ kiefer(B,v,d.g||{});if(sx=='f')weich(B,v);return v}
 // Kiefer und Kinn: weiche Verformung rund um den Unterkiefer (Brauen, Augen, Haare hängen an der Haut und gehen mit)
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 function kiefer(B,v,g){const kb=((g.kiefer??.5)-.5)*2,kn=((g.kinn??.5)-.5)*2;if(Math.abs(kb)<.01&&Math.abs(kn)<.01)return;const{I,A}=B,R=I.rig,ri=A('rig.i'),b=I.bones.indexOf('head');
@@ -153,6 +153,17 @@ function kiefer(B,v,g){const kb=((g.kiefer??.5)-.5)*2,kn=((g.kinn??.5)-.5)*2;if(
   const wy=sm(-.105,-.075,r)*(1-sm(-.035,.005,r)),wz=sm(.01,.08,z);
   v[i]+=x*kb*.13*wy*wz; // breiter/schmaler Unterkiefer
   const wc=wy*sm(.1,.145,z)*(1-sm(.025,.06,Math.abs(x)));v[i+1]-=kn*.006*wc;v[i+2]+=kn*.004*wc}} // Kinn länger/kürzer
+// Frauen: weicheres Gesicht (schmalerer Unterkiefer, kleineres Kinn, schlankerer Hals, Wangenknochen etwas höher und voller)
+function weich(B,v){const{I,A}=B,R=I.rig,ri=A('rig.i'),mitte=n=>{const b=I.bones.indexOf(n),c=[0,0,0];for(let k=R[b*2];k<R[b*2+1];k++)for(let j=0;j<3;j++)c[j]+=v[ri[k]*3+j];const m=R[b*2+1]-R[b*2];return c.map(x=>x/m)},K=mitte('head'),H=mitte('neck_01'),N=v.length;
+ for(let i=0;i<N;i+=3){const x=v[i],y=v[i+1],ax=Math.abs(x),r=y-K[1],z=v[i+2]-K[2];
+  if(ax<.11&&r>-.12&&r<.09){const vorn=sm(.0,.06,z);
+   const jw=sm(-.11,-.075,r)*(1-sm(-.03,.005,r))*sm(-.01,.05,z);v[i]-=x*.045*jw; // Unterkiefer
+   const kw=sm(-.11,-.085,r)*(1-sm(-.055,-.035,r))*sm(.09,.13,z)*(1-sm(.02,.055,ax));v[i+1]+=.0035*kw;v[i+2]-=.003*kw; // Kinn
+   const wk=Math.exp(-(((ax-.05)/.022)**2)-(((r+.035)/.028)**2))*vorn;v[i+2]+=.0032*wk;v[i]+=Math.sign(x)*.0022*wk; // vollere Wangen
+   const br=Math.exp(-(((r-.052)/.014)**2))*sm(.06,.1,z)*(1-sm(.055,.075,ax));v[i+2]-=.0025*br} // flachere Brauenwulst
+  // Hals schlanker: zwischen Halsansatz und Kiefer zur Halsachse ziehen
+  const u=(y-H[1])/Math.max(.05,K[1]-.06-H[1]),hw=sm(-.2,.25,u)*(1-sm(.75,1.15,u))*(1-sm(.075,.1,ax));
+  if(hw>0){const az=H[2]+(K[2]-H[2])*Math.min(1,Math.max(0,u));v[i]-=x*.11*hw;v[i+2]-=(v[i+2]-az)*.06*hw}}}
 // Mimik als Verschiebung je Punkt (einmal)
 // Blinzeln je Auge getrennt (ein Auge kann zuschwellen)
 const MOL=B=>B.I.morphs.flatMap(n=>n=='blink'?['blink_l','blink_r']:[n]);
@@ -276,5 +287,5 @@ if(o.t=='gijacke'||o.t=='robe')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:
    const m=dc+.011-dh;if(dc>0&&m>0){const w=1-sms(yN+.02,yN+.06,y);for(let c=0;c<3;c++)h[i*3+c]+=N[c]*m*w}}parts.hair.n=normals(h,parts.hair.t)}}
  const f=await Figur.make(c,parts,{skin:d.sex=='f'?'frau':'mann'+(d.bart??1),eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!(HS||(NF&&NF.hair)),hairTex:NF?'proc':'haar_'+d.haare,fell:NF?NF.fell:0,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1],
   // Muskelrelief der Haut (Sixpack): nur so stark wie Muskeln da sind, unter Fett fast weg
-  relief:(f=>Math.min(1.2,.18+1.64*(d.muscle??.5))*(1-.8*f*f*(3-2*f)))(Math.min(1,Math.max(0,((d.weight??.5)-.5)*2))),bartc:d.bartc});
+  relief:(f=>Math.min(1.2,.18+1.64*(d.muscle??.5))*(1-.8*f*f*(3-2*f)))(Math.min(1,Math.max(0,((d.weight??.5)-.5)*2)))*(d.sex=='f'?.32:1),bartc:d.bartc});
  f.skin.userData.u.uSweat.value=d.glanz??.25;f.d=d;f.sole=ZU.schuhe?1:0;return f}
