@@ -116,10 +116,10 @@ export function frisur(name,K){const Kd=kopf(K),{v,vi,nb}=K,{zone,hs,C,top,zc,yN
     for(let s=0;s<=14;s++){const t=s/14;W.push(p.slice());Rr.push(mix(.015,.007,t)*hs);d=[d[0]*.7,d[1]*.7-.3,d[2]*.7+.03];const l=Math.hypot(...d);d=d.map(x=>x/l);p=p.map((x,c)=>x+d[c]*.024*hs)}
     aussen(K,W,Rr);N.rohr(W,Rr,1,9,8)}}}
  else if(name=='irokese'){f=(x,y,z)=>zone(x,y,z)*mix(.35,1,mitte(x,y,z));schale(N,K,Kd,.005*hs,(x,y,z)=>zone(x,y,z)*mitte(x,y,z,.022),0,6);
-  for(let i=0;i<16;i++){const an=mix(.55,3.3,i/15)+(R()-.5)*.04,b=auf(Kd,K,[0,Math.sin(an),Math.cos(an)]),p0=b.p,n0=b.n;
-   // Fächer: Karte steht auf der Kopfhaut, Breite quer (x), wird nach außen schmaler
-   const h=mix(.075,.04,Math.abs(i/15-.35)*1.5)*hs,W=[],B=[],Q=[];for(let s=0;s<=5;s++){const t=s/5;W.push(p0.map((x,c)=>x+n0[c]*h*t+(c==2?-.01*t*hs:0)));B.push(mix(.022,.003,t)*hs);Q.push([0,0,1].map((_,c)=>{const tg=[0,n0[2],-n0[1]];const l=Math.hypot(...tg)||1;return tg[c]/l}))}
-   N.karte(W,B,Q,0,4);
-   const Q2=Q.map(()=>[1,0,0]);N.karte(W,B.map(b=>b*.6),Q2,0,4)}}
+  // viele dünne, leicht schiefe Büschel in 3 Reihen (keine einzelnen Zacken)
+  for(let i=0;i<150;i++){const t0=i/149,r=i%3-1,an=mix(.55,3.3,t0)+(R()-.5)*.07,b=auf(Kd,K,[r*.09+(R()-.5)*.05,Math.sin(an),Math.cos(an)]),n0=b.n,p0=[b.p[0]+(R()-.5)*.004,b.p[1],b.p[2]];
+   const h=mix(.066,.036,Math.abs(t0-.35)*1.5)*hs*(.7+R()*.45)*(r?.82:1),W=[],B=[],Q=[],dx=(R()-.5)*.012,dz=-.006-R()*.014,a=R()*3.14;
+   for(let s=0;s<=4;s++){const t=s/4;W.push(p0.map((x,c)=>x+n0[c]*h*t+(c==0?dx*t*t:c==2?dz*t*t:0)*hs));B.push(mix(.0065,.0006,t)*hs);const tg=[0,n0[2],-n0[1]],l=Math.hypot(...tg)||1;Q.push([Math.sin(a),Math.cos(a)*tg[1]/l,Math.cos(a)*tg[2]/l])}
+   N.karte(W,B,Q,0,4)}}
  for(let i=0;i<nb;i++){const q=vi[i];if(q>=13380)continue;const x=v[q*3],y=v[q*3+1],z=v[q*3+2];if(y<yN)continue;sc[i]=f(x,y,z)}
  return{sc,hair:N.t.length?{p:new Float32Array(N.p),uv:new Float32Array(N.uv),t:new Uint32Array(N.t),a:new Float32Array(N.a)}:null}}

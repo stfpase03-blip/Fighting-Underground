@@ -1,6 +1,6 @@
 // Figuren: laedt Koerper, Haut, Haare und Kleidung und bewegt das Skelett
 import * as T from '../lib/three.module.js';
-import{Feder,federMat,kugeln,haarFedern,stoffFedern}from'./feder.js';import{frisurTex}from'./frisur.js';
+import{Feder,federMat,kugeln,haarFedern,stoffFedern}from'./feder.js';import{frisurTex}from'./frisur.js';import{haarLook,haarRichtung,haarRand}from'./haarlook.js';
 const tl=new T.TextureLoader();
 export const tex=(u,srgb=true,rep=false)=>new Promise((ok,no)=>tl.load(u,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;ok(t)},undefined,()=>no(Error(u))));
 // Datei mit Beschreibung und Messdaten (Base64)
@@ -114,7 +114,7 @@ export class Figur{
   mesh('eyes',new T.MeshStandardMaterial({map:eye,roughness:.12,envMapIntensity:1.3}),false);
   const bm=mesh('brows',new T.MeshStandardMaterial({map:brow,color:o.hairc,transparent:true,opacity:1.35,vertexColors:o.hairTex=='proc',depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}),false);swell(bm.material,f.skin.userData.u);
   swell(mesh('lash',new T.MeshStandardMaterial({map:lash,color:0x0a0706,transparent:true,depthWrite:false,roughness:.8,side:T.DoubleSide}),false).material,f.skin.userData.u);
-  if(hair){const hm=mesh('hair',new T.MeshStandardMaterial({map:hair,bumpMap:hair,bumpScale:3,color:o.hairc,alphaTest:.6,opacity:1.25,vertexColors:o.hairTex=='proc',roughness:.72,envMapIntensity:.5,side:T.DoubleSide})),h2=new T.SkinnedMesh(hm.geometry,new T.MeshStandardMaterial({map:hair,color:o.hairc,transparent:true,depthWrite:false,roughness:.8,envMapIntensity:.3,side:T.DoubleSide}));swell(hm.material,f.skin.userData.u);swell(h2.material,f.skin.userData.u);f.h2=h2;h2.frustumCulled=false;h2.bind(f.skel,new T.Matrix4());h2.renderOrder=2;f.root.add(h2)}
+  if(hair){const hm=mesh('hair',new T.MeshStandardMaterial({map:hair,bumpMap:hair,bumpScale:3,color:o.hairc,alphaTest:.42,alphaToCoverage:true,opacity:1.25,vertexColors:o.hairTex=='proc',roughness:.8,envMapIntensity:.35,side:T.DoubleSide})),h2=new T.SkinnedMesh(hm.geometry,new T.MeshStandardMaterial({map:hair,color:o.hairc,transparent:true,depthWrite:false,roughness:.8,envMapIntensity:.3,side:T.DoubleSide}));swell(hm.material,f.skin.userData.u);swell(h2.material,f.skin.userData.u);{const kp=f.J[f.ix.head],fr=o.hairTex!='proc';haarRichtung(hm.geometry,kp);if(fr)haarRand(hm.geometry);haarLook(hm.material,kp,fr);haarLook(h2.material,kp,fr)}f.h2=h2;h2.frustumCulled=false;h2.bind(f.skel,new T.Matrix4());h2.renderOrder=2;f.root.add(h2)}
   // Kleidung
   for(const key in parts){const P=parts[key];if(!P.kind)continue;const mt=kleidMat(P.kind,P.c,P.c2||P.c,fab,fal,{...f.skin.userData.u,map:d});mesh(key,mt);if(!f.cloth)f.cloth=mt}
   for(const k of['eyes','brows','lash'])if(f.m[k])f.m[k].castShadow=false;// winzig, im Kopf: kein Schatten-Durchgang nötig

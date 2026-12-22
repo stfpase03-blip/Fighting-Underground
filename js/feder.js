@@ -67,13 +67,16 @@ export function kugeln(bp,bji,bjw,J,ix,par){const K=[],n=bp.length/3;
  return K}
 
 // Haare: Teile unter der Ohrhoehe oder weit vom Kopf weg haengen an 3 Federn (links, hinten, rechts)
-export function haarFedern(P,J,ix,S){const n=P.length/3,hb=ix.head,hj=J[hb],yN=J[ix.neck_01].y,Hc=V().copy(hj).add(t1.set(0,.085,0)),fw=new Float32Array(n*4),acc=[V(),V(),V()],ws=[0,0,0];let mx=0;
+export function haarFedern(P,J,ix,S){const n=P.length/3,hb=ix.head,hj=J[hb],yN=J[ix.neck_01].y,Hc=V().copy(hj).add(t1.set(0,.085,0)),fw=new Float32Array(n*4),acc=[V(),V(),V()],ws=[0,0,0],tip=V();let tw=0;let mx=0;
  for(let i=0;i<n;i++){const x=P[i*3]-Hc.x,y=P[i*3+1],z=P[i*3+2]-Hc.z,dist=Math.hypot(x,P[i*3+1]-Hc.y,z);
   const h=Math.max(ss(0,.15,hj.y+.03-y),ss(.135,.26,dist))*(1-.75*ss(yN,yN-.1,y));if(h<.01)continue;mx=Math.max(mx,h);
   let wl=Math.max(0,x),wb=Math.max(0,-z)*1.2,wr=Math.max(0,-x);const sm=wl+wb+wr||1;const w=[wl/sm,wb/sm,wr/sm];
-  for(let k=0;k<3;k++){fw[i*4+k]=h*w[k];const q=h*h*w[k]*w[k];acc[k].add(t1.set(P[i*3],P[i*3+1],P[i*3+2]).multiplyScalar(q));ws[k]+=q}}
+  for(let k=0;k<3;k++){fw[i*4+k]=h*w[k];const q=h*h*w[k]*w[k];acc[k].add(t1.set(P[i*3],P[i*3+1],P[i*3+2]).multiplyScalar(q));ws[k]+=q}
+  // Spitzen: eigene, weiche Feder, die nachhinkt (die Strähne biegt sich in einer Welle statt steif zu pendeln)
+  const sp=ss(.14,.3,dist)*h;fw[i*4+3]=sp;if(sp>.01){tip.add(t1.set(P[i*3],P[i*3+1],P[i*3+2]).multiplyScalar(sp*sp));tw+=sp*sp}}
  if(mx<.3)return null;const ix4=[-1,-1,-1,-1];
  for(let k=0;k<3;k++){if(ws[k]<.5)continue;const a=acc[k].multiplyScalar(1/ws[k]);ix4[k]=S.length;S.push({b:hb,a:a.clone(),p:Hc.clone(),k:95,c:9,g:1,max:Math.max(.035,a.distanceTo(Hc)*.25),hit:.02})}
+ if(tw>.5){const a=tip.multiplyScalar(1/tw);ix4[3]=S.length;S.push({b:hb,a:a.clone(),p:Hc.clone(),k:42,c:4,g:.5,max:Math.max(.03,a.distanceTo(Hc)*.18),hit:.02})}
  return{fw,ix:ix4}}
 
 // Stoff: Gewichte je Kleidungsstueck (aux.y = Abstand zum Saum in Metern)
