@@ -579,3 +579,6 @@ html body #kw{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(
 html body #kw .kk{backdrop-filter:none;-webkit-backdrop-filter:none}
 .kwstatus{min-height:1em;font-size:13px;font-weight:600;color:#35475e;text-align:center}
 #kw button:disabled{opacity:.55;cursor:wait}
+/* Tattoo-Gruppen: eine Zeile zum Wischen */
+html body #ed .tgr{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 8px;scrollbar-width:none;touch-action:pan-x}html body #ed .tgr::-webkit-scrollbar{display:none}html body #ed .tgr button{flex:0 0 auto;white-space:nowrap;border-radius:999px;padding:8px 14px;background:var(--gl);border:1px solid var(--rl);color:var(--ink)}html body #ed .tgr button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+html body #ed .tgr{contain:inline-size;max-width:100%}html body #ed .tl button[aria-pressed=true] small{color:rgba(255,255,255,.85)}
