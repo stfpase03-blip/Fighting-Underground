@@ -25,9 +25,11 @@ export class Kaempfer{
  get busy(){return this.st!='idle'}
  // in der Luft (Sprung): Füße frei, Boden nicht nachführen
  get luft(){const c=this.clip;return!!(c&&c.luft&&this.st=='akro'&&this.t>c.luft[0]&&this.t<c.luft[1])}
- snap(T_){for(let i=0;i<22;i++)this.from[i].copy(this.q[i]);(this.fromW||(this.fromW=Q())).copy(this.yaw).multiply(this.q[0]);this.fromH.copy(this.hip);this.bT=T_;this.bl=0}
+ snap(T_){// Arme und Beine so übernehmen, wie man sie sieht (nach dem Zurechtziehen), sonst zuckt das Glied beim Übergang zurück
+  for(const o of[0,R_])for(const i of[UA,LA,HA,TH,CA,FO])this.q[i+o].copy(q1.copy(this.W[this.par[i+o]]).invert().multiply(this.W[i+o]));
+  for(let i=0;i<22;i++)this.from[i].copy(this.q[i]);(this.fromW||(this.fromW=Q())).copy(this.yaw).multiply(this.q[0]);this.fromH.copy(this.hip);this.bT=T_;this.bl=0}
  // Wechsel der Bewegung: weicher Uebergang aus der gerade sichtbaren Haltung
- go(st,clip,T_=.12,rate=1){if(this.clip)this.x+=this.root*this.dir;this.snap(T_);this.st=st;this.clip=clip?this.C[clip]:null;this.cn=clip;this.t=0;this.rate=rate;this.hit=false;this.aim=null;this.root=0}
+ go(st,clip,T_=.12,rate=1){if(this.clip)this.x+=this.root*this.dir;this.snap(T_);this.st=st;this.clip=clip?this.C[clip]:null;this.cn=clip;this.t=0;this.rate=rate;this.hit=false;this.aim=null;this.root=0;this.kf=this.kz=null}
  sampleTo(dt){const C=this.C,L=this.f.leg;let p=this.p;
   if(this.clip){sample(this.clip,this.t,this.tq,p,this.clip.name=='win')}
   else{this.ph+=dt*(.8+.3*(1-this.hp/this.max));sample(C.idle,this.ph,this.tq,p,true);calm(C.idle,this.tq,p,this.amp??.4);const a=Math.abs(this.mv);this.loc+=((a>.05?1:0)-this.loc)*Math.min(1,dt*9);
@@ -63,21 +65,32 @@ export class Kaempfer{
   const low=s=>Math.min(P[FO+s*R_].y-this.ankR,P[BA+s*R_].y-this.balR),l0=low(0),l1=low(1);let dy=-Math.min(l0,l1);if(lie){if(!(this.clip&&this.clip.lie))dy=Math.max(0,dy);for(const[i,r]of[[0,.1],[S3,.1],[NK,.08],[HD,.06],[UA,.07],[UA+R_,.07],[LA,.04],[LA+R_,.04],[HA,.03],[HA+R_,.03],[CA,.05],[CA+R_,.05]])dy=Math.max(dy,r-P[i].y);dy=(this.ly||0)+(dy-(this.ly||0))*Math.min(1,dt*42);this.ly=dy}else {this.ly=0;dy=clamp(dy,-.14,.14)}this.gy=this.first||lie?dy:hoch?this.gy:this.gy+(dy-this.gy)*Math.min(1,dt*22);P[0].y+=this.gy;for(let i=1;i<22;i++)P[i].y+=this.gy;
   // Fuesse bleiben stehen und setzen mit echten Schritten nach
   for(let s=0;s<2;s++){const g=this.feet[s],a=FO+s*R_,b=BA+s*R_,D=V().copy(P[a]),lift=low(s);if(D.y-this.ankR<0)D.y=this.ankR;const sink=this.balR-P[b].y;if(sink>0)D.y+=sink*.9;
-   const fr=this.clip&&this.clip.frei,air=lie||hoch||this.st=='win'||lift>.075||this.first||!!(fr&&fr[s^(this.dir<0?1:0)]);
+   const fr=this.clip&&this.clip.frei,air=lie||hoch||this.st=='win'||lift>.075||this.first||this.st=='att'&&this.cn=='lowk'&&s==(this.limb()[0]=='R'?1:0)||!!(fr&&fr[s^(this.dir<0?1:0)]);
    if(air){if(g.on||g.s>=0){g.r=V().copy(g.c||D).sub(D);g.on=false;g.s=-1}if(g.r){g.r.multiplyScalar(Math.exp(-15*dt));D.add(g.r)}}
    else{if(!g.on){g.on=true;g.r=null;g.w.copy(g.c&&!this.first?t1.copy(g.c).lerp(D,.35):D);g.s=-1}
     if(g.s>=0){g.s+=dt/g.d;const u=Math.min(1,g.s),k=ss(0,1,u);g.w.x=g.a.x+(D.x-g.a.x)*k;g.w.z=g.a.z+(D.z-g.a.z)*k;g.h=Math.sin(u*Math.PI)*g.H;if(g.s>=1){g.s=-1;g.h=0;this.step&&this.step(this)}}
     else{g.h=0;const e=Math.hypot(g.w.x-D.x,g.w.z-D.z),o=this.feet[1-s];if(e>1.4)g.w.copy(D);else if(e>.075&&(o.s<0||e>.3)){g.s=0;g.a.copy(g.w);g.d=clamp(.1+e*.4,.12,.24);g.H=Math.min(.1,.015+e*.2)}}
     D.x=g.w.x;D.z=g.w.z;D.y+=g.h}
    g.c=V().copy(D);const bo=V().copy(P[b]).sub(P[a]);this.ik(TH+s*R_,CA+s*R_,a,D,true);P[b].copy(bo).add(P[a])}
+  // Beintritt: eigene, saubere Fussbahn (die Aufnahme tritt kaum nach vorn, das Zurechtziehen liess das Bein wabbeln)
+  const eigen=this.st=='att'&&this.cn=='lowk'&&this.clip;if(eigen)this.beintritt();
   // Faust oder Fuss ins Ziel fuehren
-  if(this.clip&&this.clip.hit&&this.aim&&!this.clip.bahn){const h=this.clip.hit,w=this.stopAim??(ss(h-.13,h-.01,this.t)*(1-ss(h+.05,h+.2,this.t)));if(w>.01){const l=this.limb(),r=l[0]=='R'?1:0,e=this.end(l),d=t4.copy(this.aim).sub(e),m=l[1]=='H'?.42:.4;if(d.length()>m)d.setLength(m);d.multiplyScalar(w);const base=(l[1]=='H'?UA:TH)+r*R_,tg=V().copy(P[base+2]).add(d);if(l[1]=='H')this.ik(base,base+1,base+2,tg,false);else{const bo=V().copy(P[base+3]).sub(P[base+2]);this.ik(base,base+1,base+2,tg,true);P[base+3].copy(bo).add(P[base+2])}}}
+  if(!eigen&&this.clip&&this.clip.hit&&this.aim&&!this.clip.bahn){const h=this.clip.hit,w=this.stopAim??(ss(h-.13,h-.01,this.t)*(1-ss(h+.05,h+.2,this.t)));if(w>.01){const l=this.limb(),r=l[0]=='R'?1:0,e=this.end(l),d=t4.copy(this.aim).sub(e),m=l[1]=='H'?.42:.4;if(d.length()>m)d.setLength(m);d.multiplyScalar(w);const base=(l[1]=='H'?UA:TH)+r*R_,tg=V().copy(P[base+2]).add(d);
+   // Bein nie ganz durchstrecken (sonst schnappt das Knie und wirkt wie Gummi)
+   if(l[1]!='H'){const o=V().copy(tg).sub(P[base]),max=(P[base].distanceTo(P[base+1])+P[base+1].distanceTo(P[base+2]))*.975;if(o.length()>max)tg.copy(P[base]).add(o.setLength(max))}if(l[1]=='H')this.ik(base,base+1,base+2,tg,false);else{const bo=V().copy(P[base+3]).sub(P[base+2]);this.ik(base,base+1,base+2,tg,true);P[base+3].copy(bo).add(P[base+2])}}}
   const wm=this.waffenArm(dt);
   // Deckung: Unterarme vors Gesicht oder vor den Bauch (Hände mit Waffe hält waffenArm)
   if(this.bt>0){const k=ss(0,.1,this.bt)*ss(0,.05,this.bage=(this.bage||0)+dt)*.92,H=this.head,lo=this.bz=='torso';for(let r=0;r<2;r++){if(wm>>r&1)continue;const zz=(r?1:-1)*(this.dir>0?1:-1)*.075,tg=lo?V(this.belly.x+this.dir*.27,this.belly.y+.12+r*.07,this.belly.z+zz):V(H.x+this.dir*.17,H.y-.12+r*.03,H.z+zz),c=P[HA+r*R_];tg.lerpVectors(c,tg,k);this.ik(UA+r*R_,LA+r*R_,HA+r*R_,tg,false)}}else this.bage=0;
   // Editor: entspannte Pose, Arme hängen locker neben dem Körper (freie Sicht auf Brust und Arme)
   if(this.locker>.01){const k=this.locker;for(let r=0;r<2;r++){const a=UA+r*R_,s=P[a],o=V().copy(s).sub(P[UA+(1-r)*R_]);o.y=0;o.normalize();const l=s.distanceTo(P[a+1])+P[a+1].distanceTo(P[a+2]),tg=V(s.x+o.x*.07*l+this.dir*.05*l,s.y-l*.95,s.z+o.z*.07*l);tg.lerpVectors(P[a+2],tg,k);this.ik(a,a+1,a+2,tg,false)}}
   this.first=false;this.write();this.face(dt)}
+ beintritt(){const P=this.pos,c=this.clip,h=c.hit,s=this.dir,r=this.limb()[0]=='R'?1:0,a=TH+r*R_,f=FO+r*R_,g=this.feet[r];
+  if(!this.kf){const st=g.c||P[f];this.kf=V(st.x-this.x,Math.max(this.ankR,st.y),st.z)}
+  if(this.t<h-.04||!this.kz){const z=this.aim&&Math.abs(this.aim.x-this.x)<1.15?this.aim:null;this.kz=z?V(z.x,Math.min(.62,z.y),z.z):V(this.x+s*.75,.45,P[a].z)}
+  const start=V(this.kf.x+this.x,this.kf.y,this.kf.z),ziel=this.kz,mitte=V(start.x+(ziel.x-start.x)*.3,Math.max(start.y,ziel.y)*.9,(start.z+ziel.z)/2);
+  const u=this.t<h?ss(0,1,this.t/h):1-ss(h+.05,c.T-.03,this.t),v=1-u,tg=V().copy(start).multiplyScalar(v*v).addScaledVector(mitte,2*u*v).addScaledVector(ziel,u*u);
+  const o=V().copy(tg).sub(P[a]),max=(P[a].distanceTo(P[a+1])+P[a+1].distanceTo(P[f]))*.97;if(o.length()>max)tg.copy(P[a]).add(o.setLength(max));
+  const bo=V().copy(P[BA+r*R_]).sub(P[f]);this.ikPole(a,a+1,f,tg,V(P[a].x+s,P[a].y+.25,P[a].z));P[BA+r*R_].copy(P[f]).add(bo)}
  // Waffen: große Waffen nur in der Waffenhand (hinten) sichtbar. Mit Kampfstil (stil.js) führt die Hand die Waffe auf ihrer Bahn:
  // Griffpunkt + Richtung (Ruhe, Block oder Bahn der Technik), die Hand dreht so, dass der Stiel quer in der Faust liegt (Handgelenk gerade,
  // Unterarm dreht die Hälfte mit). Zweihänder: die zweite Hand greift am Griff darunter (Block: am anderen Ende).
@@ -134,7 +147,7 @@ export class Kaempfer{
  fall(imp,dt0){const P=this.pos,L=[NK,HD,UA,UA+R_,LA,LA+R_,HA,HA+R_,TH,TH+R_,CA,CA+R_,FO,FO+R_,BA,BA+R_],pt=L.map(i=>i==HD?this.head:P[i].clone()),o=this.old||pt,n=pt.length;
   const v=pt.map((p,i)=>{const w=o[i]?V().copy(p).sub(o[i]).multiplyScalar(1/Math.max(dt0,.008)):V();if(w.length()>5)w.setLength(5);return w});for(const[i,f]of imp)v[i].add(f);
   const C=[],d=(a,b,k=1,lo=0)=>C.push([a,b,pt[a].distanceTo(pt[b]),k,lo]),f=this.f,leg=f.leg;
-  d(0,1);d(0,2);d(0,3);d(2,3);d(8,9);d(2,4);d(4,6);d(3,5);d(5,7);d(8,10);d(10,12);d(9,11);d(11,13);d(12,14);d(13,15);d(0,8,.5);d(0,9,.5);d(2,8,.22);d(3,9,.22);d(2,9,.16);d(3,8,.16);
+  d(0,1);d(0,2);d(0,3);d(2,3);d(8,9);d(2,4);d(4,6);d(3,5);d(5,7);d(8,10);d(10,12);d(9,11);d(11,13);d(12,14);d(13,15);for(const[a,b]of[[0,8],[0,9],[2,8],[3,9],[2,9],[3,8],[8,9]])d(a,b,1);
   const mn=(a,b,x)=>C.push([a,b,x,.7,1]);mn(8,12,leg*.42);mn(9,13,leg*.42);mn(2,6,.17);mn(3,7,.17);mn(10,11,.13);mn(12,13,.11);mn(1,2,pt[1].distanceTo(pt[2])*.78);mn(1,3,pt[1].distanceTo(pt[3])*.78);mn(8,14,leg*.45);mn(9,15,leg*.45);mn(1,8,.46);mn(1,9,.46);mn(0,10,.3);mn(0,11,.3);mn(6,0,.16);mn(7,0,.16);
   const w=[1.2,1,1.3,1.3,.6,.6,.4,.4,1.8,1.8,.9,.9,.5,.5,.3,.3].map(x=>1/x),rad=[.085,.105,.085,.085,.045,.045,.045,.045,.115,.115,.065,.065,this.ankR*.8,this.ankR*.8,this.balR,this.balR];
   this.rag={pt,v,C,w,rad,L,t:0,acc:0,calm:0,hit:false};const r=this.rag,x=V(),y=V();
@@ -147,7 +160,10 @@ export class Kaempfer{
     // Knie und Ellbogen knicken nur in die richtige Richtung
     for(const[a,b,c,bn,z,mi]of[[8,10,12,TH,1,.012],[9,11,13,TH+R_,1,.012],[2,4,6,UA,-1,.012],[3,5,7,UA+R_,-1,.012],[0,8,10,PEL,-1,-.06],[0,9,11,PEL,-1,-.06]]){const f=t2.set(0,0,z).applyQuaternion(this.W[bn]);t3.copy(pt[c]).sub(pt[a]).normalize();f.addScaledVector(t3,-f.dot(t3)).normalize();const e=t1.copy(pt[b]).sub(t4.copy(pt[a]).add(pt[c]).multiplyScalar(.5)).dot(f);if(e<mi){const s=(mi-e)*.35;pt[b].addScaledVector(f,s);pt[a].addScaledVector(f,-s*.5);pt[c].addScaledVector(f,-s*.5)}}
     for(let i=0;i<pt.length;i++)if(pt[i].y<rad[i]){pt[i].y=rad[i];const f=.22;pt[i].x+=(old[i].x-pt[i].x)*f;pt[i].z+=(old[i].z-pt[i].z)*f}}
-   let e=0;for(let i=0;i<pt.length;i++){v[i].copy(pt[i]).sub(old[i]).multiplyScalar(1/h);if(pt[i].y<=rad[i]+.002){v[i].multiplyScalar(.93);if(v[i].y>0)v[i].y*=.25}const s=v[i].length();if(s>9)v[i].setLength(9);e+=s}
+   for(let i=0;i<pt.length;i++)v[i].copy(pt[i]).sub(old[i]).multiplyScalar(1/h);
+   // Nachschwingen dämpfen: verbundene Punkte bewegen sich ähnlicher (kein Wabbeln)
+   for(const[a,b,,,lo]of C){if(lo)continue;t1.copy(v[b]).sub(v[a]).multiplyScalar(.025);v[a].add(t1);v[b].sub(t1)}
+   let e=0;for(let i=0;i<pt.length;i++){if(pt[i].y<=rad[i]+.002){v[i].multiplyScalar(.93);if(v[i].y>0)v[i].y*=.25}const s=v[i].length();if(s>9)v[i].setLength(9);e+=s}
    r.calm=e/pt.length<.22?r.calm+h:0;const top=Math.min(pt[0].y,pt[1].y);if(!r.hit&&top<.2){r.hit=true;this.land&&this.land(this)}}}
  ragPose(){const r=this.rag,W=this.W,P=this.pos,pt=r.pt;r.frP(W[0]).multiply(r.cP);r.frC(W[S3]).multiply(r.cC);W[S1].copy(W[0]).slerp(W[S3],.33);W[S2].copy(W[0]).slerp(W[S3],.66);P[0].copy(r.hip).applyQuaternion(W[0]).add(t1.copy(pt[8]).add(pt[9]).multiplyScalar(.5));
   for(const i of[S1,S2,S3,NK])P[i].copy(this.off[i]).applyQuaternion(W[this.par[i]]).add(P[this.par[i]]);
