@@ -11,6 +11,12 @@ M+=[(e[0],e[1],e[2]) for e in T]
 M+=[('anker','Anker','Meer'),('sanduhr','Sanduhr','Symbole'),('schwerter','Gekreuzte Schwerter','Krieger'),('dolch','Dolch mit Rose','Symbole'),('krone','Krone','Symbole'),('herz','Flammendes Herz','Symbole'),('mama','Mama','Symbole'),('ass','Pik-Ass','Symbole'),('wuerfel','Würfel','Symbole'),('blitz','Blitz','Symbole'),('auge3','Auge im Dreieck','Symbole'),('mond','Mond und Sterne','Symbole'),('kette','Kette','Ornament'),('zopf','Flechtband','Ornament'),('zacken','Zackenband','Ornament'),('lorbeer','Lorbeerband','Ornament')]
 M+=[('w_'+k,n,'Schrift') for k,n in(('staerke','Stärke'),('freiheit','Freiheit'),('respekt','Respekt'),('kaempfer','Kämpfer'),('liebe','Liebe'),('hoffnung','Hoffnung'),('glaube','Glaube'),('schicksal','Schicksal'),('memento','Memento Mori'),('carpe','Carpe Diem'),('mut','Nur Mut'),('furchtlos','Furchtlos'),('jahr','MMXXVI'),('immer','Für immer'))]
 M+=[('s_'+k,'Sleeve '+n,'Sleeves') for k,n in(('blumen','Blumen'),('krieger','Krieger'),('dschungel','Dschungel'),('tiefsee','Tiefsee'),('tempel','Tempel'),('voegel','Vögel'),('dunkel','Dunkelheit'),('baender','Bänder'),('schuppen','Drachenhaut'))]
+from mehr3 import T3
+from symb3 import W3
+from sleeve3 import N3
+M+=[(e[0],e[1],e[2]) for e in T3]+[('lilien','Lilienband','Ornament'),('wellenband','Wellenband','Ornament'),('rauten','Rautenband','Ornament')]+[(n,t,'Schrift') for t,n,_ in W3]+[('s_'+k,'Sleeve '+n,'Sleeves') for k,n in N3]
+K_=[e[0] for e in M if e];assert len(K_)==len(set(K_)),[k for k in K_ if K_.count(k)>1]
+N_=[e[1] for e in M if e];print('doppelte Namen',{k for k in N_ if N_.count(k)>1})
 SK=np.array([154,185,217],np.float32)/255;C=[];out=[];tot=0
 for e in M:
     if not e:C.append(np.full((112,112,3),0,np.uint8));out.append(None);continue
@@ -23,7 +29,7 @@ for e in M:
     o=dict(n=n,f=k,g=g,a=round(i.shape[1]/i.shape[0],3))
     if sat:o['c']=1
     if sl:o['s']=1
-    if k in('draht','maeander','ornament','kette','zopf','zacken','lorbeer'):o['band']=1
+    if k in('draht','maeander','ornament','kette','zopf','zacken','lorbeer','lilien','wellenband','rauten'):o['band']=1
     out.append(o)
 while len(C)%8:C.append(np.zeros((112,112,3),np.uint8))
 cv2.imwrite(f'{Z}/blatt.jpg',np.vstack([np.hstack(C[i:i+8]) for i in range(0,len(C),8)]),[cv2.IMWRITE_JPEG_QUALITY,84]);print(len(out),tot//1024,'KB',os.path.getsize(f'{Z}/blatt.jpg')//1024)
