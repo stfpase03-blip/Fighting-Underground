@@ -65,7 +65,7 @@ function waffeTrifft(a,alt){const weit=alt&&alt.c==a.cn&&a.t>alt.t&&a.t-alt.t<.0
 function strike(a,d){if(a.st!='att'||a.rag)return;const m=A[a.cn],h=a.clip.hit;if(a.t<h+.02||a.lim)a.aim=target(a,d);if(!a.aim)return;if(m.w&&a.wseg){const alt=a.walt;a.walt={s:a.wseg,c:a.cn,t:a.t};if(a.hit||a.t<h-.06||a.t>h+.09)return;if(!waffeTrifft(a,alt))return;a.hit=true;land(a,d,m,a.aim.clone());return}
  if(a.hit||a.t<h-.015||a.t>h+.075)return;
  const e=a.end(a.limb()),D=e.distanceTo(a.aim);if(D>(m.ft?.25:.23)+(wfn(a,m)?.r||0))return;a.hit=true;land(a,d,m,a.aim.clone())}
-function land(a,d,m,pt){const s=a.dir,wf=wfn(a,m),mz=G.mode=='horde'&&!W.weg,q=m.d*a.pw*(a===W.P1?(m.ft?1.3:1):LV().dm)*(wf?wf.dm:1)*(.55+.45*mud(a))*GD,F=V(m.F[0]*s,m.F[1],m.F[2]).multiplyScalar(.45+q*.075);cs.sh=Math.min(1,q/15);const wi={i:m.z=='head'&&a.zd===d.wd?a.zi:null,k:m.c||a.cn,ft:m.ft,ring:wf&&a.waffe=='ring',gross:a.waffe=='machete'?1.5:1};if(wf&&wf.art=='hieb'&&!wf.cut){wi.stumpf=1;wi.breit={holz:.026,alu:.026,rohr:.017,stock:.012,brech:.013}[a.waffe]||.016;if(a.wseg)wi.quer=V().copy(a.wseg[1]).sub(a.wseg[0])}
+function land(a,d,m,pt){const s=a.dir,wf=wfn(a,m),mz=G.mode=='horde'&&!W.weg,q=m.d*a.pw*(a===W.P1?(m.ft?1.3:1):LV().dm*.8)*(wf?wf.dm:1)*(.55+.45*mud(a))*GD,F=V(m.F[0]*s,m.F[1],m.F[2]).multiplyScalar(.45+q*.075);cs.sh=Math.min(1,q/15);const wi={i:m.z=='head'&&a.zd===d.wd?a.zi:null,k:m.c||a.cn,ft:m.ft,ring:wf&&a.waffe=='ring',gross:a.waffe=='machete'?1.5:1};if(wf&&wf.art=='hieb'&&!wf.cut){wi.stumpf=1;wi.breit={holz:.026,alu:.026,rohr:.017,stock:.012,brech:.013}[a.waffe]||.016;if(a.wseg)wi.quer=V().copy(a.wseg[1]).sub(a.wseg[0])}
  // Parade: kurz vor dem Treffer zurück gedrückt (KI: d.pary) -> kein Schaden, Angreifer taumelt, Konter-Fenster
  if(m.z!='leg'&&G.mode!='show'&&!d.busy&&!d.rag&&!(d.wob>0)&&(d.o.ai?d.pary:d.wb&&d.zb<.22)){d.pary=false;d.zb=9;snd.hit('block',.9,pan(d),0,0,wf?a.waffe:null);spray(pt,s,5,1.6);a.go('stun',null,.08);a.stun=.6;a.kb=-s*1.8;a.buf=null;a.combo=0;a.kette=[];d.kon=.8;d.guard=Math.min(100,d.guard+8);G.stop=.09;cs.sh=.35;tag(d,'Parade');return}
  if(blocks(d,a)&&m.z!='leg'&&!(m.low&&d.cr<.4&&Math.random()<.35)){snd.hit('block',q/15,pan(d),0,0,wf?a.waffe:null);d.wd.hit(m.z,pt,F,q*(wf&&wf.stumpf||1),1,wi);a.gbl=(a.gbl||0)+1;if(wf&&wf.cut&&Math.random()<.7){d.wd.schnitt('arm',pt,F,q*.6,m.wn=='stich',wi);spray(pt,s,8,1.6,1,F)}d.guard-=q*2.3*(a.o.st=='wucht'?1.4:1)*((d.sta??100)<20?1.4:1)*(wf&&!m.ft?{wucht:1.6,bruch:2}[wfx(a)]||1:1);d.sta=Math.max(0,(d.sta??100)-q*.4);d.hp-=q*.1;d.kb=s*m.kb*.7;d.bt=.42;d.bz=m.z;d.push('torso',pt,F.multiplyScalar(.5));spray(pt,s,3,1.4);G.stop=.035;if(d.guard<=0){d.guard=60;d.bt=0;d.push(m.z,pt,F.multiplyScalar(2.2));d.go('stun',null,.12);d.kb=s*2.4;tag(d,'Deckung gebrochen')}if(d.hp<=0)ko(a,d,m,pt);return}
@@ -75,7 +75,7 @@ function land(a,d,m,pt){const s=a.dir,wf=wfn(a,m),mz=G.mode=='horde'&&!W.weg,q=m
  if(m.z=='head')d.f.skin.userData.u.uSweat.value=Math.min(1,d.f.skin.userData.u.uSweat.value+.02);
  spray(pt,s,m.hv?16:7,m.hv?3.4:2.2);G.stop=(m.hv?.085:.05)*(wf&&wf.hs||1)*(m.fin?1.6:1);if(kn)tag(a,'Konter');else if(a.kn)tag(a,a.kn);else if(crit)tag(a,'Volltreffer');else if(a.combo>2)tag(a,a.combo+' Treffer');
  d.push(m.z,pt,F);if(d.hp<=0){ko(a,d,m,pt);return}
- d.kb=s*m.kb*(wf&&wf.kb||1);effekt(a,d,m,pt,dm);if(G.mode!='show'&&Math.random()<(m.kd||0)+(d.hp/d.max<.3?.08:0)+(d.wob>0?.3:0)){d.wob=0;drop(a,d,m,.8);return}
+ d.kb=s*m.kb*(wf&&wf.kb||1);effekt(a,d,m,pt,dm);if(G.mode!='show'&&!(d.kds>0)&&Math.random()<(m.kd||0)*.35+(d.hp/d.max<.3?.03:0)+(d.wob>0?.12:0)){d.wob=0;d.kds=9;drop(a,d,m,.8);return}
  // Wackeln: viele Kopftreffer -> weiche Knie, Deckung hängt
  if(G.mode!='show'&&d.wak>30&&!(d.wob>0)&&d.wimm<=0){d.wob=1.7;d.wak=0;d.wimm=6;d.buf=null;tag(d,'Wackelt')}
  d.go('stun',null,.12);d.stun=m.hv?.5:.27;
@@ -88,7 +88,7 @@ function msg(s){const e=$('msg');e.textContent=s;e.classList.remove('s');void e.
 // wie stark jemand blutet (Schnitte + Nase)
 const blut=f=>{const w=f.wd;if(!w)return 0;let r=w.nb?w.nb.rate:0;for(const k of w.cuts)r+=k.rate;return r};
 function stepF(f,e,dt){kontakt(f);f.dtl=dt;f.lag+=(f.hp-f.lag)*Math.min(1,dt*2.5);f.bt=Math.max(0,f.bt-dt);if(f.bt<=0)f.guard=Math.min(100,f.guard+dt*9*(f.regen||1));if(f.ct>0&&(f.ct-=dt)<=0){f.combo=0;f.kette=[]}
- f.kon=Math.max(0,(f.kon||0)-dt);if(f.blt>0&&!f.rag){f.blt-=dt;if(f.hp>1)f.hp=Math.max(1,f.hp-dt*.8)}f.lahm=Math.max(0,(f.lahm||0)-dt);f.wimm=Math.max(0,(f.wimm||0)-dt);f.wak=Math.max(0,(f.wak||0)-dt*5);
+ f.kon=Math.max(0,(f.kon||0)-dt);if(f.blt>0&&!f.rag){f.blt-=dt;if(f.hp>1)f.hp=Math.max(1,f.hp-dt*.8)}f.lahm=Math.max(0,(f.lahm||0)-dt);f.wimm=Math.max(0,(f.wimm||0)-dt);if(!f.rag&&f.st!='getup')f.kds=Math.max(0,(f.kds||0)-dt);f.wak=Math.max(0,(f.wak||0)-dt*5);
  f.spam=Math.max(0,(f.spam||0)-dt*1.1);f.htk=Math.max(0,(f.htk||0)-dt*1.4);if(!f.rag)f.sta=Math.min(100,(f.sta??100)+dt*(f.busy?2:Math.abs(f.mv)<.1?19:9)*(f.regen||1)*(f.o.sw=='puste'?.6:1));
  const sw=f.f.skin.userData.u.uSweat;sw.value=Math.min(1,sw.value+dt*.008);
  if(f.rag){f.remember();f.ragStep(dt);f.pose(dt);if(f.hp>0&&(f.rag.calm>.12&&f.rag.t>.9||f.rag.t>2.4)){f.rise()}return}
