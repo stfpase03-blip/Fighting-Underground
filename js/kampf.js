@@ -86,7 +86,8 @@ function stepF(f,e,dt){kontakt(f);f.dtl=dt;f.lag+=(f.hp-f.lag)*Math.min(1,dt*2.5
  if(f.st=='att'&&f.t<f.clip.hit)f.x+=f.dir*f.lun*dt*f.rate/f.clip.hit;
  if(f.clip){f.t+=dt*f.rate;if(f.t>=f.clip.T-.02&&f.st!='win'){f.go('idle',null,f.st=='getup'?.3:.26);f.mv=0}}
  f.pose(dt)}
-function collide(){if(W.P1.rag||W.P2.rag)return;const d=W.P2.hip.x-W.P1.hip.x,m=.62;if(W.P1.st=='getup'||W.P2.st=='getup')return;if(Math.abs(d)<m){const p=(m-Math.abs(d))*.5*(d>=0?1:-1);W.P1.x-=p;W.P2.x+=p}}
+// Kämpfer laufen nicht durcheinander durch, auch nicht durch Liegende oder Aufstehende (dann weicht nur, wer steht)
+function collide(){const a=W.P1,b=W.P2;if(a.rag&&b.rag)return;const d=b.hip.x-a.hip.x,fa=a.rag||a.st=='getup',fb=b.rag||b.st=='getup',m=a.rag||b.rag?.5:.62;if(Math.abs(d)>=m||a.luft||b.luft)return;const p=(m-Math.abs(d))*(d>=0?1:-1);if(fa&&!fb)b.x+=p*.25;else if(fb&&!fa)a.x-=p*.25;else{a.x-=p*.5;b.x+=p*.5}}
 const bound=(f,L=4.1)=>{if(!f.rag){const h=f.hip.x;if(h>L)f.x-=h-L;if(h<-L)f.x+=-L-h}};
 const heal=()=>{W.P1.wd.clear();W.P2.wd.clear();W.BD.clear()};
 function hook(f){f.land=q=>{cs.sh=Math.max(cs.sh,.6);spray(V(q.pos[4].x,.05,q.pos[4].z),0,14,1.2);snd.fall(1,pan(q));if(q.hp>0)setTimeout(()=>snd.grunt(VO(q),.6,pan(q)),400)};f.step=q=>snd.step(pan(q))}
