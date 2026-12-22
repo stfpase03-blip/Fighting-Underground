@@ -2,6 +2,7 @@
 // Kugel-Raster um die Kopfmitte: je Richtung der weiteste Punkt von Kopf/Hals (Ohren eingeschlossen) plus Stoffdicke,
 // vorne ein ovales Gesichtsloch, oben an der Stirn ragt der Rand etwas vor (Schatten auf die Augen), unten läuft sie in den Kragen.
 // Gewichte: oben 100 % Kopf, nach unten weich auf Hals (neck_01) und Brustwirbel (spine_03). Keine Feder (bleibt am Kopf).
+const mix=(a,b,t)=>a+(b-a)*t;
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 import{schneide,glaette,rand,abstand}from'./kante.js';
 export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N1=J[ix.neck_01],S3=J[ix.spine_03],hb=ix.head;
@@ -28,7 +29,7 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
   yE=N1[1]-.085,tsK=()=>0,
   // Luft zum Kopf: hinten/seitlich gut 2 cm, oben etwas weniger
   dkK=ph=>.02+.009*(1-sm(.5,1.2,ph));
- const kopfP=(m,ph)=>{const ts=tsK(ph),th=ts+(2*Math.PI-2*ts)*m/M,thw=th>Math.PI?th-2*Math.PI:th,rr=rad(thw,ph)+dkK(ph),
+ const kopfP=(m,ph)=>{const ts=tsK(ph),th=ts+(2*Math.PI-2*ts)*m/M,thw=th>Math.PI?th-2*Math.PI:th,hi=sm(.55,-.5,Math.cos(thw)),rr=rad(thw,ph)+.008+(dkK(ph)-.008)*hi,
    vor=.03*Math.exp(-((thw/1.05)**4))*(1-sm(.75,1.35,ph))*sm(-.75,-.2,ph);
   return[C[0]+Math.sin(thw)*Math.cos(ph)*rr,C[1]+Math.sin(ph)*rr,C[2]+Math.cos(thw)*Math.cos(ph)*rr+vor]};
  // Hautabstand waagrecht (um die Achse durch C) je Winkel und Höhe, für den Kragen-Teil: ganzer Körper, nicht nur Kopf
@@ -45,7 +46,7 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
   const ts=0;
   for(let m=0;m<=M;m++){const th=ts+(2*Math.PI-2*ts)*m/M,thw=th>Math.PI?th-2*Math.PI:th,q=UNT[m],
     y=q[1]+(yE-q[1])*t,r0=Math.hypot(q[0]-C[0],q[2]-C[2]),
-    gap=.03-.02*t,rs=hr(thw,y)+gap,rb=Math.min(.138,hr(thw,yE)-.008),
+    hi=sm(.55,-.5,Math.cos(thw)),gap=mix(.012-.008*t,.03-.02*t,hi),rs=hr(thw,y)+gap,rb=Math.min(mix(.105,.138,hi),hr(thw,yE)-.008),
     // Stoff-Dreieck: gerade Linie vom Hinterkopf zum Kragen, nie enger als die Haut
     rl=r0+(rb-r0)*t,rr=t>.99?rb:Math.max(rl,Math.min(rs,.15+.02*(1-t)));
    row.push([C[0]+Math.sin(thw)*rr,y,C[2]+Math.cos(thw)*rr])}
@@ -67,6 +68,8 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
  const tp=(i,k)=>P[T[i]*3+k],e1=[0,1,2].map(k=>tp(1,k)-tp(0,k)),e2=[0,1,2].map(k=>tp(2,k)-tp(0,k)),nn=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],o=[0,1,2].map(k=>tp(0,k)-C[k]);
  let sg=0;for(let i=0;i<T.length;i+=3){const a=T[i]*3,b=T[i+1]*3,c3=T[i+2]*3,u=[P[b]-P[a],P[b+1]-P[a+1],P[b+2]-P[a+2]],v=[P[c3]-P[a],P[c3+1]-P[a+1],P[c3+2]-P[a+2]],q=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];sg+=q[0]*(P[a]-C[0])+q[1]*(P[a+1]-C[1])+q[2]*(P[a+2]-C[2])}
  if(sg<0)for(let i=0;i<T.length;i+=3){const s=T[i+1];T[i+1]=T[i+2];T[i+2]=s}
+ // seitlich nirgends breiter als Kopf plus wenig Stoff (der Sack hängt nach hinten, nicht zur Seite)
+ {const bx=Math.max(rad(Math.PI/2,0),rad(-Math.PI/2,0))+.014;for(let i=0;i<P.length;i+=3){const x=Math.abs(P[i]-C[0]),m=bx-.006*sm(C[2]-.02,C[2]+.04,P[i+2])+.03*sm(C[2]-.01,C[2]-.09,P[i+2]);if(x>m)P[i]=C[0]+Math.sign(P[i]-C[0])*(m+(x-m)*.15)}}
  // Gesicht als glattes Oval ausschneiden
  let pt={p:new Float32Array(P),uv:new Float32Array(UV),aux:new Float32Array(P.length/3*2).fill(.3),buv:new Float32Array(BUV),ji:new ji.constructor(JI),jw:new jw.constructor(SC==1?JW:JW.map(Math.round)),t:new Uint32Array(T),jg:[]};
  const br=rad(Math.PI/2,0),a=br*.93,b=br*1.2,yc=C[1]-.012,yu=N1[1]-.045,F=new Float32Array(P.length/3);for(let i=0;i<F.length;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];F[i]=z<C[2]+.012?.1:y>yc?(Math.hypot(x/a,(y-yc)/(b*.7))-1)*.08:Math.max((Math.abs(x)/(a*(.16+.84*sm(yu,yc-.035,y)))-1)*.08,(yu-y)*1.2)}

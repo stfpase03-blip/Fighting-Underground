@@ -233,7 +233,7 @@ if(o.t=='gijacke'||o.t=='robe')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:
  if(HOOD){const h=kapuzeAuf(bp,bt,A('body.uv'),A('body.ji'),A('body.jw'),J,ixb),o=d.oben;if(h){{const H=J[ixb.head];const sr=[];for(let i=0;i<h.p.length/3;i++)sr.push(-1);
   // Rand der Kapuze mit Stoffdicke (runder Saum statt Papierkante)
   const nr=i=>{const d=[h.p[i*3]-H[0],h.p[i*3+1]-H[1]+.03,h.p[i*3+2]-H[2]],l=Math.hypot(...d)||1;return d.map(x=>x/l)};
-  Object.assign(h,wulst(h,sr,nr,(q,p,e,N)=>{const r=.004,f=(u,w)=>[p[0]+e[0]*r*u+N[0]*r*w,p[1]+e[1]*r*u+N[1]*r*w,p[2]+e[2]*r*u+N[2]*r*w,.3];return[f(.4,.6),f(1,.1),f(.6,-.7),f(-.5,-1),f(-1.5,-1),f(-1.5,-1)]}))}
+  Object.assign(h,wulst(h,sr,nr,(q,p,e,N)=>{const r=.0024,f=(u,w)=>[p[0]+e[0]*r*u+N[0]*r*w,p[1]+e[1]*r*u+N[1]*r*w,p[2]+e[2]*r*u+N[2]*r*w,.3];return[f(.4,.6),f(1,.1),f(.6,-.7),f(-.5,-1),f(-1.5,-1),f(-1.5,-1)]}))}
  const n=h.p.length/3;parts.kapuze_auf={...h,n:normals(h.p,h.t),jg:WK.W.map(()=>new Float32Array(n)),kind:'kapuze',stoff:'fleece',look:'kapuze',ob:1,c:hex(o.c),c2:hex(o.c2||o.c)}}}
  // Augen, Brauen, Wimpern, Haare
  const px=(key,src,Q)=>{Q=Q||(I.px[src]?{I,A}:B.R);const X=Q.A,i3=X(`px.${src}.i`),w3=X(`px.${src}.w`),o3=X(`px.${src}.o`),P=heft(v,i3,w3,o3),t=X(`px.${src}.t`),p={p:P,n:normals(P,t),uv:X(`px.${src}.uv`),ji:X(`px.${src}.ji`),jw:X(`px.${src}.jw`),t};
