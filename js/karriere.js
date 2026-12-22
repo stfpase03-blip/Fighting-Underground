@@ -26,7 +26,9 @@ const merken=s=>{try{localStorage.setItem('fu-frei',JSON.stringify([...s]))}catc
 // Alte Spielstände: was die Kämpfer gerade tragen, gehört ihnen
 try{if(!localStorage.getItem('fu-shop')){const s=fr();for(const k of['bf3d-figur-m','bf3d-figur-f','bf3d-figur']){const d=JSON.parse(localStorage.getItem(k)||'null');if(d)for(const p of['oben','unten','haende','fuesse'])if(d[p]&&d[p].t)s.add(ware('kleid:'+d[p].t));if(d&&d.oben&&d.oben.alt)s.add(ware('kleid:'+d.oben.alt))}merken(s);localStorage.setItem('fu-shop','1')}}catch(_){}
 export const kostet=id=>WAREN[ware(id)]||0;
-export function frei(id){id=ware(id);return!WAREN[id]||fr().has(id)}
+// Testphase (Wunsch des Nutzers): true = alles dieser Art ist kostenlos. Vor einer Veröffentlichung wieder auf false stellen.
+export const GRATIS={kleid:true,waffe:false};
+export function frei(id){id=ware(id);return!!GRATIS[id.split(':')[0]]||!WAREN[id]||fr().has(id)}
 export function kaufeTeil(id,slot){id=ware(id);if(frei(id))return true;const k=karriere(slot);if(k.geld<WAREN[id])return false;k.geld-=WAREN[id];sichernK(k,slot);const s=fr();s.add(id);merken(s);return true}
 // Belohnung nach einem Kampf: Geld und XP; gibt Zusammenfassung zurück
 export function belohnen(geld,xp,sieg){{const f=[.8,1,1.3,1.6][E.diff]??1;geld=Math.round(geld*f);xp=Math.round(xp*f)}// schwerere Stufe = mehr Geld und XP
