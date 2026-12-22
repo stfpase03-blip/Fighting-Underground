@@ -9,6 +9,10 @@ const t1=V(),t2=V(),t3=V(),t4=V(),t5=V(),s1=V(),s2=V(),s3=V(),s4=V(),s5=V(),s6=V
 const rotv=(v,q)=>{const a=v.length();return a<1e-6?q.identity():q.setFromAxisAngle(t5.copy(v).multiplyScalar(1/a),a)};
 // Beinarbeit: Dauer eines Schrittpaars beim Gehen (vorderer und hinterer Fuß im Wechsel)
 const TAKT=.34;
+// Faustschläge: Ellbogen-Richtung (vor, hoch, raus), Umweg der Faust (hoch, raus) und wie weit der Rumpf ruhig bleibt
+const SCHLAG={hook:{ell:[0,.05,1],weg:[.02,.4],ruhe:.25},over:{ell:[0,.5,1],weg:[.24,.2],ruhe:.35},upper:{ell:[.2,-1,.3],weg:[-.4,.06],ruhe:.5},bolo:{ell:[-.3,-.4,1],weg:[-.28,.28],ruhe:.3}},GERADE={ell:[0,-1,.45],weg:[0,0],ruhe:0};
+// Tritte: wie weit sich der Oberkörper zum Ausgleich zurücklehnt
+const LEHNEN={kick:.17,push:.26,high:.1,lowk:.09};
 const basis=(x,y,q)=>{t3.copy(x).normalize();t4.copy(y).addScaledVector(t3,-y.dot(t3)).normalize();t5.crossVectors(t3,t4);return q.setFromRotationMatrix(m1.makeBasis(t3,t4,t5))};
 
 // Grundstellung nur leicht wippen lassen: Mischung aus mittlerer Haltung und Bewegung (a=0 ganz ruhig)
@@ -33,7 +37,9 @@ export class Kaempfer{
  // Wechsel der Bewegung: weicher Uebergang aus der gerade sichtbaren Haltung
  go(st,clip,T_=.12,rate=1){if(this.clip)this.x+=this.root*this.dir;this.snap(T_);this.st=st;this.clip=clip?this.C[clip]:null;this.cn=clip;this.t=0;this.rate=rate;this.hit=false;this.aim=null;this.root=0;this.kf=this.kz=null}
  sampleTo(dt){const C=this.C,L=this.f.leg;let p=this.p;
-  if(this.clip){sample(this.clip,this.t,this.tq,p,this.clip.name=='win')}
+  if(this.clip){const c=this.clip,h=c.hit,att=this.st=='att'&&h&&!c.bahn&&!c.lie,t=att&&this.t<h?h*Math.pow(this.t/h,1.3):this.t;sample(c,t,this.tq,p,c.name=='win');
+   // ausladende Schläge: Rumpf nicht so weit wegdrehen
+   const ru=att&&(SCHLAG[c.name]||0).ruhe;if(ru){const tq=this.lq||(this.lq=Array.from({length:22},Q));sample(C.idle,this.ph,tq,this.p2,true);calm(C.idle,tq,this.p2,this.amp??.4);const k=ru*ss(0,.1,this.t)*(1+.7*ss(h,c.T,this.t));for(let i=0;i<6;i++)this.tq[i].slerp(tq[i],k)}}
   else{this.ph+=dt*(.8+.3*(1-this.hp/this.max));sample(C.idle,this.ph,this.tq,p,true);calm(C.idle,this.tq,p,this.amp??.4)}
   const rm=this.clip&&this.clip.hit?.8:1;this.root=p.z*L*rm;
   if(this.dir<0)for(let i=0;i<22;i++){ // spiegeln: beide zeigen der Kamera die Brust
@@ -49,7 +55,8 @@ export class Kaempfer{
   if(dt>0){const v=clamp((this.x-this.lx)/dt,-3,3),a=clamp((v-this.vx_)/dt,-12,12),k=1-Math.exp(-dt*14);this.vx_+=(v-this.vx_)*k;this.ax_+=(a-this.ax_)*(1-Math.exp(-dt*7));this.lx=this.x}
   const ruhig=!this.clip&&this.st=='idle'&&!this.wob&&!this.locker,frisch=.35+.65*(this.sta??100)/100;this.feder=(this.feder||0)+((ruhig?1:0)-(this.feder||0))*Math.min(1,dt*6);this.puls+=dt*(5+4*frisch);
   const geht=Math.min(1,Math.abs(this.vx_)/.8);this.bob=this.feder*(Math.sin(this.puls)*.009*frisch*(1-geht)-.004*geht);this.wiege=this.feder*Math.sin(this.puls*.37)*.014*(1-geht);
-  this.neig=clamp(-(this.vx_*.045+this.ax_*.008),-.11,.11)*this.feder}
+  this.neig=clamp(-(this.vx_*.045+this.ax_*.008),-.11,.11)*this.feder;
+  const c=this.clip;if(this.st=='att'&&c&&c.hit&&!c.bahn){const h=c.hit,e=ss(h-.16,h,this.t)*(1-ss(h+.05,h+.28,this.t));this.neig+=this.dir*e*(LEHNEN[c.name]||(c.name=='cross'||c.name=='over'?-.09:0))}}
  spring(dt){const n=Math.max(1,Math.ceil(dt/.009)),h=dt/n;for(const k in this.sp){const[x,v,K,D]=this.sp[k];for(let i=0;i<n;i++){v.addScaledVector(x,-K*h).multiplyScalar(Math.exp(-D*h));x.addScaledVector(v,h)}const m=k=='hip'?.3:k=='head'?1.05:.75;if(x.length()>m){x.setLength(m);v.multiplyScalar(.6)}}
   this.aN=rotv(t1.copy(this.sp.head[0]).multiplyScalar(.5),this.aN||Q()).clone();this.aC=rotv(this.sp.chest[0],Q());t2.copy(this.sp.spine[0]);t2.z+=this.neig||0;this.aS=rotv(t2,Q())}
  // Zwei-Knochen-IK: a Wurzel, b Gelenk, c Ende
@@ -91,7 +98,8 @@ export class Kaempfer{
   // Beintritt: eigene, saubere Fussbahn (die Aufnahme tritt kaum nach vorn, das Zurechtziehen liess das Bein wabbeln)
   const eigen=this.st=='att'&&this.cn=='lowk'&&this.clip;if(eigen)this.beintritt();
   // Faust oder Fuss ins Ziel fuehren
-  if(!eigen&&this.clip&&this.clip.hit&&this.aim&&!this.clip.bahn){const h=this.clip.hit,w=this.stopAim??(ss(h-.13,h-.01,this.t)*(1-ss(h+.05,h+.2,this.t)));if(w>.01){const l=this.limb(),r=l[0]=='R'?1:0,e=this.end(l),d=t4.copy(this.aim).sub(e),m=l[1]=='H'?.42:.4;if(d.length()>m)d.setLength(m);d.multiplyScalar(w);const base=(l[1]=='H'?UA:TH)+r*R_,tg=V().copy(P[base+2]).add(d);
+  const faust=this.schlag();
+  if(!eigen&&!faust&&this.clip&&this.clip.hit&&this.aim&&!this.clip.bahn){const h=this.clip.hit,w=this.stopAim??(ss(h-.13,h-.01,this.t)*(1-ss(h+.05,h+.2,this.t)));if(w>.01){const l=this.limb(),r=l[0]=='R'?1:0,e=this.end(l),d=t4.copy(this.aim).sub(e),m=l[1]=='H'?.42:.4;if(d.length()>m)d.setLength(m);d.multiplyScalar(w);const base=(l[1]=='H'?UA:TH)+r*R_,tg=V().copy(P[base+2]).add(d);
    // Bein nie ganz durchstrecken (sonst schnappt das Knie und wirkt wie Gummi)
    if(l[1]!='H'){const o=V().copy(tg).sub(P[base]),max=(P[base].distanceTo(P[base+1])+P[base+1].distanceTo(P[base+2]))*.975;if(o.length()>max)tg.copy(P[base]).add(o.setLength(max))}if(l[1]=='H')this.ik(base,base+1,base+2,tg,false);else{const bo=V().copy(P[base+3]).sub(P[base+2]);this.ik(base,base+1,base+2,tg,true);P[base+3].copy(bo).add(P[base+2])}}}
   const wm=this.waffenArm(dt);
@@ -100,6 +108,26 @@ export class Kaempfer{
   // Editor: entspannte Pose, Arme hängen locker neben dem Körper (freie Sicht auf Brust und Arme)
   if(this.locker>.01){const k=this.locker;for(let r=0;r<2;r++){const a=UA+r*R_,s=P[a],o=V().copy(s).sub(P[UA+(1-r)*R_]);o.y=0;o.normalize();const l=s.distanceTo(P[a+1])+P[a+1].distanceTo(P[a+2]),tg=V(s.x+o.x*.07*l+this.dir*.05*l,s.y-l*.95,s.z+o.z*.07*l);tg.lerpVectors(P[a+2],tg,k);this.ik(a,a+1,a+2,tg,false)}}
   this.first=false;this.write();this.face(dt)}
+ // Schläge und Tritte wie beim Boxen: die freie Hand bleibt als Deckung am Kinn, die Faust geht auf ihrem Weg ins Ziel und zurück.
+ // Gibt true zurück, wenn die Faust schon geführt ist.
+ schlag(){const c=this.clip;if(this.st!='att'||!c||!c.hit||c.bahn||c.lie||c.frei||this.f.waffe&&STIL[this.waffe])return false;
+  const P=this.pos,s=this.dir,t=this.t,h=c.hit,l=this.limb(),fuss=l[1]=='F',r=l[0]=='R'?1:0,w=ss(0,.08,t),H=this.head;
+  // welche Seite außen ist, wird beim Ausholen festgelegt (bei quer gedrehtem Körper würde es sonst hin- und herspringen)
+  if(t<.03||this.aussen==null)this.aussen=Math.sign(P[UA+R_].z-P[UA].z)||s;const aus=i=>i?this.aussen:-this.aussen,deckung=i=>V(H.x+s*.16,H.y-.14,H.z+aus(i)*.085),pol=(i,v)=>{const S=P[UA+i*R_];return V(S.x+s*v[0],S.y+v[1],S.z+aus(i)*v[2])};
+  const arm=(i,tg,p)=>this.ikPole(UA+i*R_,LA+i*R_,HA+i*R_,tg,p);
+  for(let i=0;i<2;i++){if(!fuss&&i==r)continue;const d=deckung(i);
+   // beim Tritt sinkt der Arm auf der Trittseite etwas (Gleichgewicht)
+   if(fuss&&i==r){d.y-=.16;d.x-=s*.05}arm(i,d.lerpVectors(P[HA+i*R_],d,w*(fuss?.97:.92)),pol(i,GERADE.ell))}
+  if(fuss)return false;
+  const art=SCHLAG[c.name]||GERADE,S=P[UA+r*R_],G=deckung(r),z=this.aim||V(S.x+s*.55,H.y-(c.name=='low'?.4:.03),H.z);
+  // schnell raus (zum Treffer hin immer schneller), kurz halten, zurück in die Deckung
+  const u=t<h?Math.pow(t/h,2.1):1-ss(h+.04,Math.min(c.T-.05,h+.3),t),E=V().copy(z).sub(S).setLength(.07).negate().add(z),
+   M=V().copy(G).add(E).multiplyScalar(.5);if(c.name=='upper')E.y-=.08;M.y+=art.weg[0];M.z+=aus(r)*art.weg[1];if(c.name=='upper')M.y=Math.min(G.y,E.y)-.34;
+  const v=1-u,B=V().copy(G).multiplyScalar(v*v).addScaledVector(M,2*u*v).addScaledVector(E,u*u),ziel=V().copy(P[HA+r*R_]).lerp(B,w),p=pol(r,GERADE.ell).lerp(pol(r,art.ell),Math.min(1,u*1.5));
+  arm(r,ziel,p);
+  // Faust genau auf den Punkt (Handgelenk sitzt etwas davor)
+  if(u>.6){const fehlt=V().copy(B).sub(E).add(z).setY(c.name=='upper'?z.y-.08+B.y-E.y:z.y+B.y-E.y).sub(this.end(l));if(fehlt.length()<.2)arm(r,ziel.addScaledVector(fehlt,w*ss(.6,.95,u)),p)}
+  return true}
  beintritt(){const P=this.pos,c=this.clip,h=c.hit,s=this.dir,r=this.limb()[0]=='R'?1:0,a=TH+r*R_,f=FO+r*R_,g=this.feet[r];
   if(!this.kf){const st=g.c||P[f];this.kf=V(st.x-this.x,Math.max(this.ankR,st.y),st.z)}
   if(this.t<h-.04||!this.kz){const z=this.aim&&Math.abs(this.aim.x-this.x)<1.15?this.aim:null;this.kz=z?V(z.x,Math.min(.62,z.y),z.z):V(this.x+s*.75,.45,P[a].z)}
