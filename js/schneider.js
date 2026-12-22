@@ -164,7 +164,9 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
    for(let i=0;i<3;i++)d[i]+=n[i]*unten*(o.g<5?.006:.0024);
    if(bahn&&z<zm()+.02){const w=sm(.15,-.3,n[2])*sm(CR+.19,CR+.1,y)*sm(CR-.21,CR-.07,y);if(w>0){const t=bahn(x,y);if(t>-1){const e=Math.max(.0035,t+z+mix(o.eb,o.e1,sm(CR-.05,CR+.1,y)));d[0]*=1-w;d[1]*=1-w;d[2]=mix(d[2],-e,w)}}}
    // Schritt hängt bei weiten Hosen tiefer
-   if(o.g<5){const e=Math.exp(-((x/.05)**2)-(((y-CR)/.05)**2))*(.3*o.eb+.004);d[1]-=e}}
+   if(o.g<5){const e=Math.exp(-((x/.05)**2)-(((y-CR)/.05)**2))*(.3*o.eb+.004);d[1]-=e}
+   // Oberschenkel und Hüfte: Stoff bleibt nah am Körper (sonst plustert er sich auf), erst ab dem Knie darf er weiter fallen
+   if(o.g<5){const K=P('calf_l')[1],l=Math.hypot(...d),cap=mix(Math.min(o.e1,o.eb)*.45+.0025+o.fl*.8*sm(CR-.04,yBein,y),.022,sm(K+.13,K-.06,y));if(l>cap){const q=mix(cap,l,.12)/l;for(let i=0;i<3;i++)d[i]*=q}}}
   return d};
  for(const R of[T.rumpf,...(T.arm||[]),...(T.bein||[])])if(R)R.mittelR=function(t,w){let s=0,c=0;for(let i=-2;i<=2;i++){const g=1-Math.abs(i)/3,u=Math.min(this.n-1,Math.max(0,Math.round((t-this.t0)/this.st))),a=((Math.round(w/TAU*NA)+i)%NA+NA)%NA;s+=this.roh[u*NA+a]*g;c+=g}return Math.min(s/c+.002,this.r(t,w))};
  // ---- Netz: Dreiecke in der Nähe der bedeckten Fläche, lange Kanten teilen ----
