@@ -26,7 +26,7 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
  // Raster: Spalten von der einen Gesichtskante hinten herum zur anderen.
  // Zeilen: unten der Kragen-Teil (fällt über Hals und Nacken bis auf den Pullover), oben der Kopf-Teil (Kinnhöhe bis Scheitel)
  const M=56,RH=16,RL=7,pb=.32,PHa=-.5,P=[],UV=[],BUV=[],JI=[],JW=[],T=[],SC=jw instanceof Uint8Array?255:jw instanceof Uint16Array?65535:1,
-  yE=N1[1]-.085,tsK=()=>0,
+  yE=N1[1]-.15,tsK=()=>0,
   // Luft zum Kopf: hinten/seitlich gut 2 cm, oben etwas weniger
   dkK=ph=>.02+.009*(1-sm(.5,1.2,ph));
  const kopfP=(m,ph)=>{const ts=tsK(ph),th=ts+(2*Math.PI-2*ts)*m/M,thw=th>Math.PI?th-2*Math.PI:th,hi=sm(.55,-.5,Math.cos(thw)),rr=rad(thw,ph)+.008+(dkK(ph)-.008)*hi,
@@ -58,6 +58,7 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
   // Scheitel rund statt spitz
   const s=[0,0,0];for(let m=0;m<M;m++)for(let c=0;c<3;c++)s[c]+=rows[RT-1][m][c]/M;s[1]+=.0015;for(let m=0;m<=M;m++)rows[RT][m]=s.slice()}
  sack();
+ for(const row of rows)for(const q of row){const k=sm(C[1]+.04,C[1]+.13,q[1]);q[1]+=.012*k*(.4+.6*sm(C[2]+.08,C[2]-.06,q[2]))}
  for(let it=0;it<4;it++){const Q=rows.map(r=>r.map(q=>q.slice()));for(let r=1;r<RT;r++)for(let m=0;m<=M;m++){const a=m%M;for(let c=0;c<3;c++)rows[r][m][c]=Q[r][a][c]*.5+(Q[r-1][a][c]+Q[r+1][a][c]+Q[r][(a+M-1)%M][c]+Q[r][(a+1)%M][c])*.125}}
  for(let r=0;r<=RT;r++)for(let m=0;m<=M;m++){const[x,y,z]=rows[r][m];P.push(x,y,z);UV.push(m/M*2,y*2.5);
    const dx=x-C[0],dy=y-C[1],dz=z-C[2],rr=Math.hypot(dx,dy,dz),i=RI[bin(Math.atan2(dx,dz),Math.max(PH0,Math.min(PH1-.01,Math.asin(Math.max(-1,Math.min(1,dy/rr))))))];BUV.push(i>=0?uv[i*2]:0,i>=0?uv[i*2+1]:0);
@@ -72,6 +73,6 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
  {const bx=Math.max(rad(Math.PI/2,0),rad(-Math.PI/2,0))+.014;for(let i=0;i<P.length;i+=3){const x=Math.abs(P[i]-C[0]),m=bx-.006*sm(C[2]-.02,C[2]+.04,P[i+2])+.03*sm(C[2]-.01,C[2]-.09,P[i+2]);if(x>m)P[i]=C[0]+Math.sign(P[i]-C[0])*(m+(x-m)*.15)}}
  // Gesicht als glattes Oval ausschneiden
  let pt={p:new Float32Array(P),uv:new Float32Array(UV),aux:new Float32Array(P.length/3*2).fill(.3),buv:new Float32Array(BUV),ji:new ji.constructor(JI),jw:new jw.constructor(SC==1?JW:JW.map(Math.round)),t:new Uint32Array(T),jg:[]};
- const br=rad(Math.PI/2,0),a=br*.93,b=br*1.2,yc=C[1]-.012,yu=N1[1]-.045,F=new Float32Array(P.length/3);for(let i=0;i<F.length;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];F[i]=z<C[2]+.012?.1:y>yc?(Math.hypot(x/a,(y-yc)/(b*.7))-1)*.08:Math.max((Math.abs(x)/(a*(.16+.84*sm(yu,yc-.035,y)))-1)*.08,(yu-y)*1.2)}
+ const br=rad(Math.PI/2,0),a=br*.93,b=br*1.2,yc=C[1]-.012,yu=N1[1]-.11,F=new Float32Array(P.length/3);for(let i=0;i<F.length;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];F[i]=z<C[2]+.012?.1:y>yc?(Math.hypot(x/a,(y-yc)/(b*.7))-1)*.08:Math.max((Math.abs(x)/(a*(.05+.95*Math.pow(Math.min(1,Math.max(0,(y-yu)/(yc-.012-yu))),.8)))-1)*.08,(yu-y)*1.2)}
  pt=schneide(pt,[],F);glaette(pt.p,pt.t,8,.5);{const n=pt.p.length/3,R=rand(pt.t,n),d=abstand(pt.p,R,n,e=>pt.p[e[0]*3+1]>yE+.03&&Math.hypot(pt.p[e[0]*3]-pt.p[e[1]*3],pt.p[e[0]*3+1]-pt.p[e[1]*3+1],pt.p[e[0]*3+2]-pt.p[e[1]*3+2])>1e-5&&pt.p[e[0]*3+2]>C[2]&&Math.abs(pt.p[e[0]*3])+Math.abs(pt.p[e[1]*3])>1e-4);for(let i=0;i<n;i++)pt.aux[i*2+1]=Math.min(.3,d[i])}
  return pt}

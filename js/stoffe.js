@@ -7,7 +7,7 @@ const STOFF={jersey:{tl:.2,ns:1.5,al:1,ro:.92,sh:.05},melange:{tl:.27,ns:1,al:.9
 const LOOK={tank:{hb:.011,eb:.011,sn:.4},bh:{hb:.012,eb:.028,er:.35},shirt:{hb:.019,hr:1,n:.019,sn:.5},langarm:{hb:.017,hr:1,eb:.032,er:1,sn:.5},hoodie:{hb:.02,hr:.6,eb:.058,er:1,sn:.6,a:1},
  tjacke:{hb:.04,hr:.5,eb:.052,er:1,sn:.4,s:.011,a:2},leder:{hb:.028,n:.024,sn:1,a:3},weste:{hb:.02,n:.012,sn:1,a:3},gi:{hb:.042,n:.024,sn:.8,a:4},robe:{hb:.034,hc:1,eb:.042,ec:1,sn:.4},rock:{eb:.042,ec:1},
  boxer:{hb:.046,hr:.8,hc:1,eb:.014,ec:1,sn:.3,s:.012},mma:{hb:.05,n:.016,sn:1,a:5},muay:{hb:.075,hr:1,hc:1,eb:.02,ec:1,sn:.3,s:.014},bball:{hb:.042,hr:.8,n:.016,sn:.3,s:.017,a:11},fshort:{hb:.034,er:.3,n:.01},leggings:{hb:.05,n:.012,sn:.6},
- jogger:{hb:.045,hr:.9,eb:.056,er:1,sn:.6,a:6},cargo:{hb:.04,n:.016,sn:1,a:7},jeans:{hb:.036,n:.014,sn:1,a:8},gihose:{hb:.045,hr:.5,n:.022,sn:.7},kapuze:{n:.02},schuhe:{a:20},faust:{a:21},stulpe:{a:22},bandage:{a:23},guertel:{a:9}};
+ jogger:{hb:.045,hr:.9,eb:.056,er:1,sn:.6,a:6},cargo:{hb:.04,n:.016,sn:1,a:7},jeans:{hb:.036,n:.014,sn:1,a:8},gihose:{hb:.045,hr:.5,n:.022,sn:.7},kapuze:{n:.02,a:12},schuhe:{a:20},faust:{a:21},stulpe:{a:22},bandage:{a:23},guertel:{a:9}};
 export const stoffName=P=>P.stoff;
 export function stoffMat(P,tex,su){const F=STOFF[P.stoff],L=LOOK[P.look]||{},phys=F.sh>0,m=new(phys?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:P.c,roughness:F.ro,envMapIntensity:['leder','glatt'].includes(P.stoff)?.7:P.ob?.34:.16,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
  if(phys){m.sheen=F.sh*2;m.sheenRoughness=.8;m.sheenColor=new T.Color(P.c).lerp(new T.Color(1,1,1),.25)}
@@ -88,6 +88,8 @@ float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(
   float kk=exp(-pow((t-kn)/.055,2.))*smoothstep(.1,.18,end);hh+=kk*sin(t*135.+5.*n3(vB*vec3(22.,9.,22.)))*(vo>.5?.0009:.002);
   float sa=smoothstep(.17,.04,end)*smoothstep(.02,.04,end)*step(uM.y*.6,t);hh+=sa*sin(end*190.+4.*n3(vB*19.))*.0017;
   hh+=(n3(vB*vec3(21.,13.,21.))-.5)*.004*smoothstep(.02,.07,top);}`}
+ // Kapuze: umgeschlagener Saum am Gesicht mit doppelter Naht
+ if(uA==12){float g_=vo*(1.-smoothstep(.0225,.0245,end));hh+=(smoothstep(.0245,.019,end)*.0022+smoothstep(.006,.0,end)*.0006)*vo;col*=1.+.05*g_;naht=max(naht,lin(end-.0235,.0011)*vo);faden=max(faden,(strich(end-.019,lg,.0006)+strich(end-.014,lg,.0006))*vo);}
  // Basketball-Shorts: seitliche Eingrifftaschen mit Riegel
  if(uA==11){vec2 p=vec2(abs(vB.x),uM.z-vB.y);float d=dot(p-vec2(.11,uH.x),normalize(vec2(1.,-.36))),in_=vo*step(uH.x,p.y)*smoothstep(uH.x+.15,uH.x+.13,p.y)*step(p.x,.19);naht=max(naht,lin(d,.0024)*in_);faden=max(faden,(strich(d+.006,p.y,.001)+strich(d+.012,p.y,.001))*in_);hh+=smoothstep(-.001,.002,d)*in_*.0014;col*=1.-.35*in_*smoothstep(.009,.0,d)*step(0.,d);}
  // Hoodie: Kordeln
