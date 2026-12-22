@@ -1,5 +1,5 @@
 // Start und Hauptschleife: lädt alles, update() je Takt, Bildgröße
-import{akro}from'./akro.js';import{wegHud,wegStep,wegStart,WEG}from'./weg.js';import{stile}from'./stil.js';import{loadClips}from'./figur.js';import{bau}from'./mensch.js';import{baukasten}from'./mensch.js';import*as ED from'./editor.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{halle}from'./halle.js';import{Wunden}from'./wunden.js';import{Boden}from'./wunden.js';import*as snd from'./ton.js';import{GR,R,S,cam,cv}from'./bild.js';import{camera}from'./kamera.js';import{bound,collide,hook,msg,stepF,strike}from'./kampf.js';import{$,G,W,cs}from'./kern.js';import{ai}from'./ki.js';import{meiner}from'./liga.js';import{MZ,mzBau,mzHud,mzLevel,mzStart,mzStep}from'./massaker.js';import{edit,fight,hud,liga,menu,roundEnd,training}from'./menue.js';import{inp,press,resetInput}from'./steuerung.js';import{A}from'./technik.js';import{drip,punkte,stepP}from'./teilchen.js';import{SH,showRun,stepShow,sw}from'./zeigen.js';import{bootFertig,bootFehler}from'./laden.js';import{optStart}from'./optionen.js';import{E,QS}from'./einst.js';
+import{messen}from'./messen.js';import{akro}from'./akro.js';import{wegHud,wegStep,wegStart,WEG}from'./weg.js';import{stile}from'./stil.js';import{loadClips}from'./figur.js';import{bau}from'./mensch.js';import{baukasten}from'./mensch.js';import*as ED from'./editor.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{halle}from'./halle.js';import{Wunden}from'./wunden.js';import{Boden}from'./wunden.js';import*as snd from'./ton.js';import{GR,R,S,cam,cv}from'./bild.js';import{camera}from'./kamera.js';import{bound,collide,hook,msg,stepF,strike}from'./kampf.js';import{$,G,W,cs}from'./kern.js';import{ai}from'./ki.js';import{meiner}from'./liga.js';import{MZ,mzBau,mzHud,mzLevel,mzStart,mzStep}from'./massaker.js';import{edit,fight,hud,liga,menu,roundEnd,training}from'./menue.js';import{inp,press,resetInput}from'./steuerung.js';import{A}from'./technik.js';import{drip,punkte,stepP}from'./teilchen.js';import{SH,showRun,stepShow,sw}from'./zeigen.js';import{bootFertig,bootFehler}from'./laden.js';import{optStart}from'./optionen.js';import{E,QS}from'./einst.js';
 function update(dt){if(G.mode=='pause')return;W.time+=dt;G.t+=dt;if(G.stop>0&&!E.stop&&G.mode!='ko'&&G.mode!='mzko')G.stop=0;if(G.stop>0){G.stop-=dt;camera(dt);return}const d=dt*G.slow;
  if(G.mode=='horde'||G.mode=='mzko'){if(W.weg){wegStep(d,dt);camera(dt);wegHud();return}mzStep(d,dt);camera(dt);mzHud();return}
  if(G.mode=='menu'){stepF(W.P1,W.P2,d);W.H.tick(W.time);if(W.P1.f.feder)W.P1.f.feder.tick(d);camera(dt);return}
@@ -22,7 +22,7 @@ function size(){
  return true
 }
 // versteckte FPS-Anzeige: Adresse mit #fps oder mit 3 Fingern tippen (an/aus, wird gemerkt)
-let FPS=null;const fpsAn=a=>{try{localStorage.setItem('fu-fps',a?1:0)}catch(_){}if(a&&!FPS){FPS=document.createElement('div');FPS.style.cssText='position:fixed;left:6px;top:6px;z-index:99;font:12px monospace;white-space:pre;color:#0f0;background:#0008;padding:2px 5px;pointer-events:none';document.body.appendChild(FPS)}else if(!a&&FPS){FPS.remove();FPS=null}};
+let FPS=null;const fpsAn=a=>{try{localStorage.setItem('fu-fps',a?1:0)}catch(_){}if(a&&!FPS){FPS=document.createElement('div');FPS.style.cssText='position:fixed;left:6px;top:6px;z-index:99;font:12px monospace;white-space:pre;color:#0f0;background:#0008;padding:2px 5px;pointer-events:auto';FPS.onclick=()=>messen(R,S,'v5');document.body.appendChild(FPS)}else if(!a&&FPS){FPS.remove();FPS=null}};
 addEventListener('load',()=>{let an=location.hash=='#fps';try{an=an||localStorage.getItem('fu-fps')=='1'}catch(_){}fpsAn(an)});addEventListener('touchstart',e=>{if(e.touches.length==3)fpsAn(!FPS)},{passive:true});
 // Auswahl, VS-Karte und Pause brauchen kein ständig neu gerendertes 3D-Bild.
 // Im übersichtlichen Hauptmenü reichen 30 Bilder/s, Kampf bleibt auf bis zu 60 Bilder/s.
@@ -45,18 +45,18 @@ function frame(t){
  try{
   if(!size()){resetFrame();return}
   const dt=lt?Math.min((t-lt)/1000,.05):0;
-  if(lt&&mode!=='menu'){
+  if(lt&&mode!=='menu'&&!window.MESS){
    sl+=Math.min(t-lt,100);if(++fc>=45){const a=sl/fc;
     // gegen mehrere Gegner: lieber etwas weicher als ruckelig
     const min=G.mode==='horde'&&a>22?.75:.85;
     if(a>22&&qual>min)qual=Math.max(min,qual*.94);
     else if(a<15.5&&qual<1)qual=Math.min(1,qual/.96);
-    if(FPS)FPS.textContent=Math.round(1000/a)+' fps · '+Math.round(qual*100)+'% · '+R.info.render.calls+' dc · v4\nRechnen '+(tu/fc).toFixed(1)+' ms · Zeichnen '+(tz/fc).toFixed(1)+' ms';tu=tz=0;fc=0;sl=0
+    if(FPS)FPS.textContent=Math.round(1000/a)+' fps · '+Math.round(qual*100)+'% · '+R.info.render.calls+' dc · v5 · hier tippen: messen\nRechnen '+(tu/fc).toFixed(1)+' ms · Zeichnen '+(tz/fc).toFixed(1)+' ms';tu=tz=0;fc=0;sl=0
    }
   }
   lt=t;lastDraw=t;
-  const uhr=()=>globalThis.performance?.now()??0,t0=uhr();for(let r=dt;r>1e-5;r-=1/60)update(Math.min(r,1/60));
-  const t1=uhr();GR.render(S,cam);tu+=t1-t0;tz+=uhr()-t1
+  const uhr=()=>globalThis.performance?.now()??0,t0=uhr();for(let r=window.MESS?0:dt;r>1e-5;r-=1/60)update(Math.min(r,1/60));
+  const t1=uhr();if(!window.MESS?.leer)GR.render(S,cam);tu+=t1-t0;tz+=uhr()-t1
  }catch(e){spielFehler(e)}
 }
 (async()=>{try{let n=0;const tick=p=>p.then(v=>{$('ld').firstChild.style.transform=`scaleX(${++n/5})`;return v});
