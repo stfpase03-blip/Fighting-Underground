@@ -26,7 +26,7 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
  // Raster: Spalten von der einen Gesichtskante hinten herum zur anderen.
  // Zeilen: unten der Kragen-Teil (fällt über Hals und Nacken bis auf den Pullover), oben der Kopf-Teil (Kinnhöhe bis Scheitel)
  const M=56,RH=16,RL=7,pb=.32,PHa=-.5,P=[],UV=[],BUV=[],JI=[],JW=[],T=[],SC=jw instanceof Uint8Array?255:jw instanceof Uint16Array?65535:1,
-  yE=N1[1]-.15,tsK=()=>0,
+  yE=N1[1]-.035,tsK=()=>0,
   // Luft zum Kopf: hinten/seitlich gut 2 cm, oben etwas weniger
   dkK=ph=>.02+.009*(1-sm(.5,1.2,ph));
  const kopfP=(m,ph)=>{const ts=tsK(ph),th=ts+(2*Math.PI-2*ts)*m/M,thw=th>Math.PI?th-2*Math.PI:th,hi=sm(.55,-.5,Math.cos(thw)),rr=rad(thw,ph)+.019+(dkK(ph)-.019)*hi,
@@ -45,8 +45,8 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
  for(let k=0;k<RL;k++){const t=1-k/RL,row=[]; // t=1 ganz unten
   const ts=0;
   for(let m=0;m<=M;m++){const th=ts+(2*Math.PI-2*ts)*m/M,thw=th>Math.PI?th-2*Math.PI:th,q=UNT[m],
-    y=q[1]+(yE-q[1])*t,r0=Math.hypot(q[0]-C[0],q[2]-C[2]),
-    hi=sm(.55,-.5,Math.cos(thw)),gap=mix(.011-.006*t,.03-.02*t,hi),rs=hr(thw,y)+gap,rb=Math.min(mix(.105,.138,hi),hr(thw,yE)-.008),
+    y=q[1]+(yE-.075*sm(-.1,-.85,Math.cos(thw))-q[1])*t,r0=Math.hypot(q[0]-C[0],q[2]-C[2]),
+    hi=sm(.55,-.5,Math.cos(thw)),gap=mix(.011-.006*t,.03-.02*t,hi),rs=hr(thw,y)+gap,rb=Math.min(mix(.085,.115,hi),hr(thw,yE)+.004),
     // Stoff-Dreieck: gerade Linie vom Hinterkopf zum Kragen, nie enger als die Haut
     rl=r0+(rb-r0)*t,rr=t>.99?rb:Math.max(rl,Math.min(rs,.15+.02*(1-t)));
    row.push([C[0]+Math.sin(thw)*rr,y,C[2]+Math.cos(thw)*rr])}
@@ -77,5 +77,5 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
  // Gesicht als glattes Oval ausschneiden
  let pt={p:new Float32Array(P),uv:new Float32Array(UV),aux:new Float32Array(P.length/3*2).fill(.3),buv:new Float32Array(BUV),ji:new ji.constructor(JI),jw:new jw.constructor(SC==1?JW:JW.map(Math.round)),t:new Uint32Array(T),jg:[]};
  const br=rad(Math.PI/2,0),a=br+.006,b=br*1.2,yc=C[1]-.012,yu=N1[1]-.006,F=new Float32Array(P.length/3);for(let i=0;i<F.length;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];F[i]=z<C[2]+.012?.1:y>yc?(Math.hypot(x/a,(y-yc)/(b*.7))-1)*.08:Math.max((Math.abs(x)/(a*(.05+.95*Math.pow(Math.min(1,Math.max(0,(y-yu)/(yc-.012-yu))),.72)))-1)*.08,(yu-y)*1.2)}
- pt=schneide(pt,[],F);glaette(pt.p,pt.t,8,.5);{const n=pt.p.length/3,R=rand(pt.t,n),d=abstand(pt.p,R,n,e=>pt.p[e[0]*3+1]>yE+.03&&Math.hypot(pt.p[e[0]*3]-pt.p[e[1]*3],pt.p[e[0]*3+1]-pt.p[e[1]*3+1],pt.p[e[0]*3+2]-pt.p[e[1]*3+2])>1e-5&&pt.p[e[0]*3+2]>C[2]&&Math.abs(pt.p[e[0]*3])+Math.abs(pt.p[e[1]*3])>1e-4);for(let i=0;i<n;i++)pt.aux[i*2+1]=Math.min(.3,d[i])}
- return pt}
+ pt=schneide(pt,[],F);glaette(pt.p,pt.t,8,.5);{const n=pt.p.length/3,R=rand(pt.t,n),d=abstand(pt.p,R,n,e=>pt.p[e[0]*3+1]>yE+.012&&Math.hypot(pt.p[e[0]*3]-pt.p[e[1]*3],pt.p[e[0]*3+1]-pt.p[e[1]*3+1],pt.p[e[0]*3+2]-pt.p[e[1]*3+2])>1e-5&&pt.p[e[0]*3+2]>C[2]&&Math.abs(pt.p[e[0]*3])+Math.abs(pt.p[e[1]*3])>1e-4);for(let i=0;i<n;i++)pt.aux[i*2+1]=Math.min(.3,d[i])}
+ pt.unten=yE;return pt}
