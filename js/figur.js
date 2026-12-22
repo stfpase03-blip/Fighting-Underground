@@ -120,13 +120,16 @@ export class Figur{
   const sk=o.skin||'ben',hs=/^mann[12]$/.test(sk)?'mann0':sk,[d,n,r,eye,brow,lash,hair,fab,fal]=await Promise.all([ctex(`a/${hs}_d.jpg`),ctex(`a/${hs}_n.jpg`,false),ctex(`a/${hs}_r.jpg`,false),ctex(`a/${o.eye}.png`),ctex(`a/${o.brow}.png`),ctex('a/lash.png'),o.hair&&parts.hair?(o.hairTex=='proc'?frisurTex():ctex(`a/${o.hairTex||'hair'}.png`)):null,ctex('a/stoff.png',false,true),ctex('a/falten.jpg',false,true)]);
   fab.repeat.set(12,6);fal.repeat.set(2.5,2);fal.rotation=Math.PI/2;
   f.tAll=parts.body.tAll;f.skin=skinMat({map:d,normalMap:n,roughnessMap:r,roughness:1,normalScale:new T.Vector2(1,1)});if(o.tone)f.skin.userData.u.uTone.value.set(...o.tone);if(/^mann[12]$/.test(sk)){const u=f.skin.userData.u;u.uBartK.value.set(sk=='mann1'?1:0,sk=='mann2'?1:0);bartFarbe(f,o.bartc??o.hairc)}mesh('body',f.skin);
-  function fell(key,B,farbe){const u=f.skin.userData.u,mt=new T.MeshStandardMaterial({roughness:.7,envMapIntensity:.4});mt.color=farbe;swell(mt,u);fellLook(mt,u);const g=mesh(key,mt,false,B).geometry;g.setAttribute('br',new T.BufferAttribute(B.br,3));g.setAttribute('bl',new T.BufferAttribute(B.bl,2))}
+  function fell(key,B,farbe,fc){const u=f.skin.userData.u,mt=new T.MeshStandardMaterial({roughness:.7,envMapIntensity:.4});mt.color=farbe;swell(mt,u);fellLook(mt,u,fc);const g=mesh(key,mt,false,B).geometry;g.setAttribute('br',new T.BufferAttribute(B.br,3));g.setAttribute('bl',new T.BufferAttribute(B.bl,2))}
   // Bart: Grenze am Kopf, beim Vollbart echte Haare darüber
   if(/^mann[12]$/.test(sk)&&f.ix.head!==undefined){const g=f.m.body.geometry,u=f.skin.userData.u;g.setAttribute('bartg',new T.BufferAttribute(bartGrenze(parts.body,f.J,f.ix),1));
    // Vollbart oder Stoppeln: einzelne Haare
    const hg=bartHaare(parts.body,g.attributes.normal,f.J,f.ix,sk=='mann2'),mt=new T.MeshStandardMaterial({roughness:.75,envMapIntensity:.35,vertexColors:true,side:T.DoubleSide});mt.color=u.uBartC.value;swell(mt,u);haarMat(mt,u);
    const bm2=new T.SkinnedMesh(hg,mt);bm2.frustumCulled=false;bm2.receiveShadow=true;bm2.bind(f.skel,new T.Matrix4());bm2.name='bart';f.root.add(bm2);f.m.bart=bm2}
   // kurze Kopfhaare (Buzz, Fade, Seiten) als Fell
+  // Vollbart: weiche, dichte Unterschicht füllt die Lücken zwischen den Haaren
+  if(sk=='mann2'&&f.m.bart){const g=f.m.body.geometry,w=g.attributes.bartg.array,uv=parts.body.uv,m=Float32Array.from(w,(v,i)=>.72*Math.min(1,Math.max(0,(v-.86)/.14))*Math.min(1,Math.max(0,(Math.hypot((uv[i*2]-.91)/.0156,(uv[i*2+1]-.4831)/.023)-1.15)/.5))),u=f.skin.userData.u;
+   fell('flaum',fellNetz(parts.body,g.attributes.normal,m,i=>.0042*m[i],()=>.5),u.uBartC.value,u.uBartC)}
   if(o.fell&&parts.body.scalp&&parts.body.jw)fell('kurz',fellNetz(parts.body,f.m.body.geometry.attributes.normal,parts.body.scalp,()=>o.fell,()=>.5),f.skin.userData.u.uHairC.value);if(parts.body.scalp)kopfhaut(f,parts.body,o.hairc);
   mesh('eyes',new T.MeshStandardMaterial({map:eye,roughness:.12,envMapIntensity:1.3}),false);
   const bm=mesh('brows',new T.MeshStandardMaterial({map:brow,color:o.hairc,transparent:true,opacity:1.35,vertexColors:o.hairTex=='proc',depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}),false);swell(bm.material,f.skin.userData.u);

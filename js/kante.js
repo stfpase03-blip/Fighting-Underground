@@ -9,14 +9,13 @@ export function rand(t,n){const E=new Map;for(let k=0;k<t.length;k+=3)for(let c=
 
 // Abstand jedes Punkts zu den Randkanten (Luftlinie), wahl(e) filtert Kanten
 export function abstand(P,R,n,wahl,Q){Q=Q||P;const d=new Float32Array(n).fill(9),S=[];for(const e of R)if(!wahl||wahl(e))S.push(e);if(!S.length)return d;
- // Gitter über die Kanten (schnell genug fürs Handy)
- const h=.03,M=new Map,key=(x,y,z)=>((x+512)*1024+(y+512))*1024+(z+512);
- for(let s=0;s<S.length;s++){const a=S[s][0],b=S[s][1];for(let c=0;c<=1;c+=.5){const x=Math.floor((Q[a*3]*(1-c)+Q[b*3]*c)/h),y=Math.floor((Q[a*3+1]*(1-c)+Q[b*3+1]*c)/h),z=Math.floor((Q[a*3+2]*(1-c)+Q[b*3+2]*c)/h),k=key(x,y,z);let L=M.get(k);if(!L)M.set(k,L=new Set);L.add(s)}}
- for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],cx=Math.floor(x/h),cy=Math.floor(y/h),cz=Math.floor(z/h);let m=9;
-  for(let r=1;r<=4;r++){for(let u=-r;u<=r;u++)for(let v=-r;v<=r;v++)for(let w=-r;w<=r;w++){if(r>1&&Math.max(Math.abs(u),Math.abs(v),Math.abs(w))<r)continue;const L=M.get(key(cx+u,cy+v,cz+w));if(!L)continue;
-    for(const s of L){const a=S[s][0]*3,b=S[s][1]*3,ex=Q[b]-Q[a],ey=Q[b+1]-Q[a+1],ez=Q[b+2]-Q[a+2],px=x-Q[a],py=y-Q[a+1],pz=z-Q[a+2],l=ex*ex+ey*ey+ez*ez,q=l>0?Math.max(0,Math.min(1,(px*ex+py*ey+pz*ez)/l)):0,dx=px-ex*q,dy=py-ey*q,dz=pz-ez*q,e=Math.sqrt(dx*dx+dy*dy+dz*dz);if(e<m)m=e}}
-   if(m<(r-1)*h)break}
-  d[i]=m}return d}
+ // alle Kanten prüfen, weit entfernte sofort überspringen (viel schneller als ein Gitter, fürs Handy)
+ const m2=S.length,A=new Float64Array(m2*11);
+ for(let s=0;s<m2;s++){const a=S[s][0]*3,b=S[s][1]*3,ax=Q[a],ay=Q[a+1],az=Q[a+2],ex=Q[b]-ax,ey=Q[b+1]-ay,ez=Q[b+2]-az,l=ex*ex+ey*ey+ez*ez;A.set([ax,ay,az,ex,ey,ez,l,ax+ex/2,ay+ey/2,az+ez/2,Math.sqrt(l)/2],s*11)}
+ for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];let m=.15;
+  for(let o=0;o<m2*11;o+=11){const cx=x-A[o+7],cy=y-A[o+8],cz=z-A[o+9],r=m+A[o+10];if(cx*cx+cy*cy+cz*cz>=r*r)continue;
+   const ex=A[o+3],ey=A[o+4],ez=A[o+5],px=x-A[o],py=y-A[o+1],pz=z-A[o+2],l=A[o+6],q=l>0?Math.max(0,Math.min(1,(px*ex+py*ey+pz*ez)/l)):0,dx=px-ex*q,dy=py-ey*q,dz=pz-ez*q,e=Math.sqrt(dx*dx+dy*dy+dz*dz);if(e<m)m=e}
+  d[i]=m<.15?m:9}return d}
 
 // Netz bei f>=0 abschneiden (neue Punkte genau auf der Linie f=0, Werte dazwischen gemischt)
 export function schneide(pt,src,f){const n=pt.p.length/3,A=arrs(pt,n),t=pt.t,ot=[],K=new Map;
