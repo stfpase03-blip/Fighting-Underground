@@ -67,7 +67,12 @@ float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(
   if(uA==7){ // Cargo: aufgesetzte Seitentaschen mit Klappe
    float sg=cs.y*sign(vB.x);vec2 q=vec2(cs.x*.095,vB.y-uM.y+.2);float d2=box(q,vec2(.07,.08),.008),kl=box(q-vec2(0.,.062),vec2(.074,.026),.006),o2=step(0.,sg);naht=max(naht,max(lin(d2,.0024),lin(kl,.0024))*o2);col*=1.+.14*bnd(min(d2,kl),0.)*o2;col*=1.-.35*o2*(smoothstep(.012,.0,min(d2,kl))*step(0.,min(d2,kl))+bnd(abs(vB.y-uM.y+.2-.032),.005)*bnd(d2,0.));faden=max(faden,(strich(d2+.005,lg,.0007)+strich(kl+.005,lg,.0007))*o2);hh+=(bnd(d2,0.)*.0018+bnd(kl,0.)*.0014)*o2;hh+=lin(q.x,.004)*bnd(d2,0.)*o2*-.0008;}
   if(uA==8){ // Jeans: getragen, heller an Oberschenkel, Knie und Po, dunkler an den Nähten
-   float ab=exp(-pow((vB.y-uM.y+.14)/.16,2.))*max(0.,rn.z)*.8+exp(-pow((vB.y-uM.y+.02)/.09,2.))*max(0.,-rn.z)*.55;float ff=n3(vB*vec3(30.,9.,30.))*.6+n3(vB*vec3(90.,30.,90.))*.4;col=mix(col,col*1.3+.012,clamp(ab*(.15+.9*ff),0.,.7));col*=.9+.2*ff;col=mix(col,col*.72,exp(-end*130.)*.5+exp(-abs(sd)*160.)*.35);}
+   float ab=exp(-pow((vB.y-uM.y+.14)/.16,2.))*max(0.,rn.z)*.8+exp(-pow((vB.y-uM.y+.02)/.09,2.))*max(0.,-rn.z)*.55;float ff=n3(vB*vec3(30.,9.,30.))*.6+n3(vB*vec3(90.,30.,90.))*.4;col=mix(col,col*1.3+.012,clamp(ab*(.15+.9*ff),0.,.7));col*=.9+.2*ff;col=mix(col,col*.72,exp(-end*130.)*.5+exp(-abs(sd)*160.)*.35);
+   // Köper: schräge Rippen und helle Schussfäden; Sitzfalten an der Hüfte, hellere Knie
+   float dg=(vB.x+vB.z)*.8+vB.y,fw=clamp(1.5-fwidth(dg)*1400.,0.,1.),tw=sin(dg*2100.),fk=step(.72,n3(vB*vec3(900.,260.,900.)))*clamp(1.6-length(fwidth(vB))*900.,0.,1.);
+   col*=1.+.13*tw*fw;col=mix(col,col*1.5+.03,fk*.45);hh+=tw*.00012*fw;
+   float ht=uM.y-vB.y,hx=abs(vB.x),wk=exp(-pow((ht+.035)/.05,2.))*smoothstep(.02,.06,hx)*smoothstep(.17,.1,hx)*vo,wl=smoothstep(.55,1.,sin((vB.y-hx*.45)*260.+2.*n3(vB*25.)));col=mix(col,col*1.35+.02,wk*wl*.6);
+   float kn_=exp(-pow((vB.y-uM.y*.53)/.07,2.))*max(0.,rn.z);col=mix(col,col*1.22+.012,kn_*ff*.8);}
  }
  // alle Hosen: Stoffmelierung, Doppelnähte außen und innen, Falten an Schritt, Knie und Saum
  ${P.ob?'':`if(uA<20&&uA!=9){float nk=smoothstep(uH.x,uH.x+.012,top);

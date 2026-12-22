@@ -1,3 +1,4 @@
+import{farbig}from'./farben.js';
 import{schoen}from'./gesicht.js';
 // Mensch: setzt aus dem Baukasten einen Kaempfer nach Wunsch zusammen (Koerper, Gesicht, Haut, Haare, Kleidung)
 import{Figur,pack}from'./figur.js';
@@ -178,7 +179,8 @@ function normals(P,t,key){const n=P.length/3,G=key||weld(P),m=Math.max(...G)+1,a
 function weld(P){const M=new Map,G=new Int32Array(P.length/3);for(let i=0;i<G.length;i++){const k=Math.round(P[i*3]*2e4)+','+Math.round(P[i*3+1]*2e4)+','+Math.round(P[i*3+2]*2e4);let g=M.get(k);if(g===undefined){g=M.size;M.set(k,g)}G[i]=g}return G}
 
 // Hoodie: Kapuze ist immer auf, Haare werden dann nicht gebaut (nichts sticht durch)
-export async function bau(d){const HOOD=!!(d.oben&&d.oben.t=='hoodie'),NH=d.haare&&!HOOD&&istNeu(d.haare),HS=d.haare&&!HOOD&&!NH?await haar(d.haare).catch(()=>null):null,B=await baukasten(),{I,A}=B,K=B.K,KB=B.B,v=punkte(B,d),NU=I.NU;
+export async function bau(d0){const d={...d0};for(const s of['unten','oben','haende','fuesse'])d[s]=farbig(d[s]);
+ const HOOD=!!(d.oben&&d.oben.t=='hoodie'),NH=d.haare&&!HOOD&&istNeu(d.haare),HS=d.haare&&!HOOD&&!NH?await haar(d.haare).catch(()=>null):null,B=await baukasten(),{I,A}=B,K=B.K,KB=B.B,v=punkte(B,d),NU=I.NU;
  // Kleidung waehlen
  // Bikini, Slip und Tanga gibt es nicht mehr: alte Spielstände bekommen Sport-BH bzw. Shorts
  const ALT={bikini:'bh',slip:d.sex=='f'?'mma':'boxer',tanga:d.sex=='f'?'mma':'boxer'};

@@ -34,10 +34,10 @@ export const SCHNITT={
  bball:{gb:.45,bein:.45,e1:.008,eb:.015,fl:.012,g:.2,hu:5,fa:.006,stoff:'popeline',look:'bball'},
  fshort:{bein:.09,e1:.0025,eb:.0025,fl:0,g:9,hu:1,fa:0,stoff:'popeline',look:'fshort'},
  leggings:{bein:1.0,e1:.0024,eb:.0024,fl:0,g:9,hu:1,fa:0,stoff:'popeline',look:'leggings'},
- jogger:{gerade:.8,bein:1.0,e1:.009,eb:.011,fl:-.004,g:.3,gb:.28,hu:3,fa:.008,bund:1,stau:1,stoff:'melange',look:'jogger'},
- cargo:{gerade:1.02,bein:1.0,e1:.009,eb:.015,fl:.002,g:.3,gb:.33,hu:3,fa:.008,stau:1,stoff:'twill',look:'cargo'},
- jeans:{gerade:.94,bein:1.02,e1:.005,eb:.006,fl:.006,g:.4,gb:.36,hu:2,fa:.006,stau:1,stoff:'denim',look:'jeans'},
- gihose:{bein:.93,e1:.011,eb:.016,fl:.022,g:.2,gb:.26,hu:4,fa:.009,stoff:'gi',look:'gihose'}};
+ jogger:{weit:1.1,bein:1.0,e1:.009,eb:.011,fl:-.004,g:.3,gb:.28,hu:3,fa:.008,bund:1,stau:1,stoff:'melange',look:'jogger'},
+ cargo:{weit:1.2,bein:1.0,e1:.009,eb:.015,fl:.002,g:.3,gb:.33,hu:3,fa:.008,stau:1,stoff:'twill',look:'cargo'},
+ jeans:{weit:1.07,bein:1.02,e1:.005,eb:.006,fl:.006,g:.4,gb:.36,hu:2,fa:.006,stau:1,stoff:'denim',look:'jeans'},
+ gihose:{weit:1.27,bein:.93,e1:.011,eb:.016,fl:.022,g:.2,gb:.26,hu:4,fa:.009,stoff:'gi',look:'gihose'}};
 export const neu=k=>!!SCHNITT[k];
 
 // Röhre: Tabelle Radius(Winkel, t). ort(x,y,z) -> [t, Winkel, Radius, Richtung]
@@ -71,7 +71,7 @@ export function werkstatt({v,S,bt,vi,buv,bji,bjw,J,ix,jig,CR,frau}){const N0=133
  const P=n=>J[ix[n]];return{v,S,bt,vi,buv,bji,bjw,J,ix,jig,CR,frau,aw,bw,hw,tw,ha,P,N0,extra:[],PY:P('pelvis')[1]}}
 
 export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,aw,bw,hw,N0}=W,FY=P('foot_l')[1];
- if(frau){const e=o.ob?.55:.6;for(const q of['e1','eb','ea'])if(o[q]>.004)o[q]=.003+(o[q]-.003)*e;if(o.g<5)o.g=o.ob?o.g*3.2:o.g*2;if(o.fa)o.fa*=.75;if(k=='stringer'){o.ax=-.07;o.tief=.13}if(o.aussen)o.aussen*=.88;if(o.innen)o.innen*=.84;if(o.tief)o.tief*=1.02}
+ if(frau){const e=o.ob?.55:.6;for(const q of['e1','eb','ea'])if(o[q]>.004)o[q]=.003+(o[q]-.003)*e;if(o.g<5)o.g=o.ob?o.g*3.2:o.g*2;if(o.fa)o.fa*=.75;if(o.weit)o.weit=1+(o.weit-1)*.45;if(k=='stringer'){o.ax=-.07;o.tief=.13}if(o.aussen)o.aussen*=.88;if(o.innen)o.innen*=.84;if(o.tief)o.tief*=1.02}
  const Sch=[P('upperarm_l'),P('upperarm_r')],Ell=[P('lowerarm_l'),P('lowerarm_r')],Ha=[P('hand_l'),P('hand_r')],L1=Math.hypot(...Sch[0].map((x,i)=>x-Ell[0][i])),L2=Math.hypot(...Ell[0].map((x,i)=>x-Ha[0][i])),LA=L1+L2;
  const HN=P('neck_01'),BR=P('spine_03'),SX=Math.abs(Sch[0][0]),sx=SX/.168,yS=Sch[0][1];
  // Wirbelsäule: Mitte je Höhe
@@ -152,8 +152,8 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
    if(kb>0){const e1=mix(o.e1,.0026,sm(.075,.02,fo));let R=mix(T.rumpf.r(y,O[1]),T.rumpf.mittelR(y,O[1]),sm(.08,.02,fo))+e1+falte(O[1],y,11,o.fa*.5*sm(.05,.16,fo))+(o.look=='jeans'||o.look=='cargo'?0:.0015*Math.sin(O[1]*46+weich(O[1]*5,1)*2)*sm(.05,.03,fo)*(o.fa?1:0));// Hüfte und Po: nur wenig abstehen, sonst Stufe unter dem Po und Fenster im Schritt
     const e=Math.min(Math.max(R-O[2],.0022),e1+.003+.04*sm(CR+.12,CR+.2,y))*kb*(1-unten);for(let i=0;i<3;i++)d[i]+=O[3][i]*e}
    if(kb<1){const s=x>0?0:1,B=oBein[s](x,y,z),Tb=T.bein[s],u=(CR-y)/(CR-FY),un=sm(CR,yBein,y);let R=Tb.r(y,B[1]);if(o.g<5)R=mix(R,Tb.mittel(y),.3*sm(CR-.05,CR-.2,y));R=Math.max(Tb.r(y,B[1])+o.eb*.6,R+o.eb+o.fl*un);
-     // gerader Schnitt: unter dem Knie nicht an die Wade schmiegen
-     if(o.gerade){const K=P('calf_l')[1],m=Tb.mittel(K)*mix(1,o.gerade,sm(K,FY+.1,y))+o.eb;R=Math.max(R,mix(R,m,sm(K+.14,K-.02,y)))}
+     // Schnitt: ab dem Oberschenkel fällt der Stoff gerade bis zum Saum (weit = Beinöffnung im Verhältnis zum Knie), nie enger als das Bein
+     if(o.weit){const yT=CR-.07,K=P('calf_l')[1];if(y<yT){const u=Math.min(1,(yT-y)/(yT-yBein)),saum=Tb.mittel(K)*o.weit;R=Math.max(R,mix(Tb.r(yT,B[1])+o.eb*.5,saum,Math.min(1,u*1.25)))}}
      R+=falte(B[1],y,o.stau?6:7,o.fa*sm(CR+.02,mix(CR,yBein,.8),y)*(o.stau?.55:1));
      // Stoff staucht sich in der Kniekehle und über dem Schuh
      if(o.stau){const K=P('calf_l')[1],q=.8*Math.exp(-(((y-K)/.06)**2))*(.6-.4*Math.cos(B[1]))+1.15*sm(FY+.2,FY+.06,y)*sm(o.bund?.05:.0,o.bund?.09:.03,fe);R+=o.fa*.75*q*(1+Math.sin(y*105+B[1]*1.1+2.4*weich(B[1]*1.6,y*14)))}
@@ -166,7 +166,7 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
    // Schritt hängt bei weiten Hosen tiefer
    if(o.g<5){const e=Math.exp(-((x/.05)**2)-(((y-CR)/.05)**2))*(.3*o.eb+.004);d[1]-=e}
    // Oberschenkel und Hüfte: Stoff bleibt nah am Körper (sonst plustert er sich auf), erst ab dem Knie darf er weiter fallen
-   if(o.g<5){const K=P('calf_l')[1],l=Math.hypot(...d),cap=mix(Math.min(o.e1,o.eb)*.45+.0025+o.fl*.8*sm(CR-.04,yBein,y),.022,sm(K+.13,K-.06,y));if(l>cap){const q=mix(cap,l,.12)/l;for(let i=0;i<3;i++)d[i]*=q}}}
+   if(o.g<5){const K=P('calf_l')[1],l=Math.hypot(...d),cap=mix(Math.min(o.e1,o.eb)*.45+.0025+o.fl*.8*sm(CR-.04,yBein,y),o.weit?.042:.02,sm(CR-.07,K+.03,y));if(l>cap){const q=mix(cap,l,.12)/l;for(let i=0;i<3;i++)d[i]*=q}}}
   return d};
  for(const R of[T.rumpf,...(T.arm||[]),...(T.bein||[])])if(R)R.mittelR=function(t,w){let s=0,c=0;for(let i=-2;i<=2;i++){const g=1-Math.abs(i)/3,u=Math.min(this.n-1,Math.max(0,Math.round((t-this.t0)/this.st))),a=((Math.round(w/TAU*NA)+i)%NA+NA)%NA;s+=this.roh[u*NA+a]*g;c+=g}return Math.min(s/c+.002,this.r(t,w))};
  // ---- Netz: Dreiecke in der Nähe der bedeckten Fläche, lange Kanten teilen ----
