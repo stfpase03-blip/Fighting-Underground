@@ -14,19 +14,19 @@ const weich=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2
 // e0 Luft an Schulter, e1 Luft am Rumpf, g wie schnell der Stoff nach innen darf (klein = fällt gerade), hu wie weit er Mulden überspannt,
 // ea/ga Luft und Weite am Ärmel, fa Falten (m), hals Form der Halskante
 export const SCHNITT={
- tank:{ob:1,saum:-.045,arm:0,e0:.0035,e1:.005,g:.3,hu:4,fa:.0055,hals:'rund',tief:.115,innen:.082,aussen:.128,ax:-.02,stoff:'jersey',look:'tank'},
- stringer:{ob:1,saum:-.06,arm:0,e0:.003,e1:.011,g:.12,hu:5,fa:.006,hals:'rund',tief:.165,innen:.088,aussen:.118,ax:-.15,stoff:'jersey',look:'tank'},
- shirt:{ob:1,saum:-.07,arm:.33,e0:.005,e1:.009,g:.2,hu:5,ea:.006,ga:1.06,fa:.0095,hals:'ring',h:0,stoff:'jersey',look:'shirt'},
- langarm:{ob:1,saum:-.05,arm:.955,e0:.004,e1:.006,g:.28,hu:4,ea:.0045,ga:1.02,fa:.0065,hals:'ring',h:0,stoff:'jersey',look:'langarm'},
- crop:{ob:1,saum:.125,arm:.3,e0:.004,e1:.01,g:.12,hu:6,ea:.006,ga:1.08,fa:.0025,hals:'ring',h:0,stoff:'jersey',look:'shirt'},
+ tank:{ob:1,saum:-.045,arm:0,e0:.0035,e1:.012,g:.13,hu:4,fa:.0055,hals:'rund',tief:.115,innen:.082,aussen:.128,ax:-.02,stoff:'jersey',look:'tank'},
+ stringer:{ob:1,saum:-.06,arm:0,e0:.003,e1:.015,g:.09,hu:5,fa:.006,hals:'rund',tief:.165,innen:.088,aussen:.118,ax:-.15,stoff:'jersey',look:'tank'},
+ shirt:{ob:1,saum:-.07,arm:.33,e0:.0065,e1:.018,g:.09,hu:5,ea:.012,ga:1.15,fa:.0095,hals:'ring',h:0,stoff:'jersey',look:'shirt'},
+ langarm:{ob:1,saum:-.05,arm:.955,e0:.0055,e1:.013,g:.14,hu:4,ea:.009,ga:1.09,fa:.0065,hals:'ring',h:0,stoff:'jersey',look:'langarm'},
+ crop:{ob:1,saum:.125,arm:.3,e0:.004,e1:.017,g:.07,hu:6,ea:.011,ga:1.14,fa:.0025,hals:'ring',h:0,stoff:'jersey',look:'shirt'},
  bh:{ob:1,saum:null,arm:0,e0:.0022,e1:.0026,g:9,hu:3,fa:0,hals:'rund',tief:.125,innen:.07,aussen:.112,ax:-.03,stoff:'popeline',look:'bh'},
- hoodie:{ob:1,saum:-.075,arm:.965,e0:.008,e1:.015,g:.12,hu:6,ea:.01,ga:1.1,fa:.012,hals:'ring',h:.012,bund:1,stoff:'fleece',look:'hoodie'},
- tjacke:{ob:1,saum:-.065,arm:.955,e0:.007,e1:.011,g:.17,hu:5,ea:.008,ga:1.07,fa:.006,hals:'steh',h:.042,bund:1,stoff:'popeline',look:'tjacke'},
- tjacke_o:{ob:1,saum:-.065,arm:.955,e0:.007,e1:.013,g:.15,hu:5,ea:.008,ga:1.07,fa:.006,hals:'steh',h:.042,offen:1,bund:1,stoff:'popeline',look:'tjacke'},
- leder:{ob:1,saum:-.04,arm:.955,e0:.008,e1:.012,g:.2,hu:5,ea:.008,ga:1.05,fa:.0045,hals:'steh',h:.034,stoff:'leder',look:'leder'},
+ hoodie:{ob:1,saum:-.075,arm:.965,e0:.01,e1:.024,g:.09,hu:6,ea:.016,ga:1.18,fa:.012,hals:'ring',h:.012,bund:1,stoff:'fleece',look:'hoodie'},
+ tjacke:{ob:1,saum:-.065,arm:.955,e0:.007,e1:.019,g:.12,hu:5,ea:.013,ga:1.14,fa:.006,hals:'steh',h:.042,bund:1,stoff:'popeline',look:'tjacke'},
+ tjacke_o:{ob:1,saum:-.065,arm:.955,e0:.007,e1:.022,g:.1,hu:5,ea:.013,ga:1.14,fa:.006,hals:'steh',h:.042,offen:1,bund:1,stoff:'popeline',look:'tjacke'},
+ leder:{ob:1,saum:-.04,arm:.955,e0:.008,e1:.018,g:.14,hu:5,ea:.012,ga:1.1,fa:.0045,hals:'steh',h:.034,stoff:'leder',look:'leder'},
  weste:{ob:1,saum:-.035,arm:0,e0:.009,e1:.015,g:.13,hu:6,fa:.0025,hals:'steh',h:.02,innen:0,aussen:.165,ax:-.035,offen:1,stoff:'leder',look:'weste'},
- gijacke:{ob:1,saum:-.115,arm:.86,e0:.007,e1:.011,g:.3,hu:4,ea:.011,ga:1.22,fa:.005,hals:'v',vt:.13,gurt:1,stoff:'gi',look:'gi'},
- robe:{ob:1,saum:-.02,arm:.9,e0:.008,e1:.012,g:.3,hu:4,ea:.012,ga:1.25,fa:.006,hals:'v',vt:.13,gurt:1,rock:1,stoff:'satin',look:'robe'},
+ gijacke:{ob:1,saum:-.115,arm:.86,e0:.007,e1:.018,g:.2,hu:4,ea:.015,ga:1.28,fa:.005,hals:'v',vt:.13,gurt:1,stoff:'gi',look:'gi'},
+ robe:{ob:1,saum:-.02,arm:.9,e0:.008,e1:.019,g:.2,hu:4,ea:.016,ga:1.3,fa:.006,hals:'v',vt:.13,gurt:1,rock:1,stoff:'satin',look:'robe'},
  // Hosen: bein = Länge (Anteil Schritt -> Knöchel), e1 Luft an Hüfte, eb Luft am Bein, fl zusätzliche Weite am Saum, g wie oben
  boxer:{gb:.5,bein:.23,e1:.007,eb:.012,fl:.009,g:.35,hu:3,fa:.005,stoff:'satin',look:'boxer'},
  mma:{gb:.55,bein:.29,e1:.006,eb:.008,fl:.003,g:.35,hu:3,fa:.003,stoff:'twill',look:'mma'},
@@ -58,7 +58,7 @@ class Rohr{
   // Mulden überspannen (Sehne zwischen Nachbarn)
   for(let r=0;r<2;r++)for(let h=1;h<=(o.hu||0);h++){const c=Math.cos(TAU/NA*h);T.set(R);for(let j=0;j<n;j++)for(let a=0;a<NA;a++){const p=T[j*NA+(a+h)%NA],q=T[j*NA+(a+NA-h)%NA],s=2*p*q*c/(p+q);if(s>R[j*NA+a])R[j*NA+a]=s}}
   // Fallen: von oben (großes t bei ab=1) nach unten höchstens g je Meter nach innen
-  if(o.g<5){const ab=o.ab;for(let s=1;s<n;s++){const j=ab?n-1-s:s,v=ab?j+1:j-1;if(o.von!=null&&(ab?this.t0+j*this.st>o.von:this.t0+j*this.st<o.von))continue;for(let a=0;a<NA;a++){const m=Math.max(R[v*NA+a],R[v*NA+(a+1)%NA]*.995,R[v*NA+(a+NA-1)%NA]*.995)-(o.g*(o.hinten&&a>NA*.25&&a<NA*.75?o.hinten:1))*this.st;if(m>R[j*NA+a])R[j*NA+a]=m}}}
+  if(o.g<5){const ab=o.ab;for(let s=1;s<n;s++){const j=ab?n-1-s:s,v=ab?j+1:j-1;if(o.von!=null&&(ab?this.t0+j*this.st>o.von:this.t0+j*this.st<o.von))continue;for(let a=0;a<NA;a++){const nb=o.nb||.995,m=Math.max(R[v*NA+a],R[v*NA+(a+1)%NA]*nb,R[v*NA+(a+NA-1)%NA]*nb)-(o.g*(o.hinten&&a>NA*.25&&a<NA*.75?o.hinten:1))*this.st;if(m>R[j*NA+a])R[j*NA+a]=m}}}
   gl(o.g<5?14:3,this.weich)}
  r(t,w){const u=Math.min(this.n-1.001,Math.max(0,(t-this.t0)/this.st)),j=Math.floor(u),f=u-j,q=((w/TAU*NA)%NA+NA)%NA,a=Math.floor(q)%NA,e=q-Math.floor(q),b=(a+1)%NA,R=this.R;return mix(mix(R[j*NA+a],R[j*NA+b],e),mix(R[(j+1)*NA+a],R[(j+1)*NA+b],e),f)}
  mittel(t){let s=0;for(let a=0;a<NA;a++)s+=this.r(t,a/NA*TAU);return s/NA}}
@@ -71,7 +71,7 @@ export function werkstatt({v,S,bt,vi,buv,bji,bjw,J,ix,jig,CR,frau}){const N0=133
  const P=n=>J[ix[n]];return{v,S,bt,vi,buv,bji,bjw,J,ix,jig,CR,frau,aw,bw,hw,tw,ha,P,N0,extra:[],PY:P('pelvis')[1]}}
 
 export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,aw,bw,hw,N0}=W,FY=P('foot_l')[1];
- if(frau){const e=o.ob?.55:.6;for(const q of['e1','eb','ea'])if(o[q]>.004)o[q]=.003+(o[q]-.003)*e;if(o.g<5)o.g=o.ob?o.g*3.2:o.g*2;if(o.fa)o.fa*=.75;if(o.weit)o.weit=1+(o.weit-1)*.45;if(k=='stringer'){o.ax=-.07;o.tief=.13}if(o.aussen)o.aussen*=.88;if(o.innen)o.innen*=.84;if(o.tief)o.tief*=1.02}
+ if(frau){const eng=k=='bh',schmal=k=='tank'||k=='stringer',e=!o.ob?.6:eng?.55:schmal?.6:.68;for(const q of['e1','eb','ea'])if(o[q]>.004)o[q]=.003+(o[q]-.003)*e;if(o.g<5)o.g*=!o.ob?2:schmal?2.8:2.3;if(o.fa)o.fa*=.75;if(o.weit)o.weit=1+(o.weit-1)*.45;if(k=='stringer'){o.ax=-.07;o.tief=.13}if(o.aussen)o.aussen*=.88;if(o.innen)o.innen*=.84;if(o.tief)o.tief*=1.02}
  const Sch=[P('upperarm_l'),P('upperarm_r')],Ell=[P('lowerarm_l'),P('lowerarm_r')],Ha=[P('hand_l'),P('hand_r')],L1=Math.hypot(...Sch[0].map((x,i)=>x-Ell[0][i])),L2=Math.hypot(...Ell[0].map((x,i)=>x-Ha[0][i])),LA=L1+L2;
  const HN=P('neck_01'),BR=P('spine_03'),SX=Math.abs(Sch[0][0]),sx=SX/.168,yS=Sch[0][1];
  // Wirbelsäule: Mitte je Höhe
@@ -117,7 +117,7 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
  if(o.ob||1){const t0=Math.min(CR-.06,ySaum-.03||9),T1=HN[1]-.02,R=T.rumpf=new Rohr(rumpf,o.ob?t0:CR-.08,o.ob?T1:bundY+.03);
   for(let i=0;i<nT;i++){const a=vi[bt[i*3]],b=vi[bt[i*3+1]],c=vi[bt[i*3+2]];if(a>=N0||b>=N0||c>=N0)continue;if(aw[0][a]+aw[1][a]+aw[0][b]+aw[1][b]+aw[0][c]+aw[1][c]>.6)continue;const y=S[a*3+1];if(y<R.t0-.04||y>T1+.04)continue;R.dreieck(pt3(a),pt3(b),pt3(c))}
   if(o.ob)for(const e of W.extra)for(let i=0;i<e.length;i+=3)if(e[i+1]>ySaum-.02)R.punkt(e[i],e[i+1],e[i+2]);
-  R.fertig({hu:o.hu,g:o.g,hinten:o.ob?(o.gurt?3.4:2.4):1,ab:1,von:o.ob?BR[1]+.09:PY+.02})}
+  R.fertig({hu:o.hu,g:o.g,hinten:o.ob?(o.gurt?6:5.5):1,ab:1,von:o.ob?BR[1]+.09:PY+.02,nb:o.ob?.97:.995})}
  if(o.arm)T.arm=[0,1].map(s=>{const R=new Rohr(oArm[s],-.02,LA+.03);for(let i=0;i<nT;i++){const a=vi[bt[i*3]],b=vi[bt[i*3+1]],c=vi[bt[i*3+2]];if(a>=N0||b>=N0||c>=N0||aw[s][a]<.5||aw[s][b]<.5||aw[s][c]<.5||W.ha[a]>.9)continue;R.dreieck(pt3(a),pt3(b),pt3(c))}if(W.hand&&o.arm>.8)for(let i=0;i<W.hand.length;i+=3)if((W.hand[i]>0?0:1)==s)R.punkt(W.hand[i],W.hand[i+1],W.hand[i+2]);R.fertig({hu:3,g:9});return R});
  if(!o.ob)T.bein=[0,1].map(s=>{const R=new Rohr(oBein[s],Math.min(yBein-.03,CR-.1),CR+.05);for(let i=0;i<nT;i++){const a=vi[bt[i*3]],b=vi[bt[i*3+1]],c=vi[bt[i*3+2]];if(a>=N0||b>=N0||c>=N0)continue;const y=S[a*3+1];if(y>CR+.09||y<R.t0-.05||(S[a*3]+S[b*3]+S[c*3]>0?0:1)!=s||aw[0][a]+aw[1][a]>.3)continue;R.dreieck(pt3(a),pt3(b),pt3(c))}
   for(const e of W.extra)for(let i=0;i<e.length;i+=3)if((e[i]>0?0:1)==s&&e[i+1]<CR)R.punkt(e[i],e[i+1],e[i+2]);R.fertig({hu:Math.min(3,o.hu),g:o.gb||.4,ab:1});return R});
@@ -133,7 +133,7 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
  const ziel=(x,y,z,n,a0,a1,l0,l1,fo,fe)=>{const d=[0,0,0],a=Math.max(a0,a1),s=a0>a1?0:1;let w=0;
   if(o.ob){
    const yo=yS-.05,wt=(1-sm(yo-.07,yo+.05,y))*(1-sm(.12,.5,a)),O=rumpf(x,y,z);
-   if(wt>0){const taper=o.gurt?1:1;let R=T.rumpf.r(y,O[1])+o.e1+falte(O[1],y,9,o.fa*sm(BR[1]+.03,ySaum+.05,y));
+   if(wt>0){const taper=o.gurt?1:1;let R=T.rumpf.r(y,O[1])+o.e1*(1-.65*sm(BR[1]-.06,ySaum+.03,y))+falte(O[1],y,9,o.fa*sm(BR[1]+.03,ySaum+.05,y));
     // Bündchen am Saum zieht den Stoff zusammen, darüber bauscht er etwas
     if(o.bund){const b=fe<.2?fe:.2,e=1-sm(.045,.085,b);R=mix(R+.006*sm(.05,.09,b)*(1-sm(.1,.18,b)),T.rumpf.roh?Math.max(T.rumpf.mittelR(y,O[1])+.005,O[2]+.004):R,e*.85)}
     // Gürtel schnürt die Jacke
