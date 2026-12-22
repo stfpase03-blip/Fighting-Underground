@@ -1,6 +1,6 @@
 // Kampfplatz: leere Fabrikhalle bei Nacht
 import * as T from '../lib/three.module.js';
-import{tex}from'./figur.js';import{RoomEnvironment}from'../lib/RoomEnvironment.js';import{BAU}from'./arena.js';
+import{tex}from'./figur.js';import{RoomEnvironment}from'../lib/RoomEnvironment.js';import{BAU}from'./arena.js';import{kulisse}from'./kulisse.js';
 export async function halle(S0,R){
  // Keller als eigene Gruppe (die anderen Arenen kommen aus js/arena.js); S = Gruppe, S0 = Szene
  const S=new T.Group();S0.add(S);
@@ -8,7 +8,7 @@ export async function halle(S0,R){
  const KB={bg:new T.Color(0x0a0c10),fog:[0x10141b,9,24]};
  for(const t of[bd,bn,br])t.repeat.set(6,4);for(const t of[wd,wn])t.repeat.set(10,2.7);
  const box=(w,h,d,m,x,y,z,ry=0)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.y=ry;b.receiveShadow=true;S.add(b);return b};
- const fl=new T.Mesh(new T.PlaneGeometry(26,17).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:bd,normalMap:bn,roughnessMap:br,roughness:1,color:0xd8d2c8,normalScale:new T.Vector2(.7,.7)}));fl.position.z=1.2;fl.receiveShadow=true;S.add(fl);
+ const fl=new T.Mesh(new T.PlaneGeometry(26,17).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:bd,normalMap:bn,roughnessMap:br,roughness:1,color:0xd8d2c8,normalScale:new T.Vector2(.7,.7)}));fl.position.z=1.2;fl.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=max(roughnessFactor,.3);')};fl.receiveShadow=true;S.add(fl);
  const wm=new T.MeshStandardMaterial({map:wd,normalMap:wn,roughness:.95,color:0xe6e0e4}),wall=new T.Mesh(new T.PlaneGeometry(26,7),wm);wall.position.set(0,3.5,-5.2);wall.receiveShadow=true;S.add(wall);
  const iron=new T.MeshStandardMaterial({color:0x2a2d31,roughness:.55,metalness:.75}),rust=new T.MeshStandardMaterial({color:0x4a2c1c,roughness:.85,metalness:.3}),wood=new T.MeshStandardMaterial({color:0x4b3a29,roughness:.9});
  // Stahltraeger, Rolltor, Fenster mit Mondlicht
@@ -35,10 +35,11 @@ export async function halle(S0,R){
  zusammen(S);
  const pm=new T.PMREMGenerator(R);const envK=pm.fromScene(E,.03).texture;E.dispose();
  // Keller bleibt, ansonsten nur die gewählte Arena im Speicher (große Texturen schonen iOS).
- const A={keller:{g:S,bg:KB.bg,fog:KB.fog,env:.16,key:{c:0xffd6a4,i:120,p:[1.2,5.2,2.9]},dust:true,envT:envK}};let envH=null;
+ const kk=kulisse('keller',S);
+ const A={keller:{tick:kk,g:S,bg:KB.bg,fog:KB.fog,env:.16,key:{c:0xffd6a4,i:120,p:[1.2,5.2,2.9]},dust:true,envT:envK}};let envH=null;
  const freigeben=a=>{const gs=new Set(),ms=new Set(),ts=new Set();a.g.traverse(o=>{if(o.geometry)gs.add(o.geometry);for(const m of(o.material?(Array.isArray(o.material)?o.material:[o.material]):[])){ms.add(m);for(const v of Object.values(m))if(v?.isTexture)ts.add(v)}});if(a.bg?.isTexture)ts.add(a.bg);a.g.removeFromParent();for(const t of ts)t.dispose();for(const m of ms)m.dispose();for(const g of gs)g.dispose()};
  const H={dust,key,pt,name:'keller',tick(t){dust.rotation.y=Math.sin(t*.05)*.12;dust.position.y=Math.sin(t*.13)*.14;const a=A[H.name];if(a&&a.tick)a.tick(t)},
-  arena(n){if(n!=='keller'&&!Object.hasOwn(BAU,n))n='keller';if(!A[n]){A[n]=BAU[n]();S0.add(A[n].g);if(A[n].env>.3){if(!envH){const E2=new RoomEnvironment();envH=pm.fromScene(E2,.04).texture;E2.dispose()}A[n].envT=envH}else A[n].envT=envK}
+  arena(n){if(n!=='keller'&&!Object.hasOwn(BAU,n))n='keller';if(!A[n]){const a=A[n]=BAU[n](),k=kulisse(n,a.g),t0=a.tick;if(k)a.tick=t0?t=>{t0(t);k(t)}:k;S0.add(a.g);if(A[n].env>.3){if(!envH){const E2=new RoomEnvironment();envH=pm.fromScene(E2,.04).texture;E2.dispose()}A[n].envT=envH}else A[n].envT=envK}
    for(const k in A)A[k].g.visible=k==n;const a=A[n];S0.background=a.bg instanceof T.Texture?a.bg:new T.Color(a.bg);S0.fog=a.fog.length==2?new T.FogExp2(...a.fog):new T.Fog(...a.fog);S0.environment=a.envT;S0.environmentIntensity=a.env;
    key.color.setHex(a.key.c);key.userData.c=a.key.c;key.intensity=a.key.i;key.position.set(...a.key.p);key.distance=a.key.d||14;dust.userData.an=a.dust;dust.visible=a.dust&&dust.userData.fx!==false;H.name=n;for(const k of Object.keys(A))if(k!=='keller'&&k!==n){freigeben(A[k]);delete A[k]}return n}};
  H.arena('keller');return H}

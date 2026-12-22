@@ -65,6 +65,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - [x] Schnitte und Farben (Wunsch des Nutzers): schneider.js: lange weite Hosen haben weit (Beinöffnung im Verhältnis zum Knie), Stoff fällt ab Oberschenkel gerade (nicht hauteng, oben nicht aufplustern); Frauen schmaler. Jeans mit Köper, hellen Fäden, Sitzfalten (stoffe.js). js/farben.js: je Kleidungsstück nur passende Farben (kein freier Farbwähler bei Kleidung), bau() ersetzt andere Farben durch die nächste passende
 - [x] Oberteile locker (Wunsch des Nutzers, ersetzt "Frauen eng"): mehr Luft an Rumpf und Ärmeln (SCHNITT), Frauen etwas schmaler als Männer; nur Sport-BH, Leggings, Boxershorts der Frau eng. Beim Fallen nimmt der Stoff die Seitenbreite nicht mehr in den Rücken mit (nb .97 in Rohr.fertig)
 - [x] Karriere umgebaut (Wunsch des Nutzers, ersetzt alle Freischaltungen): XP kauft Upgrades (js/upgrades.js, Fenster im Menü unten und in der Story; Preis 50+35 je Stufe, gelten in Liga/Story/Turnier), Geld kauft Kleidung (im Editor) und Waffen (Massaker-Auswahl, zweimal tippen); Preise WAREN in karriere.js, Gekauftes in 'fu-frei' (beide Slots). Geld/XP auch in Liga und Massaker. Tattoos alle frei. Gratis: Boxershorts, MMA-Shorts, Tanktop, T-Shirt, Sport-BH, Bandagen, Fäuste; getragene Teile alter Spielstände bleiben
+- [x] Arenen einheitlich (Wunsch des Nutzers): js/kulisse.js gibt jeder Arena Kampfkreis, Logo (Graffiti/Banner) und Feuertonnen; alle Orte Abend/Nacht mit warmem Hauptlicht (Wiese = Lichtung in der Dämmerung, U-Bahn dunkel und schmutzig, Dach und Bar gedämpft). Bodendecals: renderOrder < 0, y < .003 (Blut liegt darüber)
 - Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff)
 
 ## Spar-Regeln (verbindlich für alle Sessions)
@@ -108,6 +109,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
   - js/steuerung.js: Steuerkreuz, Knöpfe, Tastatur
 - js/halle.js: Kampfplatz Keller und Licht, H.arena() wechselt die Arena
 - js/arena.js: Arenen Rooftop-Gym, Bar, Wiese, U-Bahn (je Gruppe + Licht/Nebel/Himmel)
+- js/kulisse.js: was alle Arenen verbindet (Kampfkreis, Logo, Feuertonnen)
 - js/waffen.js: Waffen (WAFFEN: Schaden, Reichweite, Schnitt, Blut) und Modelle in der Faust
 - js/stil.js: Kampfstil je Waffe (STIL, FAUST, stile(), wahlStil(), bahnAt())
 - js/grafik.js: Comic-Look (Bild in Zwischenspeicher, Umrisse aus Tiefe, Farbstufen), Wahl in localStorage 'bf3d-grafik'

@@ -71,7 +71,7 @@ function teile(g){const add=(m,x,y,z,sh=true)=>{m.position.set(x,y,z);m.castShad
  const boden=(w,d,m,z=0,y=0)=>{const f=new T.Mesh(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),m);f.position.set(0,y,z);f.receiveShadow=true;g.add(f);return f};return{box,zyl,boden,add}}
 const bx=(w,h,d,s,m)=>{const g=new T.BoxGeometry(w,h,d);if(s)wuv(g,s);return m?{g,m}:g};
 // Leuchtschrift (Neon) als Bild mit Schein
-function neon(text,farbe,w=2,h=.7){const t=mal(512,180,(g,W,H)=>{g.font='bold 120px Teko, Arial Narrow, sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor=farbe;g.shadowBlur=30;g.fillStyle=farbe;for(let i=0;i<3;i++)g.fillText(text,W/2,H/2+6);g.shadowBlur=0;g.fillStyle='#fff';g.globalAlpha=.85;g.fillText(text,W/2,H/2+6)});
+function neon(text,farbe,w=2,h=.7){const t=mal(512,180,(g,W,H)=>{g.font='bold 120px Teko, Arial Narrow, sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor=farbe;g.shadowBlur=30;g.fillStyle=farbe;for(let i=0;i<3;i++)g.fillText(text,W/2,H/2+6,W-50);g.shadowBlur=0;g.fillStyle='#fff';g.globalAlpha=.85;g.fillText(text,W/2,H/2+6,W-50)});
  return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}))}
 // Lichtkegel unter einer Lampe (wie im Keller)
 function kegel(r,h,o,f='1.,.82,.56'){const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{o:{value:o}},vertexShader:'varying vec3 n,v;varying float y;void main(){y=uv.y;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n,v;varying float y;uniform float o;void main(){float f=pow(abs(dot(n,v)),2.2);gl_FragColor=vec4('+f+',f*o*pow(y,1.4));}'});return new T.Mesh(new T.ConeGeometry(r,h,32,1,true).translate(0,-h/2,0),m)}
@@ -156,7 +156,7 @@ const ausrichten=(geo,from,to)=>{const d=new T.Vector3().subVectors(to,from),l=d
 
 // ---------- Rooftop-Gym in der Abenddämmerung ----------
 function rooftop(){const g=new T.Group(),{box,zyl,boden,add}=teile(g);
- boden(36,24,M(betonT(1024,101,{farbe:[168,162,152],rep:[6,4],fugen:512,pfuetzen:1,riss:12}),{ns:1.1}),-1);
+ boden(36,24,M(betonT(1024,101,{farbe:[108,104,100],rep:[6,4],fugen:512,riss:12}),{ns:1.1}),-1);
  const bm=M(betonT(512,111,{farbe:[150,145,136],riss:5,nst:4}),{s:2.2}),blech=M(stahlT(256,121,{farbe:[128,132,136],rost:.25}),{s:1,metalness:.6});
  box(40,1.1,.35,bm,0,.55,-7.2);box(40,.05,.45,blech,0,1.125,-7.2);
  // Stahlrahmen aus I-Trägern mit Rost
@@ -188,12 +188,12 @@ function rooftop(){const g=new T.Group(),{box,zyl,boden,add}=teile(g);
  for(const x of[-4,4]){const p=new T.PointLight(0xffb873,5,8,1.8);p.position.set(x,4.1,-4.9);g.add(p)}
  // Stadt in 3 Ebenen (Kamera sieht nur bis 60 m), Nebel verschluckt die hinteren
  g.add(ebene(skyline(191,{farbe:[34,38,58],licht:.35,hmin:.3,hmax:.75}),150,22,0,-7,-41),ebene(skyline(192,{farbe:[60,58,80],licht:.25,hmin:.3,hmax:.8}),175,27,0,-8,-49),ebene(skyline(193,{farbe:[96,84,104],licht:.15,hmin:.3,hmax:.7}),200,32,0,-9,-57));
- g.add(new T.HemisphereLight(0x8193c8,0x4a3a30,.85));const sun=new T.DirectionalLight(0xffa25c,2.8);sun.position.set(9,3.5,-14);g.add(sun);const fill=new T.DirectionalLight(0x8ea8ff,.5);fill.position.set(-7,5,7);g.add(fill);
- return{g,bg:himmel([['#1b2a55',0],['#4d5a8e',.35],['#c47a66',.68],['#f0a874',.85],['#f6c492',1]]),fog:[0xd29b7c,.011],env:.35,key:{c:0xffd0a8,i:190,p:[-2.5,6.5,6],d:20},dust:false}}
+ g.add(new T.HemisphereLight(0x7486bc,0x3a2e28,.7));const sun=new T.DirectionalLight(0xff8a48,2);sun.position.set(9,3.5,-14);g.add(sun);const fill=new T.DirectionalLight(0x8ea8ff,.5);fill.position.set(-7,5,7);g.add(fill);
+ return{g,bg:himmel([['#0b1230',0],['#252e5c',.4],['#6e4660',.68],['#b86a48',.86],['#c97d50',1]]),fog:[0x5a3c46,.012],env:.25,key:{c:0xffc890,i:160,p:[-2.5,6.5,6],d:20},dust:false}}
 
 // ---------- Bar ----------
 function bar(){const g=new T.Group(),{box,zyl,boden,add}=teile(g);
- boden(26,17,M(holzT(1024,201,{farbe:[66,40,25],brett:64,abn:.7,lack:.3,rep:[8,6]})),1.2);
+ boden(26,17,M(holzT(1024,201,{farbe:[62,40,26],brett:64,abn:.85,lack:.62,rep:[8,6]})),1.2);
  const wa=new T.Mesh(new T.PlaneGeometry(26,7),M(ziegelT(1024,211,{cols:13,rows:40,putz:.38,rep:[8,2]}),{ns:1.3}));wa.position.set(0,3.5,-7);wa.receiveShadow=true;g.add(wa);
  const pan=holzT(512,221,{farbe:[44,27,17],brett:128,stoss:[1],abn:.3,lack:.35});box(26,1.1,.06,M(kopie(pan,null,Math.PI/2),{s:1.6}),0,.55,-6.95,0,false);
  // Tresen: Paneele, lackierte Platte, Messingstange
@@ -218,9 +218,9 @@ function bar(){const g=new T.Group(),{box,zyl,boden,add}=teile(g);
   for(const s of[-1,1]){const cx=x+s*.85;TS.push(bx(.42,.04,.42,1.2,tm(cx,.46,-2.6)),bx(.42,.5,.04,1.2,tm(cx,.72,-2.79)));for(const a of[-1,1])for(const b of[-1,1])TS.push(bx(.035,.46,.035,1.2,tm(cx+a*.18,.22,-2.6+b*.18)))}}
  add(new T.Mesh(verbinde(TS),tm2),0,0,0);
  // Neon (nicht oben in der Mitte, da steht die Zeit)
- const n1=neon('BAR','#ff3da8',2.2,.8);n1.position.set(-5.6,2.45,-6.9);g.add(n1);const n2=neon('OPEN','#38b6ff',1.5,.5);n2.position.set(-8.4,2.1,-6.9);g.add(n2);const n3=neon('★ 24/7','#ffd23d',1.7,.58);n3.position.set(5.9,2.2,-6.9);g.add(n3);
- for(const[c,x]of[[0xff3da8,-5.6],[0x38b6ff,-8.4],[0xffb23d,5.6]]){const p=new T.PointLight(c,12,6,1.8);p.position.set(x,2.7,-6.3);g.add(p)}
- g.add(new T.HemisphereLight(0xffc49a,0x24160f,.4));const r1=new T.DirectionalLight(0xff4fa8,1.1);r1.position.set(-6,3,-7);g.add(r1);const r2=new T.DirectionalLight(0x4fa8ff,.8);r2.position.set(6,3,-7);g.add(r2);
+ const n1=neon('BAR','#ff3da8',2.2,.8);n1.position.set(-5.6,2.45,-6.9);g.add(n1);const n2=neon('OPEN','#38b6ff',1.5,.5);n2.position.set(-8.4,2.1,-6.9);g.add(n2);for(const[s,c,b,y]of[['FIGHTING','#c8955a',1.45,2.3],['UNDERGROUND','#c2400a',1.8,1.87]]){const m=neon(s,c,b,b*.3);m.position.set(4.7,y,-6.9);g.add(m)}
+ for(const[c,x]of[[0xff3da8,-5.6],[0x38b6ff,-8.4],[0xffb23d,5.6]]){const p=new T.PointLight(c,6,6,1.8);p.position.set(x,2.7,-6.3);g.add(p)}
+ g.add(new T.HemisphereLight(0xffc49a,0x24160f,.4));const r1=new T.DirectionalLight(0xff6a5a,.55);r1.position.set(-6,3,-7);g.add(r1);const r2=new T.DirectionalLight(0x6f9ee0,.6);r2.position.set(6,3,-7);g.add(r2);
  return{g,bg:0x110b09,fog:[0x1b120f,.048],env:.2,key:{c:0xffc890,i:140,p:[1.2,5.2,2.9]},dust:true}}
 // Flaschen mit Glas, Inhalt und Etikett (je ein Netz für alle)
 function flaschen(g,reihen){const GL=[],FL=[],ET=[];
@@ -238,9 +238,9 @@ const hoehe=(x,z)=>{const k=sm(0,7,Math.max(Math.abs(z)-4.5,Math.abs(x)-22,0));r
 function wiese(){const g=new T.Group(),{add}=teile(g);
  const geo=new T.PlaneGeometry(170,120,150,110).rotateX(-Math.PI/2).translate(0,0,-30),p=geo.attributes.position,col=new Float32Array(p.count*3);
  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,hoehe(x,z));const n=fbm(x*.06+11,z*.06,3),d=fbm(x*.2,z*.2,2);col[i*3]=.84+n*.34;col[i*3+1]=.9+d*.16;col[i*3+2]=.8+n*.14}
- geo.setAttribute('color',new T.BufferAttribute(col,3));geo.computeVertexNormals();add(new T.Mesh(geo,M(grasT(1024,301,[48,34]),{vertexColors:true})),0,0,0,false);
- const er=new T.Mesh(new T.PlaneGeometry(12,6).rotateX(-Math.PI/2),M(erdeT(1024,311),{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));er.renderOrder=2;add(er,0,.004,.3,false);
- const weg=new T.Mesh(new T.PlaneGeometry(120,3).rotateX(-Math.PI/2),M(wegT(1024,321,[40,1]),{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));weg.renderOrder=1;add(weg,0,.003,-3.6,false);
+ geo.setAttribute('color',new T.BufferAttribute(col,3));geo.computeVertexNormals();add(new T.Mesh(geo,M(grasT(1024,301,[48,34]),{vertexColors:true,color:0x8d9080})),0,0,0,false);
+ const er=new T.Mesh(new T.PlaneGeometry(12,6).rotateX(-Math.PI/2),M(erdeT(1024,311),{color:0xb0a498,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));er.renderOrder=-3;add(er,0,.004,.3,false);
+ const weg=new T.Mesh(new T.PlaneGeometry(120,3).rotateX(-Math.PI/2),M(wegT(1024,321,[40,1]),{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));weg.renderOrder=-4;add(weg,0,.003,-3.6,false);
  // verwitterter Holzzaun
  const hz=holzT(512,331,{farbe:[112,92,72],brett:512,stoss:[1],abn:.4,lack:.85,grau:.7,spalt:7}),PF=[],RL=[];
  for(let x=-22;x<=22;x+=2.2){const y=hoehe(x,-7);PF.push(bx(.13,1.35,.13,1.2,new T.Matrix4().compose(new T.Vector3(x,y+.6,-7),new T.Quaternion().setFromEuler(new T.Euler(rnd(-.05,.05),rnd(0,3),rnd(-.05,.05))),new T.Vector3(1,1,1))));
@@ -257,19 +257,19 @@ function wiese(){const g=new T.Group(),{add}=teile(g);
   const mitte=new T.Vector3(x,y0+h*.75,z),tint=rnd(.85,1.1);
   for(let t=0;t<4;t++){const ty=y0+h*(.5+t*.14),tr=2.3*s*(1-t*.18);for(let c=0;c<7-t;c++){const a=Math.random()*7,rr=tr*(.3+Math.random()*.6),cx=x+Math.cos(a)*rr,cz=z+Math.sin(a)*rr*.8,cy=ty+Math.random()*.6*s,ct=new T.Color(tint*rnd(.85,1.12),tint*rnd(.9,1.08),tint*rnd(.8,1));
    for(let k=0;k<6;k++){const sz=(1.1+Math.random()*.7)*s;L.push({g:K,m:new T.Matrix4().compose(new T.Vector3(cx+rnd(-.5,.5)*s,cy+rnd(-.4,.4)*s,cz+rnd(-.5,.5)*s),new T.Quaternion().setFromEuler(new T.Euler(rnd(0,6.3),rnd(0,6.3),rnd(0,6.3))),new T.Vector3(sz,sz,sz)),mitte,c:ct})}}}}
- add(new T.Mesh(verbinde(S),M(rindeT(512,351))),0,0,0,false);add(new T.Mesh(verbinde(L),std({map:laubT(512,361),alphaTest:.45,vertexColors:true,roughness:.8})),0,0,0,false);
+ add(new T.Mesh(verbinde(S),M(rindeT(512,351))),0,0,0,false);add(new T.Mesh(verbinde(L),std({map:laubT(512,361),color:0x8a8674,alphaTest:.45,vertexColors:true,roughness:.8})),0,0,0,false);
  // Grasbüschel rund um den Kampfplatz
  const GB=[];for(let k=0;k<900;k++){const x=rnd(-28,28),z=rnd(-16,9);if(Math.abs(x)<6.8&&Math.abs(z)<3.3||z>-5.1&&z<-2.1&&Math.abs(z+3.6)>.22)continue;const s=rnd(.5,1.1),ry=rnd(0,3),y=hoehe(x,z),c=new T.Color(rnd(.8,1.1),rnd(.85,1.1),rnd(.75,1));
   for(const d of[0,Math.PI/2])GB.push({g:K,m:new T.Matrix4().compose(new T.Vector3(x,y+.2*s,z),new T.Quaternion().setFromEuler(new T.Euler(0,ry+d,0)),new T.Vector3(.6*s,.42*s,1)),auf:1,c})}
  add(new T.Mesh(verbinde(GB),std({map:halmeT(256,371),alphaTest:.5,vertexColors:true,roughness:.9})),0,0,0,false);
  // Waldrand und Hügel in der Ferne
- g.add(ebene(waldrand(381,{farbe:[52,78,44]}),200,30,0,-1.5,-46),ebene(waldrand(382,{farbe:[70,92,72],hmin:.35,hmax:.8}),230,30,0,-1,-56));
- g.add(new T.HemisphereLight(0xbcd8ff,0x56683a,1));const sun=new T.DirectionalLight(0xffd8a0,2.2);sun.position.set(-7,6,-12);g.add(sun);
- return{g,bg:himmel([['#3b78c8',0],['#7fb0e0',.45],['#d3e3ec',.82],['#e6ece6',1]],26),fog:[0xd3e2e8,.013],env:.5,key:{c:0xfff0d8,i:230,p:[3.5,8,6],d:18},dust:false}}
+ g.add(ebene(waldrand(381,{farbe:[22,30,32]}),200,30,0,-1.5,-46),ebene(waldrand(382,{farbe:[38,44,58],hmin:.35,hmax:.8}),230,30,0,-1,-56));
+ g.add(new T.HemisphereLight(0x7a8cc0,0x2a2e1e,.75));const sun=new T.DirectionalLight(0xff8c4a,1.8);sun.position.set(-7,6,-12);g.add(sun);
+ return{g,bg:himmel([['#0d1634',0],['#2a3562',.45],['#7a4e64',.72],['#c87a4c',.9],['#d28c58',1]]),fog:[0x3a3444,.018],env:.25,key:{c:0xffc890,i:200,p:[3.5,8,6],d:18},dust:false}}
 
 // ---------- U-Bahn-Station ----------
 function ubahn(){const g=new T.Group(),{box,zyl,boden,add}=teile(g);
- const bs=betonT(1024,401,{farbe:[124,123,120],rep:[5,2],fugen:512,riss:8,kaugummi:160});boden(30,11.8,M(bs),2.5);
+ const bs=betonT(1024,401,{farbe:[96,92,86],rep:[5,2],fugen:512,riss:8,kaugummi:160});boden(30,11.8,M(bs),2.5);
  add(new T.Mesh(new T.PlaneGeometry(30,.45).rotateX(-Math.PI/2),M(linieT(512,411,[66,1]),{polygonOffset:true,polygonOffsetFactor:-1})),0,.003,-2.95,false);
  const kante=M(betonT(512,412,{farbe:[178,176,170],riss:3}),{s:1.5}),dunkel=M(betonT(512,413,{farbe:[86,84,80],riss:6}),{s:2});
  box(30,.1,.3,kante,0,-.045,-3.27,0,false);box(30,1,.12,dunkel,0,-.5,-3.46,0,false);
@@ -279,11 +279,11 @@ function ubahn(){const g=new T.Group(),{box,zyl,boden,add}=teile(g);
  const sh=new T.Shape([[-.07,0],[.07,0],[.07,.012],[.01,.02],[.008,.1],[.035,.105],[.035,.14],[-.035,.14],[-.035,.105],[-.008,.1],[-.01,.02],[-.07,.012]].map(([x,y])=>new T.Vector2(x,y))),rg=new T.ExtrudeGeometry(sh,{depth:30,bevelEnabled:false}).rotateY(Math.PI/2).translate(-15,0,0),rm=std({color:0x5d5048,roughness:.6,metalness:.7}),blank=std({color:0xd8dce0,roughness:.18,metalness:1});
  for(const dz of[-.72,.72]){add(new T.Mesh(rg,rm),0,-.86,-5.55+dz,false);box(30,.004,.06,blank,0,-.718,-5.55+dz,0,false)}
  // Fliesenwand hinter den Gleisen, Säulen
- add(new T.Mesh(new T.PlaneGeometry(30,5.2),M(kachelT(1024,431,{cols:25,rows:26,farbe:[212,210,198],band:{r:[10,11],farbe:[34,112,72]},schmutz:.35,rep:[8,1]}))),0,1.6,-7.6,false);
- const sa=M(kachelT(512,441,{cols:4,rows:21,farbe:[230,226,212],schmutz:.4}));for(const x of[-9,-3.8,3.8,9])box(.6,4.2,.6,sa,x,2.1,-2.1);
+ add(new T.Mesh(new T.PlaneGeometry(30,5.2),M(kachelT(1024,431,{cols:25,rows:26,farbe:[150,144,126],band:{r:[10,11],farbe:[120,58,30]},schmutz:.9,rep:[8,1]}))),0,1.6,-7.6,false);
+ const sa=M(kachelT(512,441,{cols:4,rows:21,farbe:[140,134,118],schmutz:.95}));for(const x of[-9,-3.8,3.8,9])box(.6,4.2,.6,sa,x,2.1,-2.1);
  // Stationsschild links (nicht unter der Zeit-Anzeige), Plakate
  const schild=mal(512,128,(c,w,h)=>{c.fillStyle='#1b3f8a';c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(8,8,w-16,h-16);c.fillStyle='#fff';c.font='bold 70px Inter, Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('UNTERGRUND',w/2,h/2+4)});
- add(new T.Mesh(new T.PlaneGeometry(2.4,.6),std({map:schild,emissive:0xffffff,emissiveMap:schild,emissiveIntensity:.35,roughness:.3})),-1.6,1.4,-7.55,false);
+ add(new T.Mesh(new T.PlaneGeometry(2.4,.6),std({map:schild,emissive:0xffffff,emissiveMap:schild,emissiveIntensity:.25,roughness:.3})),-4.4,1.4,-7.55,false);
  for(const[x,c1,c2]of[[2.4,'#ff5e1a','#181c24'],[7.4,'#1e88e5','#f2f2f2']]){const p=mal(256,384,(c,w,h)=>{c.fillStyle=c1;c.fillRect(0,0,w,h);c.fillStyle=c2;c.font='bold 64px Teko, Arial Narrow, sans-serif';c.fillText('FIGHT',20,120);c.fillText('NIGHT',20,190);c.fillRect(20,230,w-40,10);
    for(let i=0;i<900;i++){c.fillStyle=`rgba(40,30,20,${Math.random()*.08})`;const r=Math.random()*6;c.fillRect(Math.random()*w,h*Math.pow(Math.random(),.5),r,r)}c.fillStyle='#d4d2c6';c.beginPath();c.moveTo(w,0);c.lineTo(w-50,0);c.lineTo(w,70);c.fill()});
   add(new T.Mesh(new T.PlaneGeometry(1.4,2.1),std({map:p,roughness:.55})),x,1.5,-7.55,false)}
@@ -297,15 +297,15 @@ function ubahn(){const g=new T.Group(),{box,zyl,boden,add}=teile(g);
  const GH=[],RR=[],fm=new T.MeshBasicMaterial({color:0xeef6ff});
  for(const z of[-1,-3.6])for(let x=-9;x<=9;x+=4.5){GH.push({g:bx(1.7,.07,.18),m:tm(x,4.12,z)});const tb=new T.CylinderGeometry(.018,.018,1.55,8).rotateZ(Math.PI/2);if(x==4.5&&z==-1)add(new T.Mesh(tb,fm),x,4.07,z,false);else RR.push({g:tb,m:tm(x,4.07,z)})}
  add(new T.Mesh(verbinde(GH),std({color:0x9aa0a6,metalness:.6,roughness:.4})),0,0,0,false);add(new T.Mesh(verbinde(RR),new T.MeshBasicMaterial({color:0xeef6ff})),0,0,0,false);
- const PL=[];for(const x of[-9,-4.5,4.5,9]){const p=new T.PointLight(0xdcefff,12,9,1.6);p.position.set(x,3.8,-1.6);g.add(p);PL.push(p)}
+ const PL=[];for(const x of[-9,-4.5,4.5,9]){const p=new T.PointLight(0xe8e6cc,7,9,1.6);p.position.set(x,3.8,-1.6);g.add(p);PL.push(p)}
  // Absperrgitter rot-weiß, Mülleimer
  const rw=mal(256,32,(c,w,h)=>{for(let i=0;i<9;i++){c.fillStyle=i%2?'#f2f2f2':'#d0202a';c.beginPath();c.moveTo(i*32,0);c.lineTo(i*32+32,0);c.lineTo(i*32+16,h);c.lineTo(i*32-16,h);c.fill()}c.fillStyle='rgba(30,25,20,.25)';for(let i=0;i<200;i++)c.fillRect(Math.random()*w,Math.random()*h,2,2)});
  const gm=std({color:0xa6abb2,roughness:.35,metalness:.8});for(const x of[-6.6,6.6]){box(1.8,.22,.05,std({map:rw,roughness:.5}),x,.9,-2.2);for(const s of[-.85,.85]){box(.05,.95,.05,gm,x+s,.47,-2.2);box(.4,.04,.05,gm,x+s,.02,-2.2)}}
  zyl(.24,.22,.8,M(stahlT(256,461,{farbe:[200,120,30],rost:.3}),{s:1,metalness:.4}),10.2,.4,-1.6,20);
- g.add(new T.HemisphereLight(0xcfe0ee,0x3a3834,.7));for(const x of[-6,6]){const p=new T.PointLight(0xdcefff,7,9,1.6);p.position.set(x,3.6,-5.8);g.add(p)}const rim=new T.DirectionalLight(0x9fe0c8,.9);rim.position.set(-4,3,-8);g.add(rim);
+ g.add(new T.HemisphereLight(0xaab4c0,0x2a241e,.55));for(const x of[-6,6]){const p=new T.PointLight(0xffb873,6,9,1.6);p.position.set(x,3.6,-5.8);g.add(p)}const rim=new T.DirectionalLight(0x8fa6c4,.45);rim.position.set(-4,3,-8);g.add(rim);
  // Flackern: meistens an, ab und zu ein kurzes Stottern
- let ne=0,stot=false;const tick=t=>{if(t>ne){stot=!stot;ne=t+(stot?rnd(.3,1.1):rnd(2,7))}const v=stot?(Math.random()<.45?.06:1):1;fm.color.setRGB(.93*v,.96*v,v);PL[2].intensity=12*v};
- return{g,bg:0x0b0d10,fog:[0x12151a,.045],env:.2,key:{c:0xe8f2ff,i:140,p:[1.2,4.1,2.9]},dust:true,tick}}
+ let ne=0,stot=false;const tick=t=>{if(t>ne){stot=!stot;ne=t+(stot?rnd(.3,1.1):rnd(2,7))}const v=stot?(Math.random()<.45?.06:1):1;fm.color.setRGB(.93*v,.96*v,v);PL[2].intensity=7*v};
+ return{g,bg:0x0b0d10,fog:[0x12151a,.045],env:.15,key:{c:0xffd6a4,i:110,p:[1.2,4.1,2.9]},dust:true,tick}}
 
 export const ARENEN=[['keller','Keller'],['rooftop','Rooftop-Gym'],['bar','Bar'],['wiese','Wiese'],['ubahn','U-Bahn']];
 export const BAU={rooftop,bar,wiese,ubahn};
