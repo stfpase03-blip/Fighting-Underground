@@ -24,6 +24,10 @@ const LIGEN={
   {n:'Rika',ai:{re:.22,ag:.7,bl:.58,sk:.72,kick:.55},hp:110,pw:1,d:{...O0,sex:'f',muscle:.85,weight:.45,height:.6,cup:.55,face:0,haut:1,haare:'bobpony',hairc:'#a3341c',brauen:'brow3',augen:'eye3',unten:K('leggings','#141414','#b3261e'),oben:K('tank','#b3261e'),fuesse:K('schuhe','#efefef','#b3261e')}},
   {n:'Tora',ai:{re:.2,ag:.72,bl:.62,sk:.78,kick:.3},hp:135,pw:1.1,d:{...O0,sex:'f',muscle:.9,weight:.55,height:.62,cup:.5,face:6,haut:5,haare:'flecht',hairc:'#0e0b0a',brauen:'brow4',augen:'eye6',unten:K('gihose','#151517'),oben:K('gijacke','#151517','#c9a227'),haende:K('bandage','#151517'),b:{schulter:.45,arme:.6}}},
   {n:'Valka',ai:{re:.16,ag:.78,bl:.7,sk:.86,kick:.5},hp:140,pw:1.18,d:{...O0,sex:'f',muscle:1,weight:.5,height:.66,cup:.45,face:3,haut:2,haare:'zopf',hairc:'#a3341c',brauen:'brow1',augen:'eye1',unten:K('mma','#5a0f0c','#0d0d0d'),oben:K('bh','#5a0f0c'),haende:K('handschuh','#111'),b:{schulter:.48,arme:.7,schenkel:.7}}}]};
+// Tattoos der Gegner: [Motiv-Nummer in tattoo.js, Stelle, Größe]
+const TAT={Bruno:[[1,'oarmL'],[13,'uarmR']],Rocco:[[44,'armL']],Amboss:[[20,'brust',1.2],[45,'armR']],Igor:[[30,'oarmR'],[41,'uarmL']],Kalle:[[33,'hals']],Dante:[[42,'armR'],[19,'rueckenG']],Hammer:[[37,'brust',1.15],[48,'armL'],[11,'rueckenG']],Schatten:[[43,'armL'],[43,'armR'],[16,'rueckenG']],
+ Sina:[[2,'oarmL']],Nadja:[[4,'schulterL'],[24,'uarmR']],Viper:[[32,'schulterR'],[46,'armL']],Kira:[[45,'armR'],[31,'oschenkelL']],Rika:[[43,'armR']],Valka:[[47,'armL'],[44,'armR'],[25,'rueckenG']]};
+for(const L of Object.values(LIGEN))for(const g of L)if(TAT[g.n])g.d.tat=TAT[g.n].map(([m,o,s=1])=>({m,o,x:0,y:0,s,r:0,a:1}));
 // Liga des aktiven Kämpfers (Slot)
 const ligaL=()=>LIGEN[aktiv()];
 // ab dem Ende geht es von vorn los, jedes Mal stärker

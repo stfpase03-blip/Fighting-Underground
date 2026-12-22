@@ -2,7 +2,7 @@
 import{WAHL,meter,hoehe}from'./mensch.js';import{slot,sichern,standard,setAktiv}from'./slots.js';import{frei,bedingung}from'./karriere.js';
 // gesperrte Teile: Schloss davor; Antippen zeigt, was man dafür schaffen muss
 let hinweis='';const zu=(id,n)=>frei(id)?n:'🔒 '+n,sperre=id=>{if(frei(id))return false;hinweis='Gesperrt: '+bedingung(id);return true};
-import{MOTIVE,ORTE,bild,ebene,liste,NARBEN,beiBild}from'./tattoo.js';
+import{MOTIVE,ORTE,GRUPPEN,GANZ,bild,ebene,liste,NARBEN,beiBild}from'./tattoo.js';
 const $=i=>document.getElementById(i),h=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a)n=='on'?Object.entries(a[n]).forEach(([x,f])=>e.addEventListener(x,f)):e.setAttribute(n,a[n]);for(const c of k)e.append(c);return e};
 const HAARF=['#15100e','#3a2a20','#5a3f2c','#8a6242','#c09a7c','#d9c08a','#9a3b1c','#cfcfcf','#6b6b6b','#2f3f8f','#b0285a','#e8e2d6'];
 const KLF=['#14110f','#e8e4dc','#1c2a44','#7d1512','#2e4a2c','#cf9b2a','#5a5f66','#3a2a20','#b03a6a','#2d6ea8'];
@@ -29,7 +29,7 @@ const css=`#ed{position:fixed;top:0;bottom:0;right:0;width:min(46vw,470px);displ
 #edz button[aria-pressed=true]{background:var(--red);border-color:var(--red)}`;
 // Blick auf einen Bereich; Rücken: Figur dreht sich weich um (kürzester Weg)
 function blick(f,w=0){ed.fokus=f;ed.zoom=0;ed.dy=0;const d=((w-ed.yaw)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;ed.ziel=ed.yaw+d}
-const SEITE={schulterL:-1,oarmL:-1,uarmL:-1,oschenkelL:-1,wadeL:-1,hals:-1,schulterR:1,oarmR:1,uarmR:1,oschenkelR:1,wade:1};
+const SEITE={armL:-1,armR:1,beinL:-1,beinR:1,schulterL:-1,oarmL:-1,uarmL:-1,oschenkelL:-1,wadeL:-1,hals:-1,schulterR:1,oarmR:1,uarmR:1,oschenkelR:1,wade:1};
 function ortBlick(o){const z=ORTE.find(x=>x[0]==o);if(!z)return;blick(z[2]=='ruecken'?'oben':z[2],z[2]=='ruecken'?Math.PI:(SEITE[o]||0)*.9)}
 function ui(){if($('ed'))return;document.head.append(h('style',{},css));
  document.body.append(h('div',{id:'ed',hidden:''},h('div',{class:'slots',id:'eds'}),h('div',{class:'tabs',id:'edt'}),h('div',{class:'pn',id:'edp'}),h('div',{class:'row'},h('button',{class:'btn',id:'edr'},'Zufall'),h('button',{class:'btn m',id:'edx'},'Fertig'))),
@@ -65,14 +65,21 @@ const tg=(w=70)=>{clearTimeout(tt);tt=setTimeout(()=>ctx.tattoo(D),w)};
 // Tattoo-Reiter: oben die Ebenen (Tattoos), darunter drei kurze Seiten: Motiv, Stelle, Lage. Kein Rollen in Rollen
 let ts='motiv',ohne=true;
 const spg=o=>o.endsWith('L')?o.slice(0,-1)+'R':o.endsWith('R')?o.slice(0,-1)+'L':o=='wade'?'wadeL':o=='wadeL'?'wade':o;
-function motivWahl(e){const T=D.tat;return h('div',{class:'mg'},...MOTIVE.map((t,i)=>{const id=lk(i),zu2=id&&!frei(id);const b=h('button',{class:'tb'+(zu2?' lk':''),'aria-pressed':String(!!e&&e.m==i),'aria-label':t.n,title:zu2?bedingung(id):t.n,on:{click:()=>{if(id&&sperre(id)){draw();return}
-  if(e)e.m=i;else{T.push(ebene(i,'brust'));ti=T.length-1;ortBlick('brust')}draw();tg(0)}}});b.append(bild(i,58),h('span',{},(zu2?'🔒 ':'')+t.n));return b}))}
+// Motive nach Gruppen. Sleeves springen gleich auf den ganzen Arm (bzw. bleiben auf dem Bein), normale Motive von dort auf die Brust
+let tgr='Sleeves';
+const sleeveOrt=o=>GANZ[o]?o:/^(oschenkel|wade)/.test(o)?(/R$|^wade$/.test(o)?'beinR':'beinL'):/R$/.test(o)?'armR':'armL';
+function motivWahl(e){const T=D.tat,G=GRUPPEN.includes(tgr)?tgr:GRUPPEN[0];
+ setTimeout(()=>{const a=document.querySelector('#ed .tgr [aria-pressed=true]'),b=a&&a.parentNode;if(b)b.scrollLeft=a.offsetLeft-b.offsetLeft-(b.clientWidth-a.offsetWidth)/2},0);
+ return h('div',{},h('div',{class:'zn tgr'},...GRUPPEN.map(g=>h('button',{'aria-pressed':String(g==G),on:{click:()=>{tgr=g;draw()}}},g))),
+ h('div',{class:'mg'},...MOTIVE.map((t,i)=>[t,i]).filter(([t])=>t.g==G).map(([t,i])=>{const id=lk(i),zu2=id&&!frei(id);const b=h('button',{class:'tb'+(zu2?' lk':''),'aria-pressed':String(!!e&&e.m==i),'aria-label':t.n,title:zu2?bedingung(id):t.n,on:{click:()=>{if(id&&sperre(id)){draw();return}
+  let x=e;if(x)x.m=i;else{x=ebene(i,'brust');T.push(x);ti=T.length-1}
+  if(t.s&&!GANZ[x.o]){x.o=sleeveOrt(x.o);Object.assign(x,{x:0,y:0,s:1,r:0});ortBlick(x.o)}else if(!t.s&&GANZ[x.o]){x.o='brust';ortBlick(x.o)}else if(!e)ortBlick(x.o);draw();tg(0)}}});b.append(bild(i,58),h('span',{},(zu2?'🔒 ':'')+t.n.replace(/^Sleeve /,'')));return b})))}
 function tattooTab(p){const T=D.tat;if(ti>=T.length)ti=T.length-1;const e=T[ti];
  // Ebenen
- const L=h('div',{class:'tl'},...T.map((x,i)=>{const b=h('button',{'aria-pressed':String(i==ti),on:{click:()=>{ti=i;ortBlick(x.o);draw()}}});b.append(bild(x.m,30),h('span',{},(MOTIVE[x.m]||{n:'?'}).n),h('small',{},(ORTE.find(o=>o[0]==x.o)||[])[1]||''));return b}));
- if(T.length<12)L.prepend(h('button',{class:'neu',on:{click:()=>{const z=e?e.o:'brust';T.push(ebene(e?e.m:16,z));ti=T.length-1;ts='motiv';ortBlick(z);draw();tg(0)}}},'+ Neues Tattoo'));
+ const L=h('div',{class:'tl'},...T.map((x,i)=>{const b=h('button',{'aria-pressed':String(i==ti),on:{click:()=>{ti=i;tgr=(MOTIVE[x.m]||{}).g||tgr;ortBlick(x.o);draw()}}});b.append(bild(x.m,30),h('span',{},(MOTIVE[x.m]||{n:'?'}).n),h('small',{},(ORTE.find(o=>o[0]==x.o)||[])[1]||''));return b}));
+ if(T.length<12)L.prepend(h('button',{class:'neu',on:{click:()=>{const z=e?(GANZ[e.o]?spg(e.o):e.o):'brust';T.push(ebene(e?e.m:16,z));ti=T.length-1;ts='motiv';ortBlick(z);draw();tg(0)}}},'+ Neues Tattoo'));
  p.append(h('h3',{},'Deine Tattoos ('+T.length+'/12)'),L);
- if(!e){p.append(h('p',{class:'hw'},'Wähle ein Motiv. Es kommt zuerst auf die Brust, die Stelle kannst du danach ändern.'),motivWahl(null));return}
+ if(!e){p.append(h('p',{class:'hw'},'Sleeves kommen auf den Arm, andere Motive auf die Brust. Die Stelle kannst du danach ändern.'),motivWahl(null));return}
  p.append(h('div',{class:'seg'},...[['motiv','Motiv'],['stelle','Stelle'],['lage','Lage']].map(([k,n])=>h('button',{'aria-pressed':String(ts==k),on:{click:()=>{ts=k;draw()}}},n))));
  if(ts=='motiv')p.append(motivWahl(e));
  if(ts=='stelle')p.append(h('div',{class:'zn'},...ORTE.map(([o,n])=>h('button',{'aria-pressed':String(o==e.o),class:T.some(x=>x.o==o)?'hat':'',on:{click:()=>{e.o=o;ortBlick(o);draw();tg(0)}}},n))));

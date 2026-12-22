@@ -19,9 +19,9 @@ Töne (assets/sfx, alle als MP3 umgewandelt, Stille am Anfang abgeschnitten) –
 Frisuren (Editor): MakeHuman System Assets (short01-04, afro01, bob01, bob02, long01, ponytail01, braid01) – CC0 1.0; aus dem Paket "hair01" von files.makehumancommunity.org nur Dateien mit CC0-Vermerk: Cortu Johnstone "short messy hair", culturalibre "hair 05", Toigo "blunt bob with bangs" und "curled under bob" – CC0 1.0
 Augenbrauen (eyebrow001/002/003/007/009/011) und Augenfarben (green, grey, lightblue, brownlight): MakeHuman System Assets – CC0 1.0
 Hautbilder Mann und Frau (young caucasian male2 / female): MakeHuman System Assets – CC0 1.0; Bart, Stoppeln und Farbton im Spiel dazugerechnet
-Kleidung, Tattoo-Motive: eigene Arbeit (Formen aus dem MakeHuman-Grundkörper geschnitten, Motive im Code gezeichnet)
+Kleidung: eigene Arbeit (Formen aus dem MakeHuman-Grundkörper geschnitten)
 Bart-Maske a/bart.png: aus den MakeHuman-Hautbildern (CC0) berechnet (Unterschied glatt/Stoppeln/Bart)
-Tattoo-Motive (30) und Gesichtsnarben: eigene Arbeit, im Code gezeichnet. Eigene Bilder in TATTOO_LIBRARY nur mit freier Lizenz und hier eintragen
+Gesichtsnarben und Kampfnarben: eigene Arbeit, im Code gezeichnet
 
 Frisuren Buzz Cut, Fade, Undercut, Locken, Cornrows, Dreads, Dutt, Zwei Zöpfe, Hoher Pferdeschwanz, Irokese (js/frisur.js): selbst im Code erzeugt (Netze und Textur), keine fremden Dateien.
 
@@ -33,3 +33,38 @@ Waffen-Kampfstile (js/stil.js): Bewegungen selbst erzeugt (Schlüsselhaltungen +
 Stoffe (a/stoff_*.jpg): Poly Haven (polyhaven.com), Lizenz CC0
  jersey = cotton_jersey, melange = jogging_melange, fleece = knitted_fleece, denim = denim_fabric_03, leder = brown_leather,
  satin = crepe_satin, popeline = stretch_poplin, gi = waffle_pique_cotton, twill = terlenka (umgerechnet: Struktur + Helligkeit in einem Bild)
+
+Tattoos (a/tat/*.jpg), umgerechnet in Tinte (Freisteller, Schwarz-Grau, Sleeves selbst zusammengesetzt). Vorlagen:
+ Cleveland Museum of Art Open Access (CC0 1.0) und Old Book Illustrations (www.oldbookillustrations.com, alte Buchbilder, gemeinfrei, Nutzung dort nicht eingeschränkt):
+  use-dental-mirror – Unknown, 1912: https://www.oldbookillustrations.com/illustrations/use-dental-mirror/
+  skull-crossbones – Unknown, 1808: https://www.oldbookillustrations.com/illustrations/skull-crossbones/
+  The Great Lion – Jacob de Gheyn II (Netherlandish, 1565–1629), 1590: https://clevelandart.org/art/2025.200 (CC0)
+  tigers – Unknown, 1893: https://www.oldbookillustrations.com/illustrations/tigers/
+  leopard-wolf – Wolf, Joseph, 1861: https://www.oldbookillustrations.com/illustrations/leopard-wolf/
+  wolf-mastiff – Griset, Ernest, n.d. [1869?]: https://www.oldbookillustrations.com/illustrations/wolf-mastiff/
+  spotted-eagle – Thorburn, Archibald, 1885-1897: https://www.oldbookillustrations.com/illustrations/spotted-eagle/
+  snowy-owl-gould – Gould, John, 1873: https://www.oldbookillustrations.com/illustrations/snowy-owl-gould/
+  victim-feather – Neuville, Alphonse de, n.d. [1871?]: https://www.oldbookillustrations.com/illustrations/victim-feather/
+  destruction-indiaman – Stanfield, Clarkson, 1836: https://www.oldbookillustrations.com/illustrations/destruction-indiaman/
+  satan-pain – Doré, Gustave, n.d. [ca. 1880?]: https://www.oldbookillustrations.com/illustrations/satan-pain/
+  The Archangel Michael Piercing the Dragon – Martin Schongauer (German, c. 1450–1491), c. 1475: https://clevelandart.org/art/1952.99 (CC0)
+  The Life of the Virgin – Albrecht Dürer (German, 1471–1528), c. 1510–11: https://clevelandart.org/art/1959.99 (CC0)
+  St. George Killing the Dragon – Albrecht Dürer (German, 1471–1528), 1500s: https://clevelandart.org/art/1922.248 (CC0)
+  battles – Ehrhardt, Adolf, 1852: https://www.oldbookillustrations.com/illustrations/battles/
+  pale-horse – Johannot, Tony, 1830: https://www.oldbookillustrations.com/illustrations/pale-horse/
+  body-death – Bennett, Charles Henry, 1861: https://www.oldbookillustrations.com/illustrations/body-death/
+  sebastien-gryphe – Unknown, 1867: https://www.oldbookillustrations.com/illustrations/sebastien-gryphe/
+  geolycosa-fatifera – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/geolycosa-fatifera/
+  Head of Buddha – unbekannt, c. 570: https://clevelandart.org/art/1923.97 (CC0)
+  Gorgoneion Antefix (Ornamental Roof Tile) – unbekannt, c. 500 BCE: https://clevelandart.org/art/2021.3 (CC0)
+  Head of Aphrodite – unbekannt, c. 100–200 CE: https://clevelandart.org/art/1926.53 (CC0)
+  Head of Trajan – unbekannt, 100–200 CE: https://clevelandart.org/art/1925.468 (CC0)
+  Noh Mask:  Ko-beshimi – unbekannt, 1392–1573: https://clevelandart.org/art/1972.70 (CC0)
+  Gift Cover (Fukusa) with Carp in Waves – unbekannt, 1868–1912: https://clevelandart.org/art/1916.1324 (CC0)
+  Dragon – Soga Nichokuan (Japanese), early to mid-1600s: https://clevelandart.org/art/1985.134.1 (CC0)
+  whipped-up-snakes – Sterrett, Virginia Frances, 1921: https://www.oldbookillustrations.com/illustrations/whipped-up-snakes/
+  rosa-centifolia – Redouté, Pierre-Joseph, 1817: https://www.oldbookillustrations.com/illustrations/rosa-centifolia/
+  rose-anemone-clematis – Redouté, Pierre-Joseph, n.d. [1827-1833]: https://www.oldbookillustrations.com/illustrations/rose-anemone-clematis/
+  album-galerie-39 – Midolle, Jean, 1836: https://www.oldbookillustrations.com/illustrations/album-galerie-39/
+ Taschenuhr, Kompass, Stacheldraht, Griechisches Band: eigene Arbeit
+ Schriftzüge: Great Vibes, UnifrakturMaguntia, Cinzel (SIL Open Font License 1.1), nur als Bild
