@@ -12,19 +12,19 @@ const kopf=(d)=>[['hals','y',-d*.5],['kopf','y',-d*.3]];
 // Bahnen (Griff g und Richtung d der Waffe) für Grundformen; p skaliert (w Ausholen, r Reichweite, y Höhe, z Breite)
 const B_={
  // Vorhand: von der Waffenseite über den Kopf schräg nach vorn und quer durch
- vor:p=>[[0,null,null],[.55,[-.16*p.w,.3*p.w+.02,.32],[-.55,.62,.45]],[.82,[.1,.18*p.y+.1,.3],[-.1,.45,.88]],[1,[.42*p.r,.02*p.y,.04],[.88,.12,-.42]],[1.38,[.28,-.18,-.32],[.2,-.35,-.9]]],
+ vor:p=>[[0,null,null],[.55,[-.1*p.w,.12*p.w+.04,.3],[-.8,.38,.46]],[.82,[.12,.13*p.y+.07,.32],[-.35,.34,.87]],[1,[.42*p.r,.02*p.y,.04],[.88,.12,-.42]],[1.38,[.28,-.18,-.3],[.45,-.7,-.55]]],
  // Rückhand: erst zur Führhand-Seite, dann zurück durch
  rueck:p=>[[0,null,null],[.55,[.02,.14*p.w+.04,-.34],[-.3,.45,-.84]],[.82,[.22,.1,-.22],[.25,.3,-.92]],[1,[.42*p.r,.03*p.y,.05],[.84,.14,.5]],[1.38,[.22,0,.38],[.05,.1,1]]],
  // Hieb von oben
- oben:p=>[[0,null,null],[.55,[-.1*p.w,.42*p.w+.04,.1],[-.6,.78,.12]],[.8,[.14,.4,.06],[.15,.98,.05]],[1,[.42*p.r,.06*p.y,.02],[.78,-.55,0]],[1.38,[.3,-.42,-.06],[.3,-.95,0]]],
+ oben:p=>[[0,null,null],[.55,[-.04*p.w,.22*p.w+.07,.15],[-.94,.18,.1]],[.8,[.15,.33,.09],[-.15,.98,.08]],[1,[.42*p.r,.06*p.y,.02],[.78,-.55,0]],[1.38,[.3,-.42,-.06],[.3,-.95,0]]],
  // tief zu den Beinen
- tief:p=>[[0,null,null],[.55,[-.12*p.w,.22*p.w,.3],[-.4,.55,.7]],[.82,[.16,-.12,.26],[.3,-.2,.9]],[1,[.4*p.r,-.55,.08],[.62,-.62,-.45]],[1.38,[.2,-.6,-.28],[.2,-.7,-.7]]],
+ tief:p=>[[0,null,null],[.55,[-.1*p.w,.08*p.w,.31],[-.72,.42,.55]],[.82,[.16,-.12,.26],[.3,-.2,.9]],[1,[.4*p.r,-.55,.08],[.62,-.62,-.45]],[1.38,[.2,-.6,-.28],[.2,-.7,-.7]]],
  // Stoß mit der Spitze (oder dem Ende) gerade nach vorn
  stoss:p=>[[0,null,null],[.5,[-.12*p.w,-.08+.1*p.y,.12],[.95,.15,-.12]],[1,[.55*p.r,.02*p.y-.02,.02],[1,.04,-.06]],[1.4,[.45,-.02,.04],[.96,0,-.1]]],
  // aufwärts (Stich in den Bauch oder Schwung zum Kinn)
  auf:p=>[[0,null,null],[.55,[-.06,-.38,.16],[.5,-.6,.3]],[1,[.42*p.r,-.04+.1*p.y,.02],[.5,.86,-.08]],[1.4,[.3,.2,-.04],[.1,1,-.1]]],
  // quer durch den Bauch (Vorhand, waagerecht)
- quer:p=>[[0,null,null],[.55,[-.16*p.w,-.02,.4],[-.62,.18,.76]],[.82,[.12,-.12,.34],[.05,0,1]],[1,[.42*p.r,-.2,.04],[.9,0,-.42]],[1.38,[.26,-.22,-.34],[.1,-.1,-.98]]]};
+ quer:p=>[[0,null,null],[.55,[-.16*p.w,-.02,.4],[-.62,.18,.76]],[.82,[.12,-.12,.34],[.05,0,1]],[1,[.42*p.r,-.2,.04],[.9,0,-.42]],[1.38,[.28,-.24,-.3],[.6,-.35,-.72]]]};
 // Körper je Grundform: Schlüssel in Bruchteilen der Trefferzeit h (Ausholen .55, Treffer 1, Nachschwung 1.38) + Ende
 const K_={
  vor:p=>[[.55,[...rumpf(-22*p.t,-4),...kopf(-22*p.t)]],[1,[...rumpf(20*p.t,10),...kopf(20*p.t),...knie(8)]],[1.38,[...rumpf(30*p.t,12),...kopf(30*p.t),...knie(10)]]],
@@ -34,6 +34,9 @@ const K_={
  stoss:p=>[[.5,[...rumpf(-10*p.t,-2),...kopf(-10*p.t),...knie(4)]],[1,[...rumpf(18*p.t,14),...kopf(18*p.t),...knie(12)]],[1.4,[...rumpf(14*p.t,10),...kopf(14*p.t),...knie(10)]]],
  auf:p=>[[.55,[...rumpf(-12*p.t,8),...kopf(-12*p.t),...knie(18)]],[1,[...rumpf(16*p.t,-4),...kopf(16*p.t),...knie(4)]],[1.4,[...rumpf(18*p.t,-6),...kopf(18*p.t)]]],
  quer:p=>[[.55,[...rumpf(-24*p.t,2),...kopf(-24*p.t),...knie(6)]],[1,[...rumpf(22*p.t,12),...kopf(22*p.t),...knie(12)]],[1.38,[...rumpf(32*p.t,12),...kopf(32*p.t),...knie(12)]]]};
+// Gewicht je Schlüssel der Grundform: [tiefer, nach vorn] für Ausholen, Treffer, Nachschwung
+const SCHRITT={vor:[[0,-.1],[-.03,.26],[-.03,.23]],rueck:[[0,-.06],[-.02,.2],[-.02,.17]],oben:[[.01,-.11],[-.07,.29],[-.09,.26]],tief:[[-.02,-.07],[-.1,.23],[-.1,.2]],
+ stoss:[[0,-.09],[-.03,.33],[-.02,.23]],auf:[[-.07,-.08],[0,.2],[.01,.15]],quer:[[0,-.09],[-.04,.23],[-.04,.2]]};
 // Technik: f Grundform, h Trefferzeit (s), T Länge (s), d Schaden, z Ziel, kd Niederschlag, p Bahn-Maße, zw beide Hände (Abstand am Griff), x weitere Werte für A
 const t=(n,f,h,T_,d,z,x={})=>({n,f,h,T:T_,d,z,...x});
 // Waffen: g = Griff in Ruhe, gd = Richtung in Ruhe, bl/bd = Block, zw = zweite Hand am Griff (Abstand zur ersten, m), zh = Haltung der Führhand
@@ -48,7 +51,7 @@ export const STIL={
      zur:t('Bauchschnitt','quer',.17,.5,8,'torso',{p:{r:1,y:1,w:.7,t:.7},wn:'schnitt',F:[.5,0,-.9],kb:.4}),
      tief:t('Beinstich','tief',.2,.55,7,'leg',{p:{r:.9,y:1,w:.5,t:.6},wn:'stich',F:[.8,0,-.3],kb:.3,kd:.1,low:1}),
      stark:t('Aufwärtsstich','auf',.32,.85,15,'torso',{p:{r:1,y:-1,w:1,t:1.1},wn:'stich',F:[.6,1,0],kb:.9,kd:.25,fin:1})}},
- machete:{n:'Machete',g:[.02,.16,.24],gd:[-.12,.96,.22],bl:[.3,.16,.02],bd:[.45,.7,-.55],st:[...knie(6,2),...rumpf(-8,4)],gang:1,sw:.36,
+ machete:{n:'Machete',g:[.15,-.05,.15],gd:[.42,.9,.1],bl:[.3,.16,.02],bd:[.45,.7,-.55],st:[...knie(6,2),...rumpf(-8,4)],gang:1,sw:.36,
   ki:{ab:1.15,P:[['m',.45],['v',.15],['z',.15],['d',.15],['u',.1]]},fx:'tiefschnitt',
   t:{k1:t('Schräger Hieb','vor',.2,.56,11,'head',{p:{r:1,y:1,w:1,t:1},wn:'schnitt',F:[.5,-.4,1],kb:1.6}),
      k2:t('Rückhandhieb','rueck',.2,.56,10,'head',{p:{r:1,y:1,w:1,t:1},wn:'schnitt',F:[.5,-.3,-1],kb:1.4}),
@@ -118,7 +121,7 @@ export function stile(C){const S={};
  for(const w in FAUST){const s=FAUST[w],c=S[w]=Object.create(C);c.idle=ueber(C.idle,s.st,w+'_idle');c.fwd=ueber(C.fwd,s.st,w+'_fwd');c.back=ueber(C.back,s.st,w+'_back');c.gang=s.gang;
   for(const k in s.t){const[b,x]=s.t[k],m=w+'_'+k;A[m]={...A[b],c:b,...x};RE[m]=RE[b]}}
  for(const w in STIL){const s=STIL[w],c=S[w]=Object.create(C);c.idle=ueber(C.idle,s.st,w+'_idle');c.fwd=ueber(C.fwd,s.st,w+'_fwd');c.back=ueber(C.back,s.st,w+'_back');c.gang=s.gang;const base=mittel(c.idle);
-  for(const k in s.t){const x=s.t[k],m=w+'_'+k,p={r:1,y:1,w:1,t:1,...x.p},h=x.h,keys=[[0,[0,0],[]],...K_[x.f](p).map(([u,o])=>[u*h,[0,x.f=='stoss'&&k=='vor'?.06:0],o]),[x.T,[0,0],[]]];
+  for(const k in s.t){const x=s.t[k],m=w+'_'+k,p={r:1,y:1,w:1,t:1,...x.p},h=x.h,keys=[[0,[0,0],[]],...K_[x.f]({...p,t:Math.min(2.1,p.t*1.35)}).map(([u,o],i)=>[u*h,SCHRITT[x.f][i],o]),[x.T,[0,0],[]]];
    c[m]=clip(m,base,keys,{hit:h,limb:'RH',waffe:1});c[m].bahn=B_[x.f](p);
    A[m]={n:x.n,c:m,d:x.d,z:x.z,F:x.F||[1,0,0],kb:x.kb??1,r:1,hv:x.d>=10?1:0,kd:x.kd||0,low:x.low,wn:x.wn,fin:x.fin,zw:x.zw,zieh:x.zieh,wf:x.f,w:m,nx:.18};RE[m]=x.re||1}}
  return S}

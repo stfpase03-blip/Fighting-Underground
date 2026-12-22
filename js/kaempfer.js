@@ -83,7 +83,10 @@ export class Kaempfer{
   // neu losgehen: der Fuß in Laufrichtung setzt zuerst (nie überkreuzen)
   if(geht&&(!this.lief||Math.sign(vx)!=this.lief))this.nf=(P[FO].x-P[FO+R_].x)*vx>0?0:1;this.lief=geht?Math.sign(vx):0;
   // Fuesse bleiben stehen und setzen mit echten Schritten nach
-  for(let s=0;s<2;s++){const g=F[s],a=FO+s*R_,b=BA+s*R_,D=V().copy(P[a]),lift=low(s)-bob;D.x-=wg;D.y-=bob;if(D.y-this.ankR<0)D.y=this.ankR;const sink=this.balR-P[b].y;if(sink>0)D.y+=sink*.9;
+  // Waffenschlag: Ausfallschritt mit dem vorderen Fuß, der hintere stützt (zieht nur leicht nach)
+  const c_=this.clip,hieb=this.st=='att'&&c_&&c_.waffe;let aus=0,vf=0;
+  if(hieb){if(!this.anker||this.t<.03)this.anker=F.map((g,i)=>(g.c||P[FO+i*R_]).x);const h=c_.hit;aus=ss(h*.45,h*.95,this.t)*(1-ss(h+.22,c_.T-.08,this.t));vf=(this.anker[0]-this.anker[1])*this.dir>0?0:1}
+  for(let s=0;s<2;s++){const g=F[s],a=FO+s*R_,b=BA+s*R_,D=V().copy(P[a]),lift=low(s)-bob;D.x-=wg;D.y-=bob;if(hieb){const z=this.anker[s]+this.dir*(s==vf?.27:.05)*aus;D.x+=(z-D.x)*(1-ss(c_.T-.15,c_.T,this.t))}if(D.y-this.ankR<0)D.y=this.ankR;const sink=this.balR-P[b].y;if(sink>0)D.y+=sink*.9;
    const fr=this.clip&&this.clip.frei,air=lie||hoch||this.st=='win'||lift>.075||this.first||this.st=='att'&&this.cn=='lowk'&&s==(this.limb()[0]=='R'?1:0)||!!(fr&&fr[s^(this.dir<0?1:0)]);
    if(air){if(g.on||g.s>=0){g.r=V().copy(g.c||D).sub(D);g.on=false;g.s=-1}if(g.r){g.r.multiplyScalar(Math.exp(-15*dt));D.add(g.r)}}
    else{if(!g.on){g.on=true;g.r=null;g.w.copy(g.c&&!this.first?t1.copy(g.c).lerp(D,.35):D);g.s=-1}
@@ -149,11 +152,11 @@ export class Kaempfer{
   if(att){u=this.t/c.hit;bahnAt(c.bahn,u,S,gT,dT);const a=A[this.cn];if(a&&a.zw)zw=a.zw;
    const la=c.bahn[c.bahn.length-1][0],ue=c.T/c.hit*.94;if(u>la){const w=ss(la,ue,u);gT.lerp(t1.set(...S.g),w);dT.lerp(t2.set(...S.gd),w)}}
   else if(this.bt>0){gT.set(...S.bl);dT.set(...S.bd);if(S.bo){zw=0;end=S.bo}}else{gT.set(...S.g);dT.set(...S.gd);gT.y+=.008*Math.sin(this.ph*3.1)}
-  if(this.first||(this.gk=(this.gk||0)+dt)<.05&&false){this.gL.copy(gT);this.dL.copy(dT)}else{this.gL.lerp(gT,k);this.dL.lerp(dT,k)}this.dL.normalize();
+  if(this.first||(this.gk=(this.gk||0)+dt)<.05&&false){this.gL.copy(gT);this.dL.copy(dT)}else{const kw=att?1-Math.exp(-dt*(45+140*ss(.45,.85,u))):k;this.gL.lerp(gT,kw);this.dL.lerp(dT,kw)}this.dL.normalize();
   this.zw2+=((zw||end?1:0)-this.zw2)*Math.min(1,dt*(att?30:12));
   const L2W=(v,o)=>o.set(s*v.x,v.y,zs*v.z),G=L2W(this.gL,V()).add(Sh),D=L2W(this.dL,V()).normalize();
   // Treffer: die Schlagfläche der Waffe trifft genau den Zielpunkt (Bahn wird um den Unterschied gebogen)
-  if(att&&this.aim){const kk=c.bahn.find(x=>x[0]==1);if(kk){const g1=L2W(V(...(kk[1]||S.g)),V()).add(Sh),d1=L2W(V(...(kk[2]||S.gd)),V()).normalize(),cv=V().copy(this.aim).sub(g1.addScaledVector(d1,S.sw));if(cv.length()>.38)cv.setLength(.38);G.addScaledVector(cv,ss(.4,1,u)*(1-ss(1.12,1.55,u)))}}
+  if(att&&this.aim){const kk=c.bahn.find(x=>x[0]==1);if(kk){const g1=L2W(V(...(kk[1]||S.g)),V()).add(Sh),d1=L2W(V(...(kk[2]||S.gd)),V()).normalize(),cv=V().copy(this.aim).sub(g1.addScaledVector(d1,S.sw));if(cv.length()>.38)cv.setLength(.38);G.addScaledVector(cv,ss(.66,1,u)*(1-ss(1.12,1.55,u)))}}
   const wt=this.gw,gr=fw[rm].userData.griff,h=HA+rm*R_,la=LA+rm*R_;
   const pole=s15.copy(Sh).addScaledVector(t1.set(0,0,zs),.35).addScaledVector(t2.set(s,0,0),.1+.3*ss(0,.35,this.gL.y)).add(t3.set(0,-.5+.9*ss(0,.35,this.gL.y),0));
   this.greif(ua,la,h,gr,G,D,pole,wt);
