@@ -1,5 +1,5 @@
 // Massaker: Gegner kommen in Wellen von links und rechts, Waffen, viel Blut
-import{kontaktWeg}from'./kontakt.js';import{E}from'./einst.js';import{bau}from'./mensch.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{WAFFEN}from'./waffen.js';import{bewaffnen}from'./waffen.js';import{Wunden}from'./wunden.js';import*as snd from'./ton.js';import{GR,R,S,cam}from'./bild.js';import{bound,heal,hook,msg,stepF,strike,tag}from'./kampf.js';import{$,G,W,clamp,cs,rnd}from'./kern.js';import{ai}from'./ki.js';import{K,O0}from'./liga.js';import{sc}from'./menue.js';import{inp}from'./steuerung.js';import{drip,stepP}from'./teilchen.js';import{vs}from'./laden.js';import{kaempferBereit,zufallsArena}from'./auswahl.js';import{anwenden}from'./karriere.js';import{belohnen,frei,kostet,kaufeTeil,karriere}from'./karriere.js';
+import{kontaktWeg}from'./kontakt.js';import{E}from'./einst.js';import{bau}from'./mensch.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{WAFFEN}from'./waffen.js';import{bewaffnen}from'./waffen.js';import{Wunden}from'./wunden.js';import*as snd from'./ton.js';import{GR,R,S,cam}from'./bild.js';import{imBild}from'./kamera.js';import{bound,heal,hook,msg,stepF,strike,tag,zielWahl}from'./kampf.js';import{$,G,W,clamp,cs,rnd}from'./kern.js';import{ai}from'./ki.js';import{K,O0}from'./liga.js';import{sc}from'./menue.js';import{inp}from'./steuerung.js';import{drip,stepP}from'./teilchen.js';import{vs}from'./laden.js';import{kaempferBereit,zufallsArena}from'./auswahl.js';import{anwenden}from'./karriere.js';import{belohnen,frei,kostet,kaufeTeil,karriere}from'./karriere.js';
 const MZ={on:0,lv:1,E:[],pool:[],left:0,kills:0,w:'faust',st:0,nt:0};
 const ZU=a=>a[Math.random()*a.length|0],rf=()=>'#'+[0,0,0].map(()=>((25+Math.random()*170)|0).toString(16).padStart(2,'0')).join('');
 const maxA=lv=>Math.min(3,1+Math.floor(lv/2)),zahl=lv=>3+2*lv;
@@ -11,7 +11,7 @@ function strolch(){const f=Math.random()<.5;// gemischt: Männer und Frauen
   unten:K(ZU(f?['jeans','leggings','leggings','jogger','mma']:['jeans','jogger','jeans','mma','boxer']),rf(),rf()),oben:K(ZU(f?['tank','shirt','hoodie','bh']:['','tank','shirt','hoodie','leder']),rf(),rf()),haende:K(''),fuesse:K(ZU(['schuhe','schuhe','']),'#151515','#d0d0d0')}}
 function mzWerte(lv){const k=lv-1;return{n:'',ai:{re:Math.max(.16,.5-.03*k),ag:Math.min(.88,.45+.04*k),bl:Math.min(.72,.12+.05*k),sk:Math.min(.9,.3+.05*k),kick:.35},hp:45+8*k,pw:.5+.05*k}}
 // Gegner nur einmal beim Start bauen (hinter der Ladekarte) und dann wiederverwenden: sonst hängt das Spiel bei jedem Level
-async function mzBau(){mzWeg();const figs=await Promise.all(Array.from({length:4},()=>bau(strolch())));
+async function mzBau(){mzWeg();const figs=await Promise.all(Array.from({length:4},()=>bau({...strolch(),sparsam:true})));
  for(const fig of figs){const k=new Kaempfer(fig,W.CL,99,-1,mzWerte(1));S.add(fig.root);k.wd=new Wunden(R,fig);hook(k);tattoos(R,fig,{});k.aus=1;MZ.pool.push(k)}
  // einmal zeichnen, damit Bilder und Shader nicht erst beim ersten Auftritt laden
  for(const k of MZ.pool){k.reset(0,-1);k.f.root.updateMatrixWorld(true)}GR.render(S,cam);for(const k of MZ.pool){k.reset(99,-1);k.f.root.visible=false}}
@@ -27,7 +27,7 @@ function mzKo(a,d,pt){if(d===W.P1){G.mode='mzko';G.t=0;G.slow=.25;G.stop=.13;cs.
  // Blutlache waechst unter dem Koerper
  setTimeout(()=>{if(!d.dead||d.aus)return;const p=d.belly,h=d.head;W.BD.lache(p.x,p.z,rnd(.45,.75),4);W.BD.lache(h.x,h.z,rnd(.2,.35),4)},1200)}
 function mzStep(d,dt){const live=MZ.E.filter(e=>!e.dead);
- if(G.mode=='horde'){W.P1.in=inp();let tg=null,bd=1e9;for(const e of live){const q=Math.abs(e.x-W.P1.x)-((e.x-W.P1.x)*W.P1.dir>0?.5:0);if(q<bd){bd=q;tg=e}}W.P1.tg=tg||{x:W.P1.x+W.P1.dir*3};
+ if(G.mode=='horde'){W.P1.in=inp();const tg=zielWahl(W.P1,live);W.P1.tg=tg||{x:W.P1.x+W.P1.dir*3};
   live.sort((a,b)=>Math.abs(a.x-W.P1.x)-Math.abs(b.x-W.P1.x));const K=(MZ.lv<3?1:2)+(E.diff>=3?1:0);// höchstens 2 greifen an (Albtraum 3), der Rest umkreist
   live.forEach((e,i)=>{e.wait=i>=K;e.tg=W.P1;ai(e,W.P1,d)});
   stepF(W.P1,tg||{x:W.P1.x+W.P1.dir},d);if(!W.P1.rag)W.P1.sta=clamp((W.P1.sta??100)+d*9,22,100);W.P1.spam=Math.min(W.P1.spam||0,3);for(const e of MZ.E)stepF(e,W.P1,d);if(tg)strike(W.P1,tg);for(const e of live)if(G.mode=='horde')strike(e,W.P1)}
@@ -35,7 +35,8 @@ function mzStep(d,dt){const live=MZ.E.filter(e=>!e.dead);
  // alle schieben sich auseinander (nur wer steht)
  const L=[W.P1,...MZ.E.filter(e=>!e.dead)].filter(f=>!f.rag&&f.st!='getup');for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],q=b.hip.x-a.hip.x,m=.6;if(Math.abs(q)<m){const p=(m-Math.abs(q))*.5*(q>=0?1:-1);a.x-=p;b.x+=p}}
  bound(W.P1,6);for(const e of MZ.E)bound(e,10);stepP(d);W.H.tick(W.time);
- for(const f of[W.P1,...MZ.E]){f.wd.tick(d,drip);if(f.f.feder)f.f.feder.tick(d)}
+ for(const e of MZ.E)e.f.root.visible=imBild(e);
+ for(const f of[W.P1,...MZ.E])if(f.f.root.visible){f.wd.tick(d,drip);if(f.f.feder)f.f.feder.tick(d)}
  for(const e of MZ.E)if(e.dead&&(e.dt+=d)>5){e.f.root.visible=false;e.aus=1;e.x=99}MZ.E=MZ.E.filter(e=>!e.aus);
  if(G.mode!='horde')return;
  if(MZ.left>0&&live.length<maxA(MZ.lv)&&(MZ.st-=d)<0){mzSpawn();MZ.st=rnd(.5,1.5)}

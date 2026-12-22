@@ -14,4 +14,6 @@ function camera(dt){const a=cv.width/cv.height,x1=W.P1.rag?W.P1.pos[0].x:W.P1.hi
  if(G.mode=='ko'){h=a>1?Math.max(2.25,(s+1.5)/a):h;cy=1;yaw=G.win===W.P1?-.3:.3;y*=.97}
  const D=h/2/tf,k=dt?1-Math.exp(-(G.mode=='ko'?2.4:5)*dt):1;cs.x+=(clamp(x,W.weg?-1.2:MZ.on?-6.5:-3.3,W.weg?38:MZ.on?6.5:3.3)-cs.x)*k;cs.y+=(y-cs.y)*k;cs.d+=(D-cs.d)*k;cs.yaw+=(yaw-cs.yaw)*(dt?1-Math.exp(-3*dt):1);cs.cy+=(cy-cs.cy)*k;cs.sh*=Math.exp(-9*dt);
  const j=cs.sh*.035*(E.shake?1:0),t=W.time;cam.aspect=a;cam.position.set(cs.x+Math.sin(cs.yaw)*cs.d+Math.sin(t*71)*j+Math.sin(t*.7)*.018,cs.cy+(cs.y-1)+Math.sin(t*83)*j+Math.sin(t*.9)*.012,Math.cos(cs.yaw)*cs.d);cam.lookAt(cs.x+Math.sin(t*67)*j,cs.y,0);cam.updateProjectionMatrix()}
-export{camera};
+// ist der Kämpfer (ungefähr) zu sehen? Was außerhalb ist, wird nicht gezeichnet
+const imBild=f=>Math.abs((f.rag?f.pos[0].x:f.hip.x)-cs.x)<cs.d*Math.tan(cam.fov*Math.PI/360)*cam.aspect+1.1;
+export{camera,imBild};

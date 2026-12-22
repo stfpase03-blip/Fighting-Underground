@@ -33,6 +33,15 @@ function akro(f,a){if(f.rag)return;f.mv=0;f.bt=0;f.cr=0;if(a.k=='sprung'){f.go('
  else{f.go('akro',a.d*f.dir>0?'rolle':'rolleR',.1,f.tempo||1);snd.whoosh(.5,pan(f),.1,null,1)}}
 const blocks=(f,a)=>!f.busy&&!(f.wob>0)&&!(f.in.x*f.dir>.35)&&(f.o.ai?f.ab:true)&&(!a||(a.x-f.x)*f.dir>0);
 const wfn=(f,m)=>!m.ft&&f.waffe?WAFFEN[f.waffe]:null;
+// Mehrere Gegner: man bleibt bei seinem; das Steuerkreuz zur anderen Seite dreht zu dem, der dort steht
+function zielWahl(p,live){let t=p.zt;if(t&&!live.includes(t))t=null;
+ const d=e=>Math.abs(e.x-p.x),nah=L=>L.reduce((a,b)=>!a||d(b)<d(a)?b:a,null),frei=!p.busy||p.st=='att'&&p.clip&&p.t>p.clip.hit+.2;
+ if(frei||!t){const w=Math.abs(p.in.x)>.35?Math.sign(p.in.x):0,q=w?nah(live.filter(e=>(e.x-p.x)*w>0)):null;
+  if(q&&d(q)<3.4&&(!t||(t.x-p.x)*w<=0||d(q)<d(t)-.4))t=q;
+  else{const n=nah(live);if(!t)t=nah(live.filter(e=>(e.x-p.x)*p.dir>=0&&d(e)<d(n)+.5))||n;else if(!w&&d(t)>1.8&&d(n)<d(t)-.9)t=n}}
+ // gleich umdrehen, damit auch der nächste Schlag schon in die richtige Richtung geht
+ if(t&&!p.rag&&(!p.busy||frei&&p.buf)&&Math.abs(t.x-p.x)>.2){const s=t.x>p.x?1:-1;if(s!=p.dir){p.x+=(p.root||0)*p.dir;p.root=0;p.snap(.22);p.dir=s}}
+ return p.zt=t}
 // Zielpunkt am Gegner
 function target(a,d){const m=A[a.cn];if(d.rag||d.st=='getup')return null;if(m.z=='leg'&&d.luft)return null;if(d.st=='akro'&&d.clip&&d.clip.lie&&d.t>.08&&d.t<.8&&m.z!='leg')return null;const s=a.dir;if(m.z=='head'){if(d.cr>.5&&a.cn!='over')return null;const h=d.head,o=V(h.x-s*.055,h.y-.015,h.z+(m.F[2]>.5?-.03:m.F[2]<-.5?.03:0));
   // Stelle im Gesicht wählen (js/wunden.js) und genau dorthin zielen: die Wunde sitzt, wo Faust, Fuß oder Waffe sichtbar treffen
@@ -97,4 +106,4 @@ const bound=(f,L=4.1)=>{if(!f.rag){const h=f.hip.x;if(h>L)f.x-=h-L;if(h<-L)f.x+=
 const heal=()=>{W.P1.wd.clear();W.P2.wd.clear();W.BD.clear()};
 function hook(f){f.land=q=>{cs.sh=Math.max(cs.sh,.6);spray(V(q.pos[4].x,.05,q.pos[4].z),0,14,1.2);snd.fall(1,pan(q));if(q.hp>0)setTimeout(()=>snd.grunt(VO(q),.6,pan(q)),400)};f.step=q=>snd.step(pan(q))}
 function setFig(i,fig){const o=i?W.P2:W.P1;const k=new Kaempfer(fig,W.CL,o.x,o.dir,i?W.FOE:{});S.add(fig.root);try{k.wd=new Wunden(R,fig);hook(k);tattoos(R,fig,fig.d.tat)}catch(e){fig.dispose();if(k.wd)k.wd.dispose();throw e}kontaktWeg(o);o.f.dispose();o.wd.dispose();if(i)W.P2=k;else W.P1=k;Object.assign(window,{P1:W.P1,P2:W.P2});return k}
-export{VO,akro,attack,blocks,bound,collide,control,doAtt,drop,heal,hook,ko,land,msg,pan,setFig,stepF,strike,tag,target,tt,wfn};
+export{VO,akro,attack,blocks,bound,collide,control,doAtt,drop,heal,hook,ko,land,msg,pan,setFig,stepF,strike,tag,target,tt,wfn,zielWahl};

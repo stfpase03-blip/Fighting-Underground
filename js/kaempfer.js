@@ -24,7 +24,7 @@ export class Kaempfer{
   this.sp={head:[V(),V(),150,11],chest:[V(),V(),115,12],spine:[V(),V(),105,12],hip:[V(),V(),140,14]};
   const J=fig.J,ix=fig.ix;this.fist=['_l','_r'].map(s=>J[ix['middle_01'+s]].clone().sub(J[ix['hand'+s]]));this.ankR=J[ix.foot_l].y;this.balR=J[ix.ball_l].y;this.headC=V(0,.085,.035);
   this.feet=[0,1].map(()=>({w:V(),on:false,s:-1,a:V(),h:0,d:.16}));this.reset(x,dir);this.hp=this.lag=this.max}
- reset(x,dir){Object.assign(this,{x,dir,st:'idle',clip:null,t:0,rate:1,hit:false,bl:0,bT:0,mv:0,ph:Math.random()*1.7,wph:0,cr:0,kb:0,rag:null,guard:100,blink:1,hurt:0,in:{x:0,y:0},buf:null,combo:0,ct:0,bt:0,loc:0,aim:null,lim:0,tm:Math.random()*9,open:0,hit2:0,sta:100,gehen:false,gt:0,weh:0,wak:0,wob:0,wimm:0,kon:0,lahm:0,kette:[],zb:9,wb:false,pary:false,blt:0,gL:null,gw:1});
+ reset(x,dir){Object.assign(this,{x,dir,st:'idle',clip:null,t:0,rate:1,hit:false,bl:0,bT:0,mv:0,ph:Math.random()*1.7,wph:0,cr:0,kb:0,rag:null,guard:100,blink:1,hurt:0,in:{x:0,y:0},buf:null,combo:0,ct:0,bt:0,loc:0,aim:null,lim:0,tm:Math.random()*9,open:0,hit2:0,sta:100,zt:null,gehen:false,gt:0,weh:0,wak:0,wob:0,wimm:0,kon:0,lahm:0,kette:[],zb:9,wb:false,pary:false,blt:0,gL:null,gw:1});
   for(const k in this.sp){this.sp[k][0].set(0,0,0);this.sp[k][1].set(0,0,0)}for(const g of this.feet){g.on=false;g.s=-1}this.hp=this.lag=this.max;this.first=true;this.pose(0)}
  get busy(){return this.st!='idle'}
  // in der Luft (Sprung): Füße frei, Boden nicht nachführen

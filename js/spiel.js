@@ -47,7 +47,9 @@ function frame(t){
   const dt=lt?Math.min((t-lt)/1000,.05):0;
   if(lt&&mode!=='menu'){
    sl+=Math.min(t-lt,100);if(++fc>=45){const a=sl/fc;
-    if(a>22&&qual>.85)qual=Math.max(.85,qual*.94);
+    // gegen mehrere Gegner: lieber etwas weicher als ruckelig
+    const min=G.mode==='horde'&&a>26?.72:.85;
+    if(a>22&&qual>min)qual=Math.max(min,qual*.94);
     else if(a<15.5&&qual<1)qual=Math.min(1,qual/.96);
     if(FPS)FPS.textContent=Math.round(1000/a)+' fps · '+Math.round(qual*100)+'% · '+R.info.render.calls+' dc';fc=0;sl=0
    }

@@ -306,7 +306,7 @@ if(o.t=='gijacke'||o.t=='robe')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:
    for(const[P,G]of CG){G.um(x,y,z,.05,tm2);for(const j of tm2){const c=(P[j*3]-v[q*3])*N[0]+(P[j*3+1]-v[q*3+1])*N[1]+(P[j*3+2]-v[q*3+2])*N[2];if(c>dc&&c<.06)dc=c}}
    const m=dc+.011-dh;if(dc>0&&m>0){const w=1-sms(yN+.02,yN+.06,y);for(let c=0;c<3;c++)h[i*3+c]+=N[c]*m*w}}parts.hair.n=normals(h,parts.hair.t)}}
  if(d.sex=='f'){schoen(parts,vi);for(const k of['body','eyes','brows','lash'])if(parts[k])parts[k].n=normals(parts[k].p,k=='body'?parts.body.tAll:parts[k].t,k=='body'?vi:undefined)}
- const f=await Figur.make(c,parts,{skin:d.sex=='f'?'frau':'mann'+((b=>!b?0:b==1||b==9?1:2)(d.bart??1)),bart:d.bart??1,eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!(HS||(NF&&NF.hair)),hairTex:NF?'proc':'haar_'+d.haare,fell:NF?NF.fell:0,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1],
+ const f=await Figur.make(c,parts,{sparsam:d.sparsam,skin:d.sex=='f'?'frau':'mann'+((b=>!b?0:b==1||b==9?1:2)(d.bart??1)),bart:d.bart??1,eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!(HS||(NF&&NF.hair)),hairTex:NF?'proc':'haar_'+d.haare,fell:NF?NF.fell:0,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1],
   // Muskelrelief der Haut (Sixpack): nur so stark wie Muskeln da sind, unter Fett fast weg
   // Adern: viel Muskeln = deutlich, wenig = keine; Fett verdeckt sie
   vene:((m,f)=>m*m*(3-2*m)*(1-f*f*(3-2*f))*(d.sex=='f'?.4:1))(Math.min(1,Math.max(0,((d.muscle??.5)-.3)/.7)),Math.min(1,Math.max(0,((d.weight??.5)-.5)/.4))),
