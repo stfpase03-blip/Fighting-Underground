@@ -93,7 +93,7 @@ float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(
  // Basketball-Shorts: seitliche Eingrifftaschen mit Riegel
  if(uA==11){vec2 p=vec2(abs(vB.x),uM.z-vB.y);float d=dot(p-vec2(.11,uH.x),normalize(vec2(1.,-.36))),in_=vo*step(uH.x,p.y)*smoothstep(uH.x+.15,uH.x+.13,p.y)*step(p.x,.19);naht=max(naht,lin(d,.0024)*in_);faden=max(faden,(strich(d+.006,p.y,.001)+strich(d+.012,p.y,.001))*in_);hh+=smoothstep(-.001,.002,d)*in_*.0014;col*=1.-.35*in_*smoothstep(.009,.0,d)*step(0.,d);}
  // Hoodie: Kordeln
- if(uA==1){float dy=uM.w+.055-vB.y,cx=abs(vB.x)-.03-.05*max(0.,dy)*.25-.002*sin(dy*50.),k=bnd(abs(cx),.0026)*vo*step(0.,dy)*step(dy,.15+.02*step(0.,vB.x))*(1.-arm);col=mix(col,uC2*.92+.03,k);hh+=k*.0025;float en=bnd(abs(cx),.0036)*vo*step(.135+.02*step(0.,vB.x),dy)*step(dy,.15+.02*step(0.,vB.x))*(1.-arm);col=mix(col,vec3(.32,.31,.3),en);}
+ if(uA==1||uA==12){float dy=uM.z-vB.y,cx=abs(vB.x)-.03-.05*max(0.,dy)*.25-.002*sin(dy*50.),k=bnd(abs(cx),.0026)*vo*step(0.,dy)*step(dy,.22+.02*step(0.,vB.x))*(uA==12?1.:1.-arm);col=mix(col,uC2*.92+.03,k);hh+=k*.0025;float en=bnd(abs(cx),.0036)*vo*step(.205+.02*step(0.,vB.x),dy)*step(dy,.22+.02*step(0.,vB.x))*(uA==12?1.:1.-arm);col=mix(col,vec3(.32,.31,.3),en);}
  // Boxstiefel: vA = (quer, Höhe), vArm = Strecke ab Knöchel nach vorn, uM = (Knöchelhöhe, Schafthöhe, Ballen, Spitze)
  if(uA==20){float l=vA.x,y=vA.y,s_=vArm,al=abs(l);float so=smoothstep(.0236,.0226,y);
   float t=y-s_,t0=.062-uM.z,fr=smoothstep(-.01,.012,s_+max(0.,y-uM.x)*.0+(y>uM.x?.02:0.))*step(t0,t)*(1.-so)*step(y,uM.y-.006)*step(.05,vCS.x);
