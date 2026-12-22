@@ -201,9 +201,7 @@ export class Wunden{
   this.quelle(c,n,tg,l,(.013+dm*.0008)*(stich?1.6:1),{zone});return 2}
  // Blut auf Faust, Fuß oder den Körper: Abdruck plus Spritzer
  smear(zone,pt){if(!BLUT())return;const m=this.f.m.body,v=V();let b=-1,bd=1e9;for(const i of this.Z[zone]){m.getVertexPosition(i,v);const e=v.distanceToSquared(pt);if(e<bd){bd=e;b=i}}
-  if(b<0)return;const c=this.bp(b),n=this.N(b),d=V().crossVectors(n,UP);if(d.lengthSq()<.01)d.set(1,0,0);d.normalize().applyAxisAngle(n,rnd(0,3));this.paint(6,{c,n,d,r:rnd(.01,.016),l:rnd(.014,.024),s:rnd(.7,1)});this.paint(3,{c,n,d,r:.03,s:.8})}
- // feine Spritzer: dir = Flugrichtung in der Welt, k = Menge 0..1
- spritzer(zone,dir,k){if(!BLUT()||this.pq.length>30)return;const L=this.Z[zone],b=zone=='head'?5:3,d=V().copy(dir).transformDirection(this.inv(b)).normalize();let i=-1;for(let q=0;q<24;q++){const j=L[Math.random()*L.length|0];if(this.N(j).dot(d)<-.45&&(zone!='torso'||this.P[j*3+1]>this.nose.y-.55)){i=j;break}}if(i<0)return;const c=this.bp(i),n=this.N(i),t=V().copy(d).addScaledVector(n,-d.dot(n));if(t.lengthSq()<.01)t.set(0,1,0);this.paint(3,{c,n,d:t.normalize(),r:zone=='head'?rnd(.04,.06):rnd(.07,.12),s:clamp(.3+k*.7)})}
+  if(b<0)return;const c=this.bp(b),n=this.N(b),d=V().crossVectors(n,UP);if(d.lengthSq()<.01)d.set(1,0,0);d.normalize().applyAxisAngle(n,rnd(0,3));this.paint(6,{c,n,d,r:rnd(.01,.016),l:rnd(.014,.024),s:rnd(.7,1)});}
  // Schmutz: was am Boden liegt, wird dreckig
  dirt(dt){const f=this.f;if(!f.ix)return;this.dacc=(this.dacc||0)+dt;if(this.dacc<.1)return;const h=this.dacc;this.dacc=0;
   for(const[nm,r,mx]of DIRT){const b=f.ix[nm];if(b===undefined)continue;const bo=f.bones[b];bo.getWorldPosition(tw);if(tw.y>r+.05)continue;
