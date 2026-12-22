@@ -30,7 +30,7 @@ function mzStep(d,dt){const live=MZ.E.filter(e=>!e.dead);
  if(G.mode=='horde'){W.P1.in=inp();let tg=null,bd=1e9;for(const e of live){const q=Math.abs(e.x-W.P1.x)-((e.x-W.P1.x)*W.P1.dir>0?.5:0);if(q<bd){bd=q;tg=e}}W.P1.tg=tg||{x:W.P1.x+W.P1.dir*3};
   live.sort((a,b)=>Math.abs(a.x-W.P1.x)-Math.abs(b.x-W.P1.x));const K=(MZ.lv<3?1:2)+(E.diff>=3?1:0);// höchstens 2 greifen an (Albtraum 3), der Rest umkreist
   live.forEach((e,i)=>{e.wait=i>=K;e.tg=W.P1;ai(e,W.P1,d)});
-  stepF(W.P1,tg||{x:W.P1.x+W.P1.dir},d);for(const e of MZ.E)stepF(e,W.P1,d);if(tg)strike(W.P1,tg);for(const e of live)if(G.mode=='horde')strike(e,W.P1)}
+  stepF(W.P1,tg||{x:W.P1.x+W.P1.dir},d);if(!W.P1.rag)W.P1.sta=clamp((W.P1.sta??100)+d*9,22,100);W.P1.spam=Math.min(W.P1.spam||0,3);for(const e of MZ.E)stepF(e,W.P1,d);if(tg)strike(W.P1,tg);for(const e of live)if(G.mode=='horde')strike(e,W.P1)}
  else{stepF(W.P1,W.P1,d);for(const e of MZ.E){e.wait=1;stepF(e,W.P1,d)}if(G.t>3.5&&$('end').hidden){$('ctl').hidden=true;$('end').hidden=false;$('et').textContent='Du liegst.';$('ep').textContent='Level '+MZ.lv+', '+MZ.kills+' besiegt. Bestes Level: '+mzBest()+'.';$('en').textContent='Noch mal'}}
  // alle schieben sich auseinander (nur wer steht)
  const L=[W.P1,...MZ.E.filter(e=>!e.dead)].filter(f=>!f.rag&&f.st!='getup');for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],q=b.hip.x-a.hip.x,m=.6;if(Math.abs(q)<m){const p=(m-Math.abs(q))*.5*(q>=0?1:-1);a.x-=p;b.x+=p}}
@@ -39,16 +39,16 @@ function mzStep(d,dt){const live=MZ.E.filter(e=>!e.dead);
  for(const e of MZ.E)if(e.dead&&(e.dt+=d)>5){e.f.root.visible=false;e.aus=1;e.x=99}MZ.E=MZ.E.filter(e=>!e.aus);
  if(G.mode!='horde')return;
  if(MZ.left>0&&live.length<maxA(MZ.lv)&&(MZ.st-=d)<0){mzSpawn();MZ.st=rnd(.5,1.5)}
- if(MZ.left<=0&&!live.length&&!MZ.nt){MZ.nt=2.6;msg('Level '+MZ.lv+' geschafft');snd.clang(2);W.P1.hp=W.P1.lag=Math.min(W.P1.max,W.P1.hp+35)}
+ if(MZ.left<=0&&!live.length&&!MZ.nt){MZ.nt=2.6;msg('Level '+MZ.lv+' geschafft');snd.clang(2);W.P1.hp=W.P1.lag=Math.min(W.P1.max,W.P1.hp+35);W.P1.sta=100;W.P1.spam=0}
  if(MZ.nt>0&&(MZ.nt-=d)<=0){MZ.nt=0;MZ.lv++;localStorage.setItem('bf3d-mbest',Math.max(mzBest(),MZ.lv));mzLevel()}}
 function mzLevel(){MZ.left=zahl(MZ.lv);MZ.st=1.2;MZ.nt=0;msg('Level '+MZ.lv);snd.clang(1)}
 async function mzStart(w){if(G.busy)return;G.busy=1;const v=vs(W.P1.f.d.name||'Du','Wellen',WAFFEN[w].n,'Massaker · '+WAFFEN[w].n);for(const e of['menu','end','help','shw','mzw'])$(e).hidden=true;heal();MZ.on=1;MZ.w=w;MZ.lv=1;MZ.kills=0;MZ.paid=0;anwenden(W.P1,false);W.P1.waffe=w=='faust'?null:w;bewaffnen(W.P1.f,w);W.P1.C=W.CS[w]||W.CL;W.P2.f.root.visible=false;
- G.mode='mzko';G.t=-99;$('mzi').textContent='Lade ...';$('hud').hidden=false;$('hud').classList.add('mz');W.P1.reset(0,1);
+ G.mode='mzko';G.t=-99;$('mzi').textContent='Lade ...';$('hud').hidden=false;$('hud').classList.add('mz');W.P1.reset(0,1);W.P1.sta=100;W.P1.spam=0;
  try{await v.bereit();zufallsArena();await mzBau();await v.warte()}finally{G.busy=0}v.weg();if(!MZ.on)return mzWeg();G.mode='horde';G.t=0;G.slow=1;G.stop=0;$('ctl').hidden=false;$('n1').textContent=W.P1.f.d.name||'Du';mzLevel()}
 // Geld und XP je besiegtem Gegner, einmal ausgezahlt
 function lohn(){const n=MZ.kills-MZ.paid;if(n<=0)return null;MZ.paid=MZ.kills;return belohnen(n*8,n*5,0)}
 function mzAus(){if(!MZ.on)return;lohn();MZ.on=0;mzWeg();bewaffnen(W.P1.f,null);W.P1.waffe=null;W.P1.C=W.CL;W.P1.tg=null;W.P2.f.root.visible=true;$('hud').classList.remove('mz');$('en').textContent='Noch mal'}
-function mzHud(){sc($('b1').children[0],W.P1.lag/W.P1.max);sc($('b1').children[1],W.P1.hp/W.P1.max);sc($('g1').firstChild,W.P1.guard/100);W.P1.lag+=(W.P1.hp-W.P1.lag)*.05;$('tm').textContent=MZ.lv;if(MZ.on&&G.t>-50)$('mzi').textContent='Level '+MZ.lv+' · noch '+(MZ.left+MZ.E.filter(e=>!e.dead).length)+' · '+MZ.kills+' besiegt'}
+function mzHud(){sc($('b1').children[0],W.P1.lag/W.P1.max);sc($('b1').children[1],W.P1.hp/W.P1.max);sc($('g1').firstChild,W.P1.guard/100);{const s=$('s1'),a=W.P1.sta??100;sc(s.firstChild,a/100);s.classList.toggle('lo',a<25)}W.P1.lag+=(W.P1.hp-W.P1.lag)*.05;$('tm').textContent=MZ.lv;if(MZ.on&&G.t>-50)$('mzi').textContent='Level '+MZ.lv+' · noch '+(MZ.left+MZ.E.filter(e=>!e.dead).length)+' · '+MZ.kills+' besiegt'}
 $('mz').onclick=async()=>{if(!(await kaempferBereit()))return;$('menu').hidden=true;$('mzw').hidden=false;MZ.ang=null;mzListe()};
 // Waffen: gekaufte starten sofort, die anderen kauft man mit zweimal Tippen
 function mzListe(text){$('mzb').textContent=text||(karriere().geld+' $'+(mzBest()?' · Bestes Level: '+mzBest():''));$('mzl').innerHTML=Object.entries(WAFFEN).map(([k,w])=>frei('waffe:'+k)?`<button class="btn" data-w="${k}">${w.n}</button>`:`<button class="btn lk" data-l="${k}">🔒 ${w.n} · ${kostet('waffe:'+k)} $</button>`).join('')}

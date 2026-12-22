@@ -83,6 +83,7 @@ Realistisches 3D-Kampfspiel fürs Handy, Kamera von der Seite (wie Shadow Fight 
 - [x] iPhone-Runde: ton.js baut nach Unterbrechung/App-Wechsel bei der nächsten Berührung ein neues AudioContext (nur Anstoßen reichte nicht); Auflösung im Kampf höchstens 2-fach und nie unter 85 % (spiel.js size()); Haut/Stoff gegen blitzende Punkte: Glanz-Untergrenze .34, Glanz-Beruhigung an Kanten, sichere Normalen (am iPhone noch nicht bestätigt)
 - [x] Blut realistischer (Nutzer spielt mit „viel“): Platzwunden schmal und glatt (keine Zickzack-/Kreuz-Risse, weniger Relief), höchstens 8 Rinnsale mit ruhigem Lauf und durchscheinendem Rand, Verwischtes fleckig statt gestreift, Nase weniger rot und seltener offen, keine Punkte-Spritzer (auch nicht auf der Brust), Fäuste reißen keinen Stoff auf
 - [x] Zugeschwollenes Auge sah wie ein Loch aus: nah am Auge keine Schwellung mehr (beule() in wunden.js; sie drückte Lid/Braue über den Augapfel), Auge schließt höchstens zu 30 %, Blut/Wunde/Blauviolett sparen die Augen aus (uAu im Mal-Shader)
+- [x] Massaker: Ausdauer-Leiste wurde nie neu gezeichnet (mzHud), Ausdauer lädt in Wellen schneller, fällt nie unter 22 und ist nach jedem Level voll
 - Später verbessern (eigene Notiz): Kleidung liegt noch eng wie Farbe an (Schritt 4 macht Stoff)
 
 ## Spar-Regeln (verbindlich für alle Sessions)
