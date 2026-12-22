@@ -75,7 +75,7 @@ function land(a,d,m,pt){const s=a.dir,wf=wfn(a,m),mz=G.mode=='horde'&&!W.weg,q=m
  if(m.z=='head')d.f.skin.userData.u.uSweat.value=Math.min(1,d.f.skin.userData.u.uSweat.value+.02);
  spray(pt,s,m.hv?16:7,m.hv?3.4:2.2);G.stop=(m.hv?.085:.05)*(wf&&wf.hs||1)*(m.fin?1.6:1);if(kn)tag(a,'Konter');else if(a.kn)tag(a,a.kn);else if(crit)tag(a,'Volltreffer');else if(a.combo>2)tag(a,a.combo+' Treffer');
  d.push(m.z,pt,F);if(d.hp<=0){ko(a,d,m,pt);return}
- d.kb=s*m.kb*(wf&&wf.kb||1);effekt(a,d,m,pt,dm);if(G.mode!='show'&&Math.random()<(m.kd||0)+(d.hp/d.max<.3?.08:0)+(d.wob>0?.3:0)){d.wob=0;drop(a,d,m,.8);return}
+ d.kb=s*m.kb*(wf&&wf.kb||1);effekt(a,d,m,pt,dm);if(G.mode!='show'&&!(d.kds>0)&&Math.random()<(m.kd||0)*.35+(d.hp/d.max<.3?.03:0)+(d.wob>0?.12:0)){d.wob=0;d.kds=9;drop(a,d,m,.8);return}
  // Wackeln: viele Kopftreffer -> weiche Knie, Deckung hängt
  if(G.mode!='show'&&d.wak>30&&!(d.wob>0)&&d.wimm<=0){d.wob=1.7;d.wak=0;d.wimm=6;d.buf=null;tag(d,'Wackelt')}
  d.go('stun',null,.12);d.stun=m.hv?.5:.27;
@@ -88,7 +88,7 @@ function msg(s){const e=$('msg');e.textContent=s;e.classList.remove('s');void e.
 // wie stark jemand blutet (Schnitte + Nase)
 const blut=f=>{const w=f.wd;if(!w)return 0;let r=w.nb?w.nb.rate:0;for(const k of w.cuts)r+=k.rate;return r};
 function stepF(f,e,dt){kontakt(f);f.dtl=dt;f.lag+=(f.hp-f.lag)*Math.min(1,dt*2.5);f.bt=Math.max(0,f.bt-dt);if(f.bt<=0)f.guard=Math.min(100,f.guard+dt*9*(f.regen||1));if(f.ct>0&&(f.ct-=dt)<=0){f.combo=0;f.kette=[]}
- f.kon=Math.max(0,(f.kon||0)-dt);if(f.blt>0&&!f.rag){f.blt-=dt;if(f.hp>1)f.hp=Math.max(1,f.hp-dt*.8)}f.lahm=Math.max(0,(f.lahm||0)-dt);f.wimm=Math.max(0,(f.wimm||0)-dt);f.wak=Math.max(0,(f.wak||0)-dt*5);
+ f.kon=Math.max(0,(f.kon||0)-dt);if(f.blt>0&&!f.rag){f.blt-=dt;if(f.hp>1)f.hp=Math.max(1,f.hp-dt*.8)}f.lahm=Math.max(0,(f.lahm||0)-dt);f.wimm=Math.max(0,(f.wimm||0)-dt);if(!f.rag&&f.st!='getup')f.kds=Math.max(0,(f.kds||0)-dt);f.wak=Math.max(0,(f.wak||0)-dt*5);
  f.spam=Math.max(0,(f.spam||0)-dt*1.1);f.htk=Math.max(0,(f.htk||0)-dt*1.4);if(!f.rag)f.sta=Math.min(100,(f.sta??100)+dt*(f.busy?2:Math.abs(f.mv)<.1?19:9)*(f.regen||1)*(f.o.sw=='puste'?.6:1));
  const sw=f.f.skin.userData.u.uSweat;sw.value=Math.min(1,sw.value+dt*.008);
  if(f.rag){f.remember();f.ragStep(dt);f.pose(dt);if(f.hp>0&&(f.rag.calm>.12&&f.rag.t>.9||f.rag.t>2.4)){f.rise()}return}
