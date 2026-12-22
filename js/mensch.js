@@ -233,7 +233,7 @@ if(o.t=='gijacke'||o.t=='robe')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:
  if(HOOD){const h=kapuzeAuf(bp,bt,A('body.uv'),A('body.ji'),A('body.jw'),J,ixb),o=d.oben;if(h){{const H=J[ixb.head];const sr=[];for(let i=0;i<h.p.length/3;i++)sr.push(-1);
   // Rand der Kapuze mit Stoffdicke (runder Saum statt Papierkante)
   const nr=i=>{const d=[h.p[i*3]-H[0],h.p[i*3+1]-H[1]+.03,h.p[i*3+2]-H[2]],l=Math.hypot(...d)||1;return d.map(x=>x/l)};
-  Object.assign(h,wulst(h,sr,nr,(q,p,e,N)=>{const r=p[1]<J[ixb.neck_01][1]-.128?0:.0042,f=(u,w)=>[p[0]+e[0]*r*u+N[0]*r*w,p[1]+e[1]*r*u+N[1]*r*w,p[2]+e[2]*r*u+N[2]*r*w,.3];return[f(.4,.6),f(1,.1),f(.6,-.7),f(-.5,-1),f(-1.5,-1),f(-1.5,-1)]}))}
+  Object.assign(h,wulst(h,sr,nr,(q,p,e,N)=>{const r=p[1]<h.unten+.006?0:.0042,f=(u,w)=>[p[0]+e[0]*r*u+N[0]*r*w,p[1]+e[1]*r*u+N[1]*r*w,p[2]+e[2]*r*u+N[2]*r*w,.3];return[f(.4,.6),f(1,.1),f(.6,-.7),f(-.5,-1),f(-1.5,-1),f(-1.5,-1)]}))}
  const n=h.p.length/3;parts.kapuze_auf={...h,n:normals(h.p,h.t),jg:WK.W.map(()=>new Float32Array(n)),kind:'kapuze',stoff:'fleece',look:'kapuze',ob:1,c:hex(o.c),c2:hex(o.c2||o.c)}}}
  // Augen, Brauen, Wimpern, Haare
  const px=(key,src,Q)=>{Q=Q||(I.px[src]?{I,A}:B.R);const X=Q.A,i3=X(`px.${src}.i`),w3=X(`px.${src}.w`),o3=X(`px.${src}.o`),P=heft(v,i3,w3,o3),t=X(`px.${src}.t`),p={p:P,n:normals(P,t),uv:X(`px.${src}.uv`),ji:X(`px.${src}.ji`),jw:X(`px.${src}.jw`),t};
@@ -283,12 +283,16 @@ if(o.t=='gijacke'||o.t=='robe')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:
   // Sport-BH unter dem Top nur dort behalten, wo er zu sehen ist (sonst drückt er beim Bewegen durch)
   for(const k of['tank','stringer'])if(parts[k]&&parts.bh){const q=parts.bh,P=q.p,t=[],w=i=>WS.innen[k](P[i*3],P[i*3+1],P[i*3+2]);for(let i=0;i<q.t.length;i+=3)if(Math.min(w(q.t[i]),w(q.t[i+1]),w(q.t[i+2]))<.007)t.push(q.t[i],q.t[i+1],q.t[i+2]);q.t=new Uint32Array(t)}
   // Kapuze läuft unten in den Pullover
-  if(parts.kapuze_auf&&parts.hoodie){const h=parts.kapuze_auf,H=parts.hoodie,G2=new Gitter(H.p,H.p.length/3,.03),tmp=[],NB_=new Float32Array(h.p.length);let y0=9;for(let i=1;i<h.p.length;i+=3)y0=Math.min(y0,h.p[i]);for(let i=0;i<h.p.length/3;i++){const x=h.p[i*3],y=h.p[i*3+1],z=h.p[i*3+2],w=1-sms(.012,.07,y-y0);if(w<=0)continue;G2.um(x,y,z,.09,tmp);let bd=1e9;for(const j of tmp){if(H.aux[j*2]<.004)continue;const e=(H.p[j*3]-x)**2+(H.p[j*3+1]-y)**2+(H.p[j*3+2]-z)**2;if(e<bd)bd=e}if(bd>1)continue;
-   // über mehrere Nachbarpunkte gemittelt, sonst wird die Kante zackig
-   let ws=0,d=0;const N=[0,0,0];for(const j of tmp){if(H.aux[j*2]<.004)continue;const dx=x-H.p[j*3],dy=y-H.p[j*3+1],dz=z-H.p[j*3+2],q=Math.exp(-(dx*dx+dy*dy+dz*dz-bd)*6000);ws+=q;d+=q*(dx*H.n[j*3]+dy*H.n[j*3+1]+dz*H.n[j*3+2]);for(let c=0;c<3;c++)N[c]+=q*H.n[j*3+c]}d/=ws;const l=Math.hypot(...N)||1;for(let c=0;c<3;c++)N[c]/=l;
-   const vorn=sms(.02,.06,z-J[ixb.neck_01][2]),flach=sms(.006,.036,y-y0),e=(-.013+(.0045+.012*flach)*vorn-d)*w;for(let c=0;c<3;c++)h.p[i*3+c]+=N[c]*e;
-   // unten dieselbe Licht-Richtung wie der Pullover, sonst sieht man den Übergang
-   const q=1-sms(.02,.085,y-y0);for(let c=0;c<3;c++){NB_[i*3+c]=N[c]*q}}// Kordeln beginnen an der Spitze des Ausschnitts (uM.z im Stoff-Shader), auf Kapuze und Pullover
+  if(parts.kapuze_auf&&parts.hoodie){const h=parts.kapuze_auf,H=parts.hoodie,y0=h.unten,NB_=new Float32Array(h.p.length),R=[],nz=J[ixb.neck_01][2],GH=new Gitter(H.p,H.p.length/3,.03),tmp=[];
+   // Kapuze ist am Halsausschnitt angenäht: ihr unterer Rand liegt genau auf der Ausschnitt-Kante des Pullovers
+   for(let j=0;j<H.p.length/3;j++)if(H.aux[j*2]<.004&&H.p[j*3+1]>y0-.12&&Math.abs(H.p[j*3])<.14)R.push(j);
+   for(let i=0;i<h.p.length/3&&R.length;i++){const x=h.p[i*3],y=h.p[i*3+1],z=h.p[i*3+2],hinten=sms(-.015,-.065,z-nz),w=1-sms(.004,.06,y-y0+.075*hinten);if(w<=0)continue;
+    // hinten liegt die Kapuze auf dem oberen Rücken, vorne ist sie am Ausschnitt angenäht
+    if(hinten>.5){GH.um(x,y,z,.11,tmp);if(tmp.length){let b=1e9;for(const j of tmp){const e=(H.p[j*3]-x)**2+(H.p[j*3+1]-y)**2+(H.p[j*3+2]-z)**2;if(e<b)b=e}let s=0,d=0;const M=[0,0,0];for(const j of tmp){const dx=x-H.p[j*3],dy=y-H.p[j*3+1],dz=z-H.p[j*3+2],q=Math.exp(-(dx*dx+dy*dy+dz*dz-b)*2500);s+=q;d+=q*(dx*H.n[j*3]+dy*H.n[j*3+1]+dz*H.n[j*3+2]);for(let c=0;c<3;c++)M[c]+=q*H.n[j*3+c]}const l=Math.hypot(...M)||1,e=(.006-d/s)*w*(2*hinten-1);for(let c=0;c<3;c++){h.p[i*3+c]+=M[c]/l*e;NB_[i*3+c]=M[c]/l*w*.5}}continue}
+    let ws=0,bd=1e9;const P=[0,0,0],N=[0,0,0],D=R.map(j=>(H.p[j*3]-x)**2+(H.p[j*3+2]-z)**2+.15*(H.p[j*3+1]-y)**2);for(const e of D)if(e<bd)bd=e;
+    R.forEach((j,k)=>{const q=Math.exp(-(D[k]-bd)*12000);ws+=q;for(let c=0;c<3;c++){P[c]+=q*H.p[j*3+c];N[c]+=q*H.n[j*3+c]}});const l=Math.hypot(...N)||1;
+    for(let c=0;c<3;c++){h.p[i*3+c]+=(P[c]/ws+N[c]/l*.002-h.p[i*3+c])*w;NB_[i*3+c]=N[c]/l*w*.7}}
+   // Kordeln beginnen an der Spitze des Ausschnitts (uM.z im Stoff-Shader), auf Kapuze und Pullover
    for(const P_ of[h,H])P_.mass={...(H.mass||{}),bund:J[ixb.neck_01][1]-.04};
    h.n=normals(h.p,h.t);for(let i=0;i<h.p.length/3;i++){const q=Math.hypot(NB_[i*3],NB_[i*3+1],NB_[i*3+2]);if(!q)continue;const m=[0,1,2].map(c=>h.n[i*3+c]*(1-q)+NB_[i*3+c]),l=Math.hypot(...m)||1;for(let c=0;c<3;c++)h.n[i*3+c]=m[c]/l}}
   // Haut unter dem Stoff etwas nach innen setzen: nichts sticht durch
