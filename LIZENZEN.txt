@@ -156,3 +156,5 @@ Tattoos (a/tat/*.jpg), umgerechnet in Tinte (Freisteller, Schwarz-Grau, Sleeves 
   oval-tile – Prisse d&#039;Avennes, Émile, 1877: https://www.oldbookillustrations.com/illustrations/oval-tile/
  Taschenuhr, Kompass, Stacheldraht, Griechisches Band, alle Symbole (Anker, Sanduhr, Schwerter, Krone, Herzen, Karte, Würfel, Blitz, Auge, Mond) und Bänder (Kette, Flecht-, Zacken-, Lorbeerband): eigene Arbeit
  Schriftzüge: Great Vibes, UnifrakturMaguntia, Cinzel (SIL Open Font License 1.1), nur als Bild
+
+Schriften (Google Fonts, beim Start geladen): Big Shoulders Stencil Display (SIL Open Font License 1.1), Permanent Marker (Apache License 2.0)

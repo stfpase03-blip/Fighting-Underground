@@ -166,9 +166,9 @@ function rooftop(){const g=new T.Group(),{box,zyl,boden,add}=teile(g);
  for(const s of[-1,1])R.push(bx(.14,3,.14,1.6,new T.Matrix4().compose(new T.Vector3(s*6.95,4.25,-5.4),new T.Quaternion().setFromEuler(new T.Euler(0,0,s*.72)),new T.Vector3(1,1,1))));
  add(new T.Mesh(verbinde(R),st),0,0,0);
  // Boxring: Pfosten mit Polstern, Seile, Schürze
- zyl(.06,.06,1.6,st,-3.6,.8,-4.2,10);zyl(.06,.06,1.6,st,3.6,.8,-4.2,10);box(.22,1.25,.22,M(lederT(256,141,[150,26,30])),-3.6,.95,-4.2);box(.22,1.25,.22,M(lederT(256,142,[26,70,150])),3.6,.95,-4.2);
- box(7.6,.5,.3,M(lederT(512,143,[26,32,52]),{s:1.2}),0,.25,-4.35);
- const seil=[0xeeeeee,0xc4262e,0x1e5bb8].map(c=>std({color:c,roughness:.65}));for(let i=0;i<3;i++)add(new T.Mesh(new T.CylinderGeometry(.022,.022,7.2,8).rotateZ(Math.PI/2),seil[i]),0,.6+i*.36,-4.2);
+ zyl(.06,.06,1.6,st,-3.6,.8,-4.2,10);zyl(.06,.06,1.6,st,3.6,.8,-4.2,10);box(.22,1.25,.22,M(lederT(256,141,[150,26,30])),-3.6,.95,-4.2);box(.22,1.25,.22,M(lederT(256,142,[34,30,30])),3.6,.95,-4.2);
+ box(7.6,.5,.3,M(lederT(512,143,[36,26,26]),{s:1.2}),0,.25,-4.35);
+ const seil=[0xefe7d8,0xc4262e,0x1c1816].map(c=>std({color:c,roughness:.65}));for(let i=0;i<3;i++)add(new T.Mesh(new T.CylinderGeometry(.022,.022,7.2,8).rotateZ(Math.PI/2),seil[i]),0,.6+i*.36,-4.2);
  // Boxsack an Kette
  const sack=M(lederT(512,151,[110,30,24]));zyl(.008,.008,2.1,std({color:0x8c9096,metalness:1,roughness:.35}),5.6,4.1,-5.4,6);zyl(.22,.22,1.15,sack,5.6,2.5,-5.4,24);add(new T.Mesh(new T.SphereGeometry(.22,24,10,0,Math.PI*2,0,Math.PI/2),sack),5.6,3.07,-5.4);
  // Hantelbank, Scheiben, Kettlebells, Reifen
@@ -282,9 +282,9 @@ function ubahn(){const g=new T.Group(),{box,zyl,boden,add}=teile(g);
  add(new T.Mesh(new T.PlaneGeometry(30,5.2),M(kachelT(1024,431,{cols:25,rows:26,farbe:[150,144,126],band:{r:[10,11],farbe:[120,58,30]},schmutz:.9,rep:[8,1]}))),0,1.6,-7.6,false);
  const sa=M(kachelT(512,441,{cols:4,rows:21,farbe:[140,134,118],schmutz:.95}));for(const x of[-9,-3.8,3.8,9])box(.6,4.2,.6,sa,x,2.1,-2.1);
  // Stationsschild links (nicht unter der Zeit-Anzeige), Plakate
- const schild=mal(512,128,(c,w,h)=>{c.fillStyle='#1b3f8a';c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(8,8,w-16,h-16);c.fillStyle='#fff';c.font='bold 70px Inter, Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('UNTERGRUND',w/2,h/2+4)});
+ const schild=mal(512,128,(c,w,h)=>{c.fillStyle='#8c1218';c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(8,8,w-16,h-16);c.fillStyle='#fff';c.font='bold 70px Inter, Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('UNTERGRUND',w/2,h/2+4)});
  add(new T.Mesh(new T.PlaneGeometry(2.4,.6),std({map:schild,emissive:0xffffff,emissiveMap:schild,emissiveIntensity:.25,roughness:.3})),-4.4,1.4,-7.55,false);
- for(const[x,c1,c2]of[[2.4,'#ff5e1a','#181c24'],[7.4,'#1e88e5','#f2f2f2']]){const p=mal(256,384,(c,w,h)=>{c.fillStyle=c1;c.fillRect(0,0,w,h);c.fillStyle=c2;c.font='bold 64px Teko, Arial Narrow, sans-serif';c.fillText('FIGHT',20,120);c.fillText('NIGHT',20,190);c.fillRect(20,230,w-40,10);
+ for(const[x,c1,c2]of[[2.4,'#a81218','#efe7d8'],[7.4,'#14100d','#efe7d8']]){const p=mal(256,384,(c,w,h)=>{c.fillStyle=c1;c.fillRect(0,0,w,h);c.fillStyle=c2;c.font='bold 64px Teko, Arial Narrow, sans-serif';c.fillText('FIGHT',20,120);c.fillText('NIGHT',20,190);c.fillRect(20,230,w-40,10);
    for(let i=0;i<900;i++){c.fillStyle=`rgba(40,30,20,${Math.random()*.08})`;const r=Math.random()*6;c.fillRect(Math.random()*w,h*Math.pow(Math.random(),.5),r,r)}c.fillStyle='#d4d2c6';c.beginPath();c.moveTo(w,0);c.lineTo(w-50,0);c.lineTo(w,70);c.fill()});
   add(new T.Mesh(new T.PlaneGeometry(1.4,2.1),std({map:p,roughness:.55})),x,1.5,-7.55,false)}
  // Decke mit Rohren, Kabelkanal und Neonröhren (eine flackert)
