@@ -28,17 +28,17 @@ export function frisurTex(){if(ATL)return ATL;const W=512,H=1024,c=document.crea
 const TU=k=>[k/4+.004,(k+1)/4-.004];
 
 // ---------- Netz-Bauer ----------
-class Netz{constructor(){this.p=[];this.uv=[];this.t=[];this.a=[]}
- pt(x,y,z,u,v,a=1){this.p.push(x,y,z);this.uv.push(u,v);this.a.push(a);return this.p.length/3-1}
+class Netz{constructor(){this.p=[];this.uv=[];this.t=[];this.a=[];this.lo=[]}
+ pt(x,y,z,u,v,a=1,lo=0){this.lo.push(lo);this.p.push(x,y,z);this.uv.push(u,v);this.a.push(a);return this.p.length/3-1}
  quad(a,b,c,d){this.t.push(a,b,c,a,c,d)}
  // Röhre entlang Punkten W mit Radien R; Kachel k; Ringe mit 8 Seiten; vk = Wiederholung der Textur je Meter
  rohr(W,R,k,vk=8,seg=8,deck=true){const[u0,u1]=TU(k);let L=0,prev=null,first=null;const n=W.length;
   for(let i=0;i<n;i++){const a=W[Math.max(0,i-1)],b=W[Math.min(n-1,i+1)],d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1;d[0]/=l;d[1]/=l;d[2]/=l;
    if(i)L+=Math.hypot(W[i][0]-W[i-1][0],W[i][1]-W[i-1][1],W[i][2]-W[i-1][2]);
    const up=Math.abs(d[1])>.9?[1,0,0]:[0,1,0];let e=[d[1]*up[2]-d[2]*up[1],d[2]*up[0]-d[0]*up[2],d[0]*up[1]-d[1]*up[0]];const le=Math.hypot(...e)||1;e=e.map(x=>x/le);const f=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];
-   const cur=[];for(let s=0;s<=seg;s++){const an=s/seg*6.2832,c=Math.cos(an)*R[i],sn=Math.sin(an)*R[i];cur.push(this.pt(W[i][0]+e[0]*c+f[0]*sn,W[i][1]+e[1]*c+f[1]*sn,W[i][2]+e[2]*c+f[2]*sn,mix(u0,u1,s/seg),L*vk))}
+   const cur=[];for(let s=0;s<=seg;s++){const an=s/seg*6.2832,c=Math.cos(an)*R[i],sn=Math.sin(an)*R[i];cur.push(this.pt(W[i][0]+e[0]*c+f[0]*sn,W[i][1]+e[1]*c+f[1]*sn,W[i][2]+e[2]*c+f[2]*sn,mix(u0,u1,s/seg),L*vk,1,W[i].los||0))}
    if(prev)for(let s=0;s<seg;s++)this.quad(prev[s],cur[s],cur[s+1],prev[s+1]);if(!first)first=cur;prev=cur}
-  if(deck){for(const[r,w]of[[first,W[0]],[prev,W[n-1]]]){const c=this.pt(w[0],w[1],w[2],(u0+u1)/2,0);for(let s=0;s<seg;s++)this.t.push(c,r[s],r[s+1])}}}
+  if(deck){for(const[r,w]of[[first,W[0]],[prev,W[n-1]]]){const c=this.pt(w[0],w[1],w[2],(u0+u1)/2,0,1,w.los||0);for(let s=0;s<seg;s++)this.t.push(c,r[s],r[s+1])}}}
  // Karte (flaches Band) entlang Punkten W, Breite b, Richtung q je Punkt
  karte(W,B,Q,k,vk=6){const[u0,u1]=TU(k);let L=0,prev=null;for(let i=0;i<W.length;i++){if(i)L+=Math.hypot(W[i][0]-W[i-1][0],W[i][1]-W[i-1][1],W[i][2]-W[i-1][2]);const w=W[i],q=Q[i],b=B[i];
    const a=this.pt(w[0]-q[0]*b,w[1]-q[1]*b,w[2]-q[2]*b,u0,L*vk),c=this.pt(w[0]+q[0]*b,w[1]+q[1]*b,w[2]+q[2]*b,u1,L*vk);if(prev)this.quad(prev[0],a,c,prev[1]);prev=[a,c]}}
@@ -48,7 +48,7 @@ class Netz{constructor(){this.p=[];this.uv=[];this.t=[];this.a=[]}
 function kopf(K){const{v,NB,vi,nb,J,ixb}=K,yN=J[ixb.neck_01][1],H=J[ixb.head];let top=-9,zf=-9,zb=9,xw=0;const idx=[];
  for(let q=0;q<13380;q++){const x=v[q*3],y=v[q*3+1],z=v[q*3+2];if(y<yN+.02||Math.abs(x)>.13||Math.abs(z-H[2])>.16)continue;idx.push(q);if(y>top)top=y;if(z>zf)zf=z;if(z<zb)zb=z;if(Math.abs(x)>xw)xw=Math.abs(x)}
  const hs=(top-yN)/.27,zc=(zb+zf)/2-.01*hs,C=[0,top-.1*hs,zc];
- const yF=top-.06*hs,yT=top-.098*hs,yNp=yN+.062*hs;
+ const yF=top-.06*hs,yT=top-.098*hs,yNp=yN+(K.hoch?.082:.062)*hs;
  // Haaransatz wie vom Friseur gezogen: vorne gerade über der Stirn, Ecken an den Schläfen, Koteletten, hinten gerader Nacken
  const linie=(x,z)=>{const rz=(z-zc)/(zf-zc);let yh;if(rz>=.35)yh=yF;else if(rz>=.05)yh=mix(yT,yF,sm(.05,.35,rz));else if(z>=zc-.015)yh=yT;else yh=mix(yT,mix(yNp,yT,sm(.62,1.35,Math.atan2(Math.abs(x),zc-z))),sm(.015,.04,zc-z));
   if(K.rund){ // Bogen: Mitte hoch, zu den Schläfen weich herunter, vor dem Ohr ein kurzes Stück tiefer
@@ -77,7 +77,7 @@ function schale(N,K,Kd,off,maske,k,vk=7){const{v,NB,vi,bt}=K,[u0,u1]=TU(k),map=n
  const mk=(x,y,z,nx,ny,nz)=>{const l=Math.hypot(nx,ny,nz)||1,yh=Kd.linie(x,z);
   // Punkte knapp unter dem Ansatz auf die Linie schieben: gerade Kante statt Zacken
   if(y<yh){const p=flaeche(Kd,K,[x-Kd.C[0],yh+.001-Kd.C[1],z-Kd.C[2]]);[x,y,z]=p;if(y<yh)y=yh+.0005}
-  const m=maske(x,y,z),o=.0012+off*m*Math.min(1,.18+Math.max(0,y-yh)*55);
+  const m=maske(x,y,z),o=.0012+off*m*Math.min(1,.18+Math.max(0,y-yh)*(z<Kd.zc-.02&&y<Kd.yT?18:55));
   // Strähnen laufen von der Stirn über den Kopf nach hinten: u quer (x), v = Winkel um die Querachse (ganze Zahl Wiederholungen, keine Naht)
   const an=Math.atan2(z-Kd.zc,y-Kd.C[1])/6.2832;return N.pt(x+nx/l*o,y+ny/l*o,z+nz/l*o,mix(u0,u1,Math.min(1,Math.max(0,x/.3+.5))),an*n,sm(.2,.65,m))};
  const P=r=>{const q=vi[r];return[v[q*3],v[q*3+1],v[q*3+2],NB[q*3],NB[q*3+1],NB[q*3+2]]};
@@ -104,20 +104,21 @@ function band(N,Kd,W,breit,dreh=0,k=1,spitz=.72){const[u0,u1]=TU(k),n=W.length;l
    if(vor&&q[0]*vor[0]+q[1]*vor[1]+q[2]*vor[2]<0)q=q.map(x=>-x);vor=q;const q2=kreuz(d,q);q=add(q.map(x=>x*Math.cos(dreh)),q2,Math.sin(dreh));
    const b=breit*(1-spitz*t*t)*(.3+.7*sm(0,.28,t)),a=add(W[i],q,-b),c=add(W[i],q,b);
    if(W[i].kopf)for(const v of[a,c]){const yh=Kd.linie(v[0],v[2])+.001;if(v[1]<yh)v[1]=yh}
-   const A=N.pt(...a,u0,.015+.97*t),B=N.pt(...c,u1,.015+.97*t);if(prev)N.quad(prev[0],A,B,prev[1]);prev=[A,B]}}
+   const L=W[i].los||0,A=N.pt(...a,u0,.015+.97*t,1,L),B=N.pt(...c,u1,.015+.97*t,1,L);if(prev)N.quad(prev[0],A,B,prev[1]);prev=[A,B]}}
 // Haare, die auf dem Kopf liegen: Start in Richtung d, laufen Richtung ziel; hub = wie weit die Spitzen abstehen
 function liegend(N,Kd,K,d,ziel,weit,o0,o1,breit,R,S=6){const W=[],z=nrm(ziel),a=nrm(d);for(let s=0;s<=S;s++){const t=s/S,dd=nrm(add(a,sub(z,a),t*weit));const p=flaeche(Kd,K,dd,mix(o0,o1,t));p.kopf=1;W.push(p)}band(N,Kd,W,breit,(R()-.5)*.5)}
 // Zopf aus drei Strängen, die übereinander laufen; danach ein Büschel als Ende
-function flechte(N,Kd,W,r,R,quaste=true){const L=[0];for(let i=1;i<W.length;i++)L.push(L[i-1]+Math.hypot(...sub(W[i],W[i-1])));const len=L[L.length-1],M=Math.max(10,Math.round(len/r*2.6));
+function flechte(N,Kd,W,r,R,quaste=true,lose=false){const frei=(p,t)=>{if(lose)p.los=sm(0,.85,t);return p};const L=[0];for(let i=1;i<W.length;i++)L.push(L[i-1]+Math.hypot(...sub(W[i],W[i-1])));const len=L[L.length-1],M=Math.max(10,Math.round(len/r*2.6));
  const bei=x=>{let i=1;while(i<W.length-1&&L[i]<x)i++;const t=(x-L[i-1])/((L[i]-L[i-1])||1);return[add(W[i-1],sub(W[i],W[i-1]),t),nrm(sub(W[i],W[i-1]))]};
  for(let j=0;j<3;j++){const P=[],Rr=[];for(let i=0;i<=M;i++){const t=i/M,[p,d]=bei(t*len),o=nrm(sub(p,Kd.C)),e=nrm(kreuz(d,o)),f=kreuz(e,d),an=t*len/r*1.35+j*2.0944,k=r*(1-.35*t);
-    P.push(add(add(p,e,Math.sin(an)*k*.72),f,Math.sin(an*2)*k*.3));Rr.push(k*.55)}N.rohr(P,Rr,0,22,r<.008?4:6)}
- if(quaste){const[p,d]=bei(len);for(let i=0;i<9;i++){const q=[(R()-.5)*r*1.6,(R()-.5)*r*1.6,(R()-.5)*r*1.6];band(N,Kd,[add(p,d,-r),add(add(p,q,.6),d,r*1.6),add(add(p,q),d,r*4)],r*.55,R()*6)}}}
+    P.push(frei(add(add(p,e,Math.sin(an)*k*.72),f,Math.sin(an*2)*k*.3),t));Rr.push(k*.55)}N.rohr(P,Rr,0,22,r<.008?4:6)}
+ if(quaste){const[p,d]=bei(len);for(let i=0;i<9;i++){const q=[(R()-.5)*r*1.6,(R()-.5)*r*1.6,(R()-.5)*r*1.6];band(N,Kd,[add(p,d,-r),add(add(p,q,.6),d,r*1.6),add(add(p,q),d,r*4)].map(x=>frei(x,1)),r*.55,R()*6)}}}
 // Weg einer Strähne: läuft in Richtung dir über den Kopf; ist sie länger als der Kopf, fällt sie außen am Körper herunter.
 // lift0/lift1 = Höhe über der Haut am Ansatz/Ende, grav = wie schnell sie nach unten fällt; nie über das Gesicht
-function weg(Kd,K,d0,dir,L,lift0,lift1,grav=0,S=7,pony=false){const C=Kd.C,feld=typeof dir=='function';let p=flaeche(Kd,K,d0,lift0),d=nrm(feld?dir(p):dir),frei=false;p.kopf=1;const W=[p],gesicht=q=>q[2]>Kd.zc+.035&&Math.abs(q[0])<.061&&q[1]<Kd.yF+.004;
+function weg(Kd,K,d0,dir,L,lift0,lift1,grav=0,S=7,pony=false,haft=false){const C=Kd.C,feld=typeof dir=='function';let p=flaeche(Kd,K,d0,lift0),d=nrm(feld?dir(p):dir),frei=false;p.kopf=1;const W=[p],gesicht=q=>q[2]>Kd.zc+.035&&Math.abs(q[0])<.061&&q[1]<Kd.yF+.004;
  for(let s=1;s<=S;s++){const t=s/S,n=nrm(sub(p,C));if(feld&&!frei)d=nrm(add(nrm(dir(p)),d,.45));d=add(d,[0,-1,0],grav*(.3+t));if(!frei){const dn=d[0]*n[0]+d[1]*n[1]+d[2]*n[2];d=add(d,n,-dn)}d=nrm(d);let q=add(p,d,L/S);const u=sub(q,C),l=Math.hypot(...u),h=mix(lift0,lift1,t);
-  if(q[1]>C[1]-.035&&!frei){q=flaeche(Kd,K,u,h);q.kopf=1}else{if(!frei){frei=true;Kd.haengt=Math.min(.082*Kd.hs,Math.hypot(p[0]-C[0],p[2]-C[2]))}d=nrm([d[0]*.55,d[1]-.35,d[2]*.55]);const rr=Math.hypot(q[0]-C[0],q[2]-C[2]),m=Kd.haengt-.004*s/S;if(q[1]>Kd.yN+.02&&rr<m){const k=m/(rr||1);q=[C[0]+(q[0]-C[0])*k,q[1],C[2]+(q[2]-C[2])*k]}}
+  if((haft||q[1]>C[1]-.035)&&!frei){q=flaeche(Kd,K,u,h);q.kopf=1}else{if(!frei){frei=true;Kd.ab=p[1];Kd.haengt=Math.min(.082*Kd.hs,Math.hypot(p[0]-C[0],p[2]-C[2]))}d=nrm([d[0]*.55,d[1]-.35,d[2]*.55]);const rr=Math.hypot(q[0]-C[0],q[2]-C[2]),m=Kd.haengt-.004*s/S;if(q[1]>Kd.yN+.02&&rr<m){const k=m/(rr||1);q=[C[0]+(q[0]-C[0])*k,q[1],C[2]+(q[2]-C[2])*k]}}
+  if(frei)q.los=sm(0,.1*Kd.hs,Kd.ab-q[1]);
   if(!pony&&gesicht(q))break;// nie ins Gesicht: die Strähne endet hier
   W.push(q);p=q}
  return W}
@@ -130,7 +131,7 @@ function knoten(N,Kd,K,n,hs,R){const c=flaeche(Kd,K,n,.017*hs),e=nrm(kreuz(n,[1,
 const gummi=(N,p,d,r)=>N.rohr([add(p,d,-.006),add(p,d,.006)],[r,r],0,3,10,false);
 
 // K: {v,NB,vi,nb,bt,J,ixb}; gibt {sc: Kopfhaut je Render-Punkt, hair: Netz oder null, fell: Länge kurzer Haare}
-export function frisur(name,K){K.rund=K.frau||['bob1','bob2','bobpony','bobrund','lang','mittel','surfer'].includes(name);const Kd=kopf(K),{v,vi,nb}=K,{zone,hs,C,top,zc,yN,yT}=Kd,R=rng(name.length*977+13),N=new Netz;
+export function frisur(name,K){K.hoch=['dutt','hochzopf','zoepfe','zopf','flecht','manbun'].includes(name);K.rund=K.frau||['bob1','bob2','bobpony','bobrund','lang','mittel','surfer'].includes(name);const Kd=kopf(K),{v,vi,nb}=K,{zone,hs,C,top,zc,yN,yT}=Kd,R=rng(name.length*977+13),N=new Netz;
  const sc=new Float32Array(nb),kn=new Float32Array(nb);let f=(x,y,z)=>zone(x,y,z,.03),fell=0;
  const mitte=(x,y,z,b=.028)=>1-sm(b,b+.012,Math.abs(x)),weich=(x,y,z)=>zone(x,y,z,.022);
  // zufällige Richtung auf dem behaarten Kopf
@@ -139,6 +140,11 @@ export function frisur(name,K){K.rund=K.frau||['bob1','bob2','bobpony','bobrund'
  const stutz=W=>{const e=W.findIndex(p=>p[1]<Kd.linie(p[0],p[2])+.006);if(e>=0)W.length=e;for(const p of W)p.kopf=1};
  // Wuchs wie in echt: vom Wirbel am Hinterkopf in alle Richtungen nach außen (streu = Unordnung)
  const WIR=flaeche(Kd,K,[.12,.82,-.55]),wirbel=(streu=0,runter=.25)=>{const a=(R()-.5)*streu,b=(R()-.5)*streu,c=(R()-.5)*streu;return p=>{const u=nrm(sub(p,WIR));return[u[0]+a,u[1]-runter+b,u[2]+c]}};
+ // Ohren vermessen: lange Haare legen sich darüber
+ let ox=0,oy=0,oz=0,on=0;for(const q of Kd.idx)if(v[q*3+1]>yN+.05&&v[q*3+1]<yN+.2*hs)ox=Math.max(ox,Math.abs(v[q*3]));
+ for(const q of Kd.idx)if(Math.abs(v[q*3])>ox-.008&&v[q*3+1]>yN+.05&&v[q*3+1]<yN+.2*hs){oy+=v[q*3+1];oz+=v[q*3+2];on++}oy/=on||1;oz/=on||1;
+ // von oben weich nach außen, ab Ohrhöhe gerade herunter (keine Beule am Ohr)
+ const ohr=(p,luft)=>{const dy=p[1]-oy,w=(dy>0?1-sm(0,.085,dy):1-.5*sm(.06,.14,-dy))*(1-sm(1,2,Math.abs(p[2]-oz)/.038)),m=ox+luft*.55-Math.abs(p[0]);if(w>0&&m>0)p[0]+=(Math.sign(p[0])||1)*m*w};
  // Haar-Vorhang: Strähnen in Lagen vom Scheitel über den Kopf zur Seite, dann glatt nach unten.
  // PX = Scheitel, ende = Höhe der Spitzen, rund = nach innen gedreht, fuelle = Volumen, ph0 = wie nah ans Gesicht (0 = vorne)
  const vorhang=(PX,ende,{rund=0,fuelle=1,ph0=1.02,n=74,streu=.008}={})=>{for(let l=0;l<3;l++)for(let i=0;i<n;i++){
@@ -146,14 +152,15 @@ export function frisur(name,K){K.rund=K.frau||['bob1','bob2','bobpony','bobrund'
    const th=mix(.78,-.85,hinten)+(R()-.5)*.16,x0=PX+sg*(.0046+l*.0014),d0=nrm([x0/.085,Math.cos(th),Math.sin(th)]),d1=nrm([Math.sin(ph),-.1,Math.cos(ph)]),W=[];
    const lift=(.0045+l*.0042)*hs*fuelle;
    for(let k=0;k<=9;k++){const t=k/9,p=flaeche(Kd,K,add(d0.map(a=>a*(1-t)),d1,t),lift*(.45+.55*sm(0,.35,t)));p.kopf=1;W.push(p)}
-   const p1=W[9],r0=Math.hypot(p1[0],p1[2]-zc),a0=Math.atan2(p1[0],p1[2]-zc),rA=Math.max(r0,(.087+l*.0035)*hs*(.93+.07*fuelle)),ze=ende+(R()-.5)*streu*2+(2-l)*.004;
+   const p1=W[9],r0=Math.hypot(p1[0],p1[2]-zc),a0=Math.atan2(p1[0],p1[2]-zc),rA=Math.max(r0,(.087+l*.0035)*hs*(.93+.07*fuelle),ox+(.004+l*.003)*hs),ze=ende+(R()-.5)*streu*2+(2-l)*.004;
    const S=p1[1]-ze>.14?12:7;if(p1[1]>ze+.012)for(let k=1;k<=S;k++){const t=k/S,y=mix(p1[1],ze,t),r=mix(r0,rA,sm(0,.3,t))*(1-rund*sm(.55,1,t));W.push([Math.sin(a0)*r,y,zc+Math.cos(a0)*r-(1-hinten)*.012*t])}
    else W.length=Math.max(3,W.findIndex(p=>p[1]<ze)+1||W.length);
    if(ze<yN+.03){const unten=W.slice(10).map(p=>p.slice());if(unten.length>2){aussen(K,unten,unten.map(()=>.006+l*.003));unten.forEach((p,k)=>W[10+k]=p)}}
+   W.forEach((p,k)=>{ohr(p,(.007+l*.0035)*hs);if(k>9)p.los=sm(0,.1*hs,p1[1]-p[1])});
    band(N,Kd,W,(.0082+R()*.002)*hs,(R()-.5)*.22,1,.45)}};
  // vorderste Strähnen: vom Scheitel in zwei Schwüngen über die Stirnecken zur Seite (man sieht, wohin die Haare fallen)
  const schwung=PX=>{for(let i=0;i<64;i++){const sg=i%2?1:-1,u=R(),x0=PX+sg*(.0048+R()*.004),th=mix(.72,1.02,u),d0=nrm([x0/.085,Math.cos(th),Math.sin(th)]),d1=nrm([sg*.93,-.02+R()*.14,.3+u*.22]),W=[];
-   for(let k=0;k<=10;k++){const t=k/10,p=flaeche(Kd,K,add(d0.map(a=>a*(1-t)),d1,t),(.006+R()*.0015+.008*Math.sin(t*3.14))*hs);p.kopf=1;W.push(p)}band(N,Kd,W,(.0062+R()*.002)*hs,(R()-.5)*.25,1,.6)}};
+   for(let k=0;k<=10;k++){const t=k/10,p=flaeche(Kd,K,add(d0.map(a=>a*(1-t)),d1,t),(.006+R()*.0015+.008*Math.sin(t*3.14))*hs);p.kopf=1;ohr(p,.014*hs);W.push(p)}band(N,Kd,W,(.0062+R()*.002)*hs,(R()-.5)*.25,1,.6)}};
  // Scheitel: feine freie Linie in der Grundschicht und auf der Kopfhaut
  const scheitel=PX=>(x,y,z)=>y<yT+.02||z<zc-.055?1:sm(.0016,.004,Math.abs(x-PX));
  // Furche im Scheitel: feine dunklere Linie in Haarfarbe (keine nackte Haut)
@@ -167,7 +174,7 @@ export function frisur(name,K){K.rund=K.frau||['bob1','bob2','bobpony','bobrund'
  else if(name=='messy'||name=='stufen'){f=(x,y,z)=>zone(x,y,z,.014);schale(N,K,Kd,.006*hs,weich,0,5);const M=name=='messy';
   for(let i=0;i<(M?760:600);i++){const q=platz();if(!q)continue;const d=q.d,oben=sm(yT,top-.04,q.p[1]);
    // Wuschelig: in alle Richtungen; Stufen: vom Wirbel nach vorne und zur Seite, in Lagen
-   const W=weg(Kd,K,d,M?wirbel(1.1,-.1):wirbel(.3,.2),(M?.035+R()*.025:.05+R()*.02)*hs,(M?.006:.005)*hs,(M?.008+R()*.024*(.4+oben):.007+oben*.009+R()*.005)*hs,0,7);stutz(W);if(W.length>2)band(N,Kd,W,((M?.0046:.0058)+R()*.0022)*hs,(R()-.5)*.4)}}
+   const W=weg(Kd,K,d,M?wirbel(1.1,-.1):wirbel(.3,.2),(M?.035+R()*.025:.05+R()*.02)*hs,(M?.006:.005)*hs,(M?.008+R()*.024*(.4+oben):.007+oben*.009+R()*.005)*hs,0,7,false,true);stutz(W);if(W.length>2)band(N,Kd,W,((M?.0046:.0058)+R()*.0022)*hs,(R()-.5)*.4)}}
  else if(name=='afro'){f=(x,y,z)=>zone(x,y,z,.016);for(const o of[.006,.016,.027])schale(N,K,Kd,o*hs,(x,y,z)=>weich(x,y,z)*(o>.02?sm(yN+.04,yT+.02,y):1),2,4+o*60);
   for(let i=0;i<900;i++){const q=platz();if(!q)continue;const n=nrm(sub(q.p,C)),e=nrm(kreuz(n,[R()-.5,R()-.5,R()-.5])),g=kreuz(n,e),r=(.0045+R()*.004)*hs,h=(.008+R()*.042)*hs*sm(yN,yT+.04,q.p[1]),W=[];
    for(let s=0;s<=8;s++){const t=s/8,an=t*9;W.push(add(add(add(q.p,n,.004+h*t),e,Math.cos(an)*r),g,Math.sin(an)*r))}band(N,Kd,W,.004*hs,R()*6,0)}}
@@ -181,7 +188,7 @@ export function frisur(name,K){K.rund=K.frau||['bob1','bob2','bobpony','bobrund'
   for(let i=0;i<95;i++){const q=platz();if(!q)continue;const n=nrm(sub(q.p,C)),vorn=sm(.2,.8,n[2]),L=(.15+R()*.13)*hs,r=(.0048+R()*.0022)*hs,W=[],Rr=[];
    // fällt vom Ansatz nach unten und zur Seite (nicht ins Gesicht), bleibt außen am Kopf
    const r0=Math.hypot(...sub(q.p,C))+r*1.1+R()*.012;let p=add(q.p,n,r),d=nrm([n[0]*.7+Math.sign(n[0]||1)*vorn*1.4,n[1]*.3-.3,n[2]*.4-.25-vorn*1.1]);
-   for(let s=0;s<=14;s++){const t=s/14;W.push(p.slice());Rr.push(r*(1-.3*t*t)*(.82+R()*.36)*(s==14?.45:1));d=nrm([d[0]*.78+(R()-.5)*.16,d[1]*.78-.22,d[2]*.78-.03+(R()-.5)*.16]);p=add(p,d,L/14);
+   for(let s=0;s<=14;s++){const t=s/14;W.push(p.slice());W[s].los=sm(.15,.8,t);Rr.push(r*(1-.3*t*t)*(.82+R()*.36)*(s==14?.45:1));d=nrm([d[0]*.78+(R()-.5)*.16,d[1]*.78-.22,d[2]*.78-.03+(R()-.5)*.16]);p=add(p,d,L/14);
     const u=sub(p,C),l=Math.hypot(...u);if(p[1]>yN&&l<r0)p=add(C,u,r0/l)}
    aussen(K,W,Rr);const e=W.findIndex(p=>p[2]>zc+.02&&Math.abs(p[0])<.082&&p[1]<Kd.yF+.004);if(e>=0){W.length=Math.max(2,e);Rr.length=W.length}N.rohr(W,Rr,3,11,7);
   }}
@@ -199,9 +206,9 @@ export function frisur(name,K){K.rund=K.frau||['bob1','bob2','bobpony','bobrund'
    else if(name=='zurueck'){dir=[d[0]*.22,.12,-1];L=.09+R()*.03;h0=.004;h1=.007+vorne*.009+R()*.003;gr=.035;br=.0062}
    else if(name=='tolle'){dir=[.18,vorne*.9,-1];L=.06+R()*.02;h0=.006+vorne*.014;h1=.009+R()*.005;br=.0062}
    else{const W=[],h=(.014+R()*.014)*hs,u=nrm(wirbel(.3,0)(q.p));for(let k=0;k<=3;k++)W.push(add(add(q.p,n,.001+h*k/3),u,h*.55*(k/3)**2));band(N,Kd,W,.0036*hs,r()*1.2);continue}
-   const W=weg(Kd,K,d,dir,L*hs,h0*hs,h1*hs,gr,L>.07?10:6);stutz(W);if(W.length>2)band(N,Kd,W,br*hs,r()*.3)}}
+   const W=weg(Kd,K,d,dir,L*hs,h0*hs,h1*hs,gr,L>.07?10:6,false,true);stutz(W);if(W.length>2)band(N,Kd,W,br*hs,r()*.3)}}
  else if(name=='vokuhila'){f=(x,y,z)=>zone(x,y,z,.014);schale(N,K,Kd,.0055*hs,weich,0,5);
-  for(let i=0;i<620;i++){const q=platz();if(!q||q.p[2]<zc-.02&&q.p[1]<yT+.035)continue;const W=weg(Kd,K,q.d,wirbel(.4,.1),(.03+R()*.015)*hs,.003*hs,(.007+R()*.008)*hs,0,6);stutz(W);if(W.length>2)band(N,Kd,W,.0052*hs,(R()-.5)*.3)}
+  for(let i=0;i<620;i++){const q=platz();if(!q||q.p[2]<zc-.02&&q.p[1]<yT+.035)continue;const W=weg(Kd,K,q.d,wirbel(.4,.1),(.03+R()*.015)*hs,.003*hs,(.007+R()*.008)*hs,0,6,false,true);stutz(W);if(W.length>2)band(N,Kd,W,.0052*hs,(R()-.5)*.3)}
   vorhang(0,yN-.02,{ph0:2.05,n:44,fuelle:1.1,streu:.02})}
  else if(['bob1','bob2','bobpony','bobrund','lang','mittel','surfer'].includes(name)){ // Vorhang mit Scheitel, Gesicht bleibt frei
   const pony=name=='bobpony',PX=name=='bob1'?.028*hs:0,str=pony?()=>1:scheitel(PX);
@@ -232,22 +239,24 @@ export function frisur(name,K){K.rund=K.frau||['bob1','bob2','bobpony','bobrund'
   const hy=(x,y,z)=>y-.005*sm(zc+.03,zc+.06,z)+.011*sm(.045,.065,Math.abs(x))*sm(zc-.04,zc+.01,z);f=(x,y,z)=>zone(x,hy(x,y,z),z,.016);schale(N,K,Kd,.0045*hs,(x,y,z)=>weich(x,hy(x,y,z),z),0,5);
   const ziele=name=='zoepfe'?[kugel(1.75,-2.3),kugel(1.75,2.3)]:[kugel(name=='dutt'?.95:name=='hochzopf'?.6:1.72,3.14159)];
   for(let i=0;i<800;i++){const q=platz((x,y,z)=>zone(x,hy(x,y,z),z));if(!q)continue;const z=ziele.length>1?ziele[q.p[0]<0?0:1]:ziele[0];liegend(N,Kd,K,q.d,z,.35+R()*.6,.0035*hs,(.005+R()*.004)*hs,.0045*hs,R)}
+  for(let i=0;i<110;i++){const an=(R()-.5)*2.3,dn=[Math.sin(an),-.9,-Math.cos(an)];let p=flaeche(Kd,K,dn);for(let k=0;k<12&&p[1]<Kd.linie(p[0],p[2])+.004;k++){dn[1]+=.09;p=flaeche(Kd,K,dn)}
+   liegend(N,Kd,K,dn,ziele.length>1?ziele[an<0?1:0]:ziele[0],.45+R()*.45,.0022*hs,(.0045+R()*.003)*hs,.0042*hs,R,8)}
   if(name=='dutt')knoten(N,Kd,K,nrm(ziele[0]),hs,R);
   else if(name=='zopf'||name=='flecht'){const n=nrm(ziele[0]),start=flaeche(Kd,K,n,.012*hs),W=[],Rr=[];let p=start,d=nrm([0,-.35,-.9]);const M=name=='zopf'?12:13;
-   for(let s=0;s<=M;s++){W.push(p.slice());Rr.push(.017*hs);d=nrm([d[0]*.6,d[1]*.6-.45,d[2]*.6]);p=add(p,d,.022*hs)}aussen(K,W,Rr,.016);gummi(N,add(W[0],sub(W[1],W[0]),.4),nrm(sub(W[1],W[0])),.016*hs);
-   if(name=='flecht'){flechte(N,Kd,W,.022*hs,R);gummi(N,W[M],nrm(sub(W[M],W[M-1])),.01*hs)}
+   for(let s=0;s<=M;s++){W.push(p.slice());W[s].los=sm(0,.85,s/M);Rr.push(.017*hs);d=nrm([d[0]*.6,d[1]*.6-.45,d[2]*.6]);p=add(p,d,.022*hs)}aussen(K,W,Rr,.016);gummi(N,add(W[0],sub(W[1],W[0]),.4),nrm(sub(W[1],W[0])),.016*hs);
+   if(name=='flecht'){flechte(N,Kd,W,.022*hs,R,true,true);gummi(N,W[M],nrm(sub(W[M],W[M-1])),.01*hs)}
    else for(let i=0;i<150;i++){const u=R()*6.2832,a=Math.sqrt(R()),ende=8+Math.floor(R()*5),ph=R()*6,P=[];for(let s=0;s<=ende;s++){const t=s/M,dick=(.008+.022*Math.sin(Math.min(1,t*1.4)*2.2))*hs,x=Math.cos(u)*a*dick,y=Math.sin(u)*a*dick;
-       P.push(add(W[s],[x+Math.sin(t*9+ph)*.002,y*.4,y*.6+Math.cos(t*8+ph)*.002]))}band(N,Kd,P,.0075*hs,R()*6)}}
+       P.push(add(W[s],[x+Math.sin(t*9+ph)*.002,y*.4,y*.6+Math.cos(t*8+ph)*.002]));P[s].los=W[s].los}band(N,Kd,P,.0075*hs,R()*6)}}
   else if(name=='hochzopf'){const n=nrm(ziele[0]),start=flaeche(Kd,K,n,.012*hs),W=[],Rr=[];let p=start,d=nrm([0,.55,-.85]);
-   for(let s=0;s<=14;s++){W.push(p.slice());Rr.push(.02*hs);d=nrm([d[0]*.72,d[1]*.72-.3,d[2]*.72-.01]);p=add(p,d,.027*hs)}aussen(K,W,Rr);gummi(N,add(W[0],sub(W[1],W[0]),.5),nrm(sub(W[1],W[0])),.017*hs);
+   for(let s=0;s<=14;s++){W.push(p.slice());W[s].los=sm(0,.85,s/14);Rr.push(.02*hs);d=nrm([d[0]*.72,d[1]*.72-.3,d[2]*.72-.01]);p=add(p,d,.027*hs)}aussen(K,W,Rr);gummi(N,add(W[0],sub(W[1],W[0]),.5),nrm(sub(W[1],W[0])),.017*hs);
    for(let i=0;i<150;i++){const u=R()*6.2832,a=Math.sqrt(R()),ende=8+Math.floor(R()*7),ph=R()*6,P=[];for(let s=0;s<=ende;s++){const t=s/14,dick=(.008+.032*Math.sin(Math.min(1,t*1.5)*2.2))*hs,x=Math.cos(u)*a*dick,y=Math.sin(u)*a*dick;
-       P.push(add(W[s],[x+Math.sin(t*9+ph)*.003,y*.5,y*.7+Math.cos(t*8+ph)*.003]))}band(N,Kd,P,.0085*hs,R()*6)}}
+       P.push(add(W[s],[x+Math.sin(t*9+ph)*.003,y*.5,y*.7+Math.cos(t*8+ph)*.003]));P[s].los=W[s].los}band(N,Kd,P,.0085*hs,R()*6)}}
   else{for(const sg of[-1,1]){const a=flaeche(Kd,K,kugel(1.75,sg*2.3),.013*hs),W=[],Rr=[];let p=a,d=nrm([sg*.4,-.5,-.55]);
-     for(let s=0;s<=14;s++){W.push(p.slice());Rr.push(.014*hs);d=nrm([d[0]*.7,d[1]*.7-.3,d[2]*.7+.03]);p=add(p,d,.022*hs)}aussen(K,W,Rr);gummi(N,a,nrm(sub(W[1],W[0])),.015*hs);flechte(N,Kd,W,.015*hs,R);gummi(N,W[14],nrm(sub(W[14],W[13])),.009*hs)}}}
+     for(let s=0;s<=14;s++){W.push(p.slice());W[s].los=sm(0,.85,s/14);Rr.push(.014*hs);d=nrm([d[0]*.7,d[1]*.7-.3,d[2]*.7+.03]);p=add(p,d,.022*hs)}aussen(K,W,Rr);gummi(N,a,nrm(sub(W[1],W[0])),.015*hs);flechte(N,Kd,W,.015*hs,R,true,true);gummi(N,W[14],nrm(sub(W[14],W[13])),.009*hs)}}}
  else if(name=='irokese'){f=(x,y,z)=>zone(x,y,z,.015)*mix(.3,1,mitte(x,y,z));fell=.0022;schale(N,K,Kd,.004*hs,(x,y,z)=>zone(x,y,z)*mitte(x,y,z,.02),0,6);
   // dichter Kamm aus Büscheln, nach hinten geneigt
   for(let i=0;i<420;i++){const an=mix(.5,3.45,R()),q=(R()-.5)*2,p0=flaeche(Kd,K,[q*.2,Math.sin(an),Math.cos(an)],.002),n=nrm(sub(p0,C)),t0=(an-.5)/2.95;
    const h=mix(.066,.028,Math.min(1,Math.abs(t0-.3)*1.4))*hs*(.65+R()*.5)*(1-.3*q*q),W=[],dx=(R()-.5)*.016-q*.008,dz=-.012-R()*.022;
    for(let s=0;s<=5;s++){const t=s/5;W.push([p0[0]+n[0]*h*t+dx*t*t,p0[1]+n[1]*h*t,p0[2]+n[2]*h*t+dz*t*t])}band(N,Kd,W,.0065*hs,R()*3.14)}}
  for(let i=0;i<nb;i++){const q=vi[i];if(q>=13380)continue;const x=v[q*3],y=v[q*3+1],z=v[q*3+2];if(y<yN)continue;const yl=Kd.linie(x,z);kn[i]=yl-y;sc[i]=f(x,y<yl&&y>yl-.03?yl+.004:y,z)}
- return{sc,kn,fell,hair:N.t.length?{p:new Float32Array(N.p),uv:new Float32Array(N.uv),t:new Uint32Array(N.t),a:new Float32Array(N.a)}:null}}
+ return{sc,kn,fell,hair:N.t.length?{lo:new Float32Array(N.lo),p:new Float32Array(N.p),uv:new Float32Array(N.uv),t:new Uint32Array(N.t),a:new Float32Array(N.a)}:null}}

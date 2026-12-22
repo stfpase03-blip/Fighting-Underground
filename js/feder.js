@@ -67,9 +67,9 @@ export function kugeln(bp,bji,bjw,J,ix,par){const K=[],n=bp.length/3;
  return K}
 
 // Haare: Teile unter der Ohrhoehe oder weit vom Kopf weg haengen an 3 Federn (links, hinten, rechts)
-export function haarFedern(P,J,ix,S){const n=P.length/3,hb=ix.head,hj=J[hb],yN=J[ix.neck_01].y,Hc=V().copy(hj).add(t1.set(0,.085,0)),fw=new Float32Array(n*4),acc=[V(),V(),V()],ws=[0,0,0],tip=V();let tw=0;let mx=0;
+export function haarFedern(P,J,ix,S,lo){const n=P.length/3,hb=ix.head,hj=J[hb],yN=J[ix.neck_01].y,Hc=V().copy(hj).add(t1.set(0,.085,0)),fw=new Float32Array(n*4),acc=[V(),V(),V()],ws=[0,0,0],tip=V();let tw=0;let mx=0;
  for(let i=0;i<n;i++){const x=P[i*3]-Hc.x,y=P[i*3+1],z=P[i*3+2]-Hc.z,dist=Math.hypot(x,P[i*3+1]-Hc.y,z);
-  const h=Math.max(ss(0,.15,hj.y+.03-y),ss(.135,.26,dist))*(1-.75*ss(yN,yN-.1,y));if(h<.01)continue;mx=Math.max(mx,h);
+  const h=Math.max(ss(0,.15,hj.y+.03-y),ss(.135,.26,dist))*(1-.75*ss(yN,yN-.1,y))*(lo?lo[i]:1);if(h<.01)continue;mx=Math.max(mx,h);
   let wl=Math.max(0,x),wb=Math.max(0,-z)*1.2,wr=Math.max(0,-x);const sm=wl+wb+wr||1;const w=[wl/sm,wb/sm,wr/sm];
   for(let k=0;k<3;k++){fw[i*4+k]=h*w[k];const q=h*h*w[k]*w[k];acc[k].add(t1.set(P[i*3],P[i*3+1],P[i*3+2]).multiplyScalar(q));ws[k]+=q}
   // Spitzen: eigene, weiche Feder, die nachhinkt (die Strähne biegt sich in einer Welle statt steif zu pendeln)

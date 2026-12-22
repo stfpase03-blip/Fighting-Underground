@@ -154,7 +154,7 @@ export class Figur{
    // je Teil: Liste [Feder, Gewichte je Punkt, Stoff?]
    const put=(key,r,st)=>{if(!r)return;const n=r.fw.length/4;for(let k=0;k<4;k++)if(r.ix[k]>=0){const w=new Float32Array(n);for(let i=0;i<n;i++)w[i]=r.fw[i*4+k];(fe[key]||(fe[key]=[])).push([r.ix[k],w,st])}};
    for(const key in parts){const P=parts[key];if(P.jg)P.jg.forEach((w,j)=>(fe[key]||(fe[key]=[])).push([j,w,0]))}
-   if(f.m.hair)put('hair',haarFedern(parts.hair.p,f.J,f.ix,S),0);
+   if(f.m.hair)put('hair',haarFedern(parts.hair.p,f.J,f.ix,S,parts.hair.lo),0);
    for(const key in parts){const P=parts[key];if(!P.kind||!P.aux)continue;put(key,stoffFedern(key,P.p,P.aux,P.uv,f.J,f.ix,S),key=='gende'||key=='kapuze'?0:1)}
    f.feder=new Feder(f,S,S.some(s=>s.hit)?kugeln(parts.body.p,parts.body.ji,parts.body.jw,f.J,f.ix,c.par):[]);
    for(const key in fe){const L=fe[key].map(e=>[...e,e[1].reduce((a,b)=>a+b,0)]).filter(e=>e[3]>.5).sort((a,b)=>b[3]-a[3]).slice(0,4);if(!L.length||!f.m[key])continue;

@@ -236,7 +236,7 @@ if(o.t=='gijacke'||o.t=='robe')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:
  // Augen, Brauen, Wimpern, Haare
  const px=(key,src,Q)=>{Q=Q||(I.px[src]?{I,A}:B.R);const X=Q.A,i3=X(`px.${src}.i`),w3=X(`px.${src}.w`),o3=X(`px.${src}.o`),P=heft(v,i3,w3,o3),t=X(`px.${src}.t`),p={p:P,n:normals(P,t),uv:X(`px.${src}.uv`),ji:X(`px.${src}.ji`),jw:X(`px.${src}.jw`),t};
   if(Q.I.px[src].mo){const v2=new Float32Array(v.length);p.mo=MO.map(m=>{for(let k=0;k<v.length;k++)v2[k]=v[k]+m[k];const Q=heft(v2,i3,w3,o3);for(let k=0;k<Q.length;k++)Q[k]-=P[k];return Q})}parts[key]=p};
- px('eyes','eyes');px('brows',d.brauen||'brow1');px('lash','lash');let NF=null;if(NH){NF=frisur(d.haare,{v,NB,vi,nb:parts.body.p.length/3,bt,J,ixb,frau:d.sex=='f'});parts.body.scalp=NF.sc;parts.body.kante=NF.kn;if(NF.hair){const q=NF.hair,n=q.p.length/3,ji=new Uint8Array(n*4),jw=new Uint8Array(n*4);for(let i=0;i<n;i++){ji[i*4]=ixb.head;jw[i*4]=255}parts.hair={p:q.p,uv:q.uv,t:q.t,ji,jw,a:q.a}}}
+ px('eyes','eyes');px('brows',d.brauen||'brow1');px('lash','lash');let NF=null;if(NH){NF=frisur(d.haare,{v,NB,vi,nb:parts.body.p.length/3,bt,J,ixb,frau:d.sex=='f'});parts.body.scalp=NF.sc;parts.body.kante=NF.kn;if(NF.hair){const q=NF.hair,n=q.p.length/3,ji=new Uint8Array(n*4),jw=new Uint8Array(n*4);for(let i=0;i<n;i++){ji[i*4]=ixb.head;jw[i*4]=255}parts.hair={p:q.p,uv:q.uv,t:q.t,ji,jw,a:q.a,lo:q.lo}}}
  if(HS||(NF&&NF.hair)){if(HS)px('hair',d.haare,HS);const h=parts.hair;for(let i=1;i<v.length;i+=3)v[i]+=gy;for(let i=1;i<h.p.length;i+=3)h.p[i]+=gy;const Jg=J.map(p=>[p[0],p[1]+gy,p[2]]),w=haarAuflegen(KK,G,shell,h.p,h.ji,h.jw,Jg,ixb,!NF);for(let i=1;i<v.length;i+=3)v[i]-=gy;for(let i=1;i<h.p.length;i+=3)h.p[i]-=gy;h.ji=w.ji;h.jw=w.jw;if(HS&&d.haare!='afro')h.t=abstehend(h,v,J[ixb.head][1]+.02,d.haare=='messy'?.032:.045);h.n=normals(h.p,h.t);if(HS)parts.body.scalp=kopfhaut(v,vi,parts.body.p.length/3,h.p,J[ixb.neck_01][1],J[ixb.head])}
  const pm=new Int32Array(13380).fill(-1);for(let i=0;i<nb;i++)if(vi[i]<13380&&pm[vi[i]]<0)pm[vi[i]]=i;const bji=A('body.ji'),bjw=A('body.jw');
  // Haare auf dem Rücken folgen dem Rumpf wie die Haut darunter (nicht starr am Brustwirbel): kein Durchstechen beim Drehen und Treten
@@ -245,6 +245,10 @@ if(o.t=='gijacke'||o.t=='robe')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:
    const T={};let tw=0;for(let k=0;k<4;k++){const b=bji[pm[q]*4+k],w=bjw[pm[q]*4+k]/S;if(w>0&&RB.has(b)){T[b]=(T[b]||0)+w;tw+=w}}if(tw<.3)continue;
    const W={};for(let k=0;k<4;k++){const w=h.jw[i*4+k]/255;if(w>0)W[h.ji[i*4+k]]=(W[h.ji[i*4+k]]||0)+w*(1-s)}for(const b in T)W[b]=(W[b]||0)+T[b]/tw*s;
    const L=Object.entries(W).sort((a,b)=>b[1]-a[1]).slice(0,4),sm=L.reduce((a,b)=>a+b[1],0);let r=255;for(let k=0;k<4;k++){const e=L[k];h.ji[i*4+k]=e?+e[0]:0;const w=e?Math.min(r,Math.floor(e[1]/sm*255)):0;h.jw[i*4+k]=k==L.length-1?r:w;r-=h.jw[i*4+k]}}}
+ // Anliegende Haare bewegen sich genau wie die Haut darunter (sonst wackelt oder klafft es im Nacken)
+ if(parts.hair&&parts.hair.lo){const h=parts.hair,P=h.p,Gf=new Gitter(v,13380,.03),tmp=[],S=bjw instanceof Uint8Array?1:255;
+  for(let i=0;i<P.length/3;i++){if(h.lo[i]>.35)continue;const x=P[i*3],y=P[i*3+1],z=P[i*3+2];Gf.um(x,y,z,.045,tmp);let q=-1,bd=1e9;for(const j of tmp){if(pm[j]<0)continue;const e=(v[j*3]-x)**2+(v[j*3+1]-y)**2+(v[j*3+2]-z)**2;if(e<bd){bd=e;q=j}}if(q<0)continue;
+   for(let k=0;k<4;k++){h.ji[i*4+k]=bji[pm[q]*4+k];h.jw[i*4+k]=Math.round(bjw[pm[q]*4+k]*S)}}}
  // Koerper-UV fuer jeden Stoffpunkt: Blut, Schmutz und Risse aus der Wundenschicht liegen genau ueber der Haut
  const TM=new Map(),buv=A('body.uv');for(let i=0;i<bt.length/3;i++)TM.set(vi[bt[i*3]]*268435456+vi[bt[i*3+1]]*16384+vi[bt[i*3+2]],i);
  const COV=[],GB=new Gitter(v,13380,.03);
