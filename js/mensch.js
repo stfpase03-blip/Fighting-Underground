@@ -1,3 +1,4 @@
+import{schoen}from'./gesicht.js';
 // Mensch: setzt aus dem Baukasten einen Kaempfer nach Wunsch zusammen (Koerper, Gesicht, Haut, Haare, Kleidung)
 import{Figur,pack}from'./figur.js';
 import{wackel}from'./feder.js';import{rand,abstand,schneide,glaette,wulst,kordel,glattGew,schritt}from'./kante.js';import{kapuzeAuf}from'./kapuze.js';import{NEUE,istNeu,frisur}from'./frisur.js';
@@ -159,7 +160,7 @@ function weich(B,v){const{I,A}=B,R=I.rig,ri=A('rig.i'),mitte=n=>{const b=I.bones
   if(ax<.11&&r>-.12&&r<.09){const vorn=sm(.0,.06,z);
    const jw=sm(-.11,-.075,r)*(1-sm(-.03,.005,r))*sm(-.01,.05,z);v[i]-=x*.045*jw; // Unterkiefer
    const kw=sm(-.11,-.085,r)*(1-sm(-.055,-.035,r))*sm(.09,.13,z)*(1-sm(.02,.055,ax));v[i+1]+=.0035*kw;v[i+2]-=.003*kw; // Kinn
-   const wk=Math.exp(-(((ax-.05)/.022)**2)-(((r+.035)/.028)**2))*vorn;v[i+2]+=.0032*wk;v[i]+=Math.sign(x)*.0022*wk; // vollere Wangen
+   const wk=Math.exp(-(((ax-.05)/.022)**2)-(((r+.035)/.028)**2))*vorn;v[i+2]+=.0042*wk;v[i]+=Math.sign(x)*.003*wk; // vollere Wangen
    const br=Math.exp(-(((r-.052)/.014)**2))*sm(.06,.1,z)*(1-sm(.055,.075,ax));v[i+2]-=.0025*br} // flachere Brauenwulst
   // Hals schlanker: zwischen Halsansatz und Kiefer zur Halsachse ziehen
   const u=(y-H[1])/Math.max(.05,K[1]-.06-H[1]),hw=sm(-.2,.25,u)*(1-sm(.75,1.15,u))*(1-sm(.075,.1,ax));
@@ -285,6 +286,7 @@ if(o.t=='gijacke'||o.t=='robe')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:
    const N=[NB[q*3],NB[q*3+1],NB[q*3+2]],dh=(x-v[q*3])*N[0]+(y-v[q*3+1])*N[1]+(z-v[q*3+2])*N[2];let dc=-1;
    for(const[P,G]of CG){G.um(x,y,z,.05,tm2);for(const j of tm2){const c=(P[j*3]-v[q*3])*N[0]+(P[j*3+1]-v[q*3+1])*N[1]+(P[j*3+2]-v[q*3+2])*N[2];if(c>dc&&c<.06)dc=c}}
    const m=dc+.011-dh;if(dc>0&&m>0){const w=1-sms(yN+.02,yN+.06,y);for(let c=0;c<3;c++)h[i*3+c]+=N[c]*m*w}}parts.hair.n=normals(h,parts.hair.t)}}
+ if(d.sex=='f'){schoen(parts,vi);for(const k of['body','eyes','brows','lash'])if(parts[k])parts[k].n=normals(parts[k].p,k=='body'?parts.body.tAll:parts[k].t,k=='body'?vi:undefined)}
  const f=await Figur.make(c,parts,{skin:d.sex=='f'?'frau':'mann'+(d.bart??1),eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!(HS||(NF&&NF.hair)),hairTex:NF?'proc':'haar_'+d.haare,fell:NF?NF.fell:0,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1],
   // Muskelrelief der Haut (Sixpack): nur so stark wie Muskeln da sind, unter Fett fast weg
   // Adern: viel Muskeln = deutlich, wenig = keine; Fett verdeckt sie
