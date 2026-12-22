@@ -122,7 +122,7 @@ float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(
  col*=mix(1.,hell,uF.z);
  col=mix(col,col*.42,naht*.75);${P.look=='jeans'?'col=mix(col,vec3(.5,.27,.085),clamp(faden,0.,1.)*.85);':'col=mix(col,dot(col,vec3(.33))<.08?col*2.6+.035:col*.55,clamp(faden,0.,1.)*.75);'}hh+=clamp(faden,0.,1.)*.0003;
  ${BLUT_ST}
- if(!gl_FrontFacing){col*=.5;rM*=1.3;}
+ if(!gl_FrontFacing){col*=uA==12?.3:.5;rM*=1.3;}
  // weiche Verschattung innen am Rand
  diffuseColor.rgb=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*rM,.12,1.);')
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
