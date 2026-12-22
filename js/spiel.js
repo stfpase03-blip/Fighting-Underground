@@ -14,8 +14,8 @@ const mobil=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 let qual=1,lw=0,lh=0,lq=0;
 function size(){
  const w=R.domElement.clientWidth,h=R.domElement.clientHeight;if(!w||!h)return false;
- const menuModus=G.mode==='menu',pixelBudget=mobil?(menuModus?780000:1250000):4000000;
- const maxPr=Math.min(devicePixelRatio||1,QS[E.q].pr,mobil?1.7:3,Math.sqrt(pixelBudget/(w*h)));
+ const menuModus=G.mode==='menu',pixelBudget=mobil?(menuModus?1200000:1800000):4000000;
+ const maxPr=Math.min(devicePixelRatio||1,QS[E.q].pr,mobil?2:3,Math.sqrt(pixelBudget/(w*h)));
  const d=Math.min(maxPr,Math.max(.5,maxPr*qual));
  if(Math.abs(d-lq)>.015){lq=d;R.setPixelRatio(d)}
  if(w!==lw||h!==lh){lw=w;lh=h;R.setSize(w,h,false)}
@@ -47,7 +47,7 @@ function frame(t){
   const dt=lt?Math.min((t-lt)/1000,.05):0;
   if(lt&&mode!=='menu'){
    sl+=Math.min(t-lt,100);if(++fc>=45){const a=sl/fc;
-    if(a>22&&qual>.58)qual=Math.max(.58,qual*.88);
+    if(a>22&&qual>.85)qual=Math.max(.85,qual*.94);
     else if(a<15.5&&qual<1)qual=Math.min(1,qual/.96);
     if(FPS)FPS.textContent=Math.round(1000/a)+' fps · '+Math.round(qual*100)+'% · '+R.info.render.calls+' dc';fc=0;sl=0
    }

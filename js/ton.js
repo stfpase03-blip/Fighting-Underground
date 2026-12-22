@@ -58,9 +58,7 @@ function loadEffects(){
  const list=allSfx.filter(k=>!B[k]);let nextEffect=0;
  const worker=async()=>{while(nextEffect<list.length){const k=list[nextEffect++];try{
   B[k]=await decode(k,true);
-  if(k==='halle'&&!ambSrc){const s=C.createBufferSource();s.buffer=B[k];s.loop=true;
-   // Low-frequency room recording was too prominent; no synthetic bass bed.
-   const f=C.createBiquadFilter();f.type='highpass';f.frequency.value=95;s.connect(f).connect(ROOM);ambSrc=s;s.start()}
+  if(k==='halle')raum();
  }catch(e){console.warn('Tondatei nicht verfügbar: '+k)}}};
  loaded=Promise.allSettled(Array.from({length:4},worker)).then(()=>{if(allSfx.some(k=>!B[k])){loaded=null;fxRetry=Date.now()+5000}});return loaded;
 }
@@ -73,34 +71,47 @@ function build(){
 const still=p=>{if(p&&p.catch)p.catch(()=>{})};
 function resume(){if(C&&C.state!=='running'&&!hidden()){try{still(C.resume())}catch(_){}}}
 // iPhone: nach Anruf, Sperre oder App-Wechsel bleibt der Ton manchmal stumm -> Ton-Gerät kurz neu anstoßen
-let anstossen=false,uhr=-1,steht=0;
+let neuBauen=false,uhr=-1,steht=0;
 function neustart(){try{still(C.suspend());still(C.resume())}catch(_){}}
 function waechter(){
  if(hidden())return;
  if(C.state!=='running'){resume();return}
- if(C.currentTime===uhr){if(++steht>=4){steht=0;neustart()}}else steht=0;
+ if(C.currentTime===uhr){if(++steht>=4){steht=0;neuBauen=true;neustart()}}else steht=0;
  uhr=C.currentTime;
  if(fxRetry&&!loaded&&Date.now()>fxRetry){fxRetry=0;loadEffects()}
 }
-export function unlock(){
+// Neues Ton-Gerät: nur so wird ein "stummes" iPhone sicher wieder laut. Geladene Töne (B) bleiben erhalten.
+function neuesGeraet(){
+ const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;
+ const alt=C;if(alt){generation++;pending=null;playing=null;ambSrc=null;wanted=null;retryAt=0;C=null;try{still(alt.close())}catch(_){}}
+ try{if(navigator.audioSession){navigator.audioSession.type='auto';navigator.audioSession.type='playback'}}catch(_){}
+ C=new A();build();raum();loadEffects();
+ // Safari braucht eine Berührung. Der stille Puffer schaltet auch ältere iPhones frei.
+ const s=C.createBufferSource();s.buffer=C.createBuffer(1,1,22050);s.connect(C.destination);s.onended=()=>s.disconnect();s.start();
+ return true;
+}
+function raum(){
+ if(ambSrc||!C||!B.halle)return;const s=C.createBufferSource();s.buffer=B.halle;s.loop=true;
+ // Tiefe Anteile der Raum-Aufnahme waren zu laut
+ const f=C.createBiquadFilter();f.type='highpass';f.frequency.value=95;s.connect(f).connect(ROOM);ambSrc=s;s.start();
+}
+export function unlock(e){
  if(hidden())return;
  try{
-  if(!C){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
-   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
-   C=new A();build();loadEffects();
-   // Safari requires activation by a touch. The silent buffer also unlocks older iOS.
-   const s=C.createBufferSource();s.buffer=C.createBuffer(1,1,22050);s.connect(C.destination);s.onended=()=>s.disconnect();s.start();
-   clock=setInterval(()=>{waechter();syncMusic()},300);
-  }
-  if(anstossen&&C.state==='running'){anstossen=false;neustart()}
+  // neu bauen erst beim Loslassen (touchend/pointerdown/keydown zählen beim iPhone als Berührung)
+  if(!C||C.state==='closed'){if(!neuesGeraet())return}
+  else if(neuBauen&&(!e||e.type!=='touchstart')){neuBauen=false;if(!neuesGeraet())return}
+  if(!clock)clock=setInterval(()=>{if(C){waechter();syncMusic()}},300);
   resume();syncMusic();
  }catch(e){console.warn('Ton konnte nicht aktiviert werden',e)}
 }
 document.addEventListener('visibilitychange',()=>{
  if(!C)return;
- if(hidden()){anstossen=true;M.gain.cancelScheduledValues(C.currentTime);M.gain.setValueAtTime(0,C.currentTime)}
+ if(hidden()){neuBauen=true;M.gain.cancelScheduledValues(C.currentTime);M.gain.setValueAtTime(0,C.currentTime)}
  else{resume();levels();syncMusic()}
 });
+// Anruf, Siri, Sperre: beim nächsten Antippen neu aufbauen
+addEventListener('pageshow',()=>{if(C)neuBauen=true});addEventListener('focus',()=>{if(C&&C.state!=='running')neuBauen=true});
 // Music is selected by the actual game mode, with no change to gameplay logic.
 // At most one track load per active mode; old asynchronous loads cannot start after switching.
 let wanted=null,playing=null,pending=null,generation=0,retryAt=0,lastMode=null;

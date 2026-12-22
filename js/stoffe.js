@@ -18,7 +18,7 @@ export function stoffMat(P,tex,su){const F=STOFF[P.stoff],L=LOOK[P.look]||{},phy
 vec3 tonF(vec3 c,vec3 t){float l=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(l)*vec3(1.06,.98,.93),clamp(1.-t.g,0.,1.)*.75);return c*pow(t,vec3(2.2));}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-vec3 pnB(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,sn),r2=cross(sn,sx);float de=dot(sx,r1)*fd;return normalize(abs(de)*sn-sign(de)*(dH.x*r1+dH.y*r2));}
+vec3 pnB(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,sn),r2=cross(sn,sx);float de=dot(sx,r1)*fd;vec3 v_=abs(de)*sn-sign(de)*(dH.x*r1+dH.y*r2);return dot(v_,v_)>1e-20?normalize(v_):sn;}
 float bnd(float d,float w){float f=fwidth(d)+1e-5;return smoothstep(w+f,w-f,d);}
 float lin(float d,float w){float f=fwidth(d)+1e-5;return smoothstep(w+f,w-f*.3,abs(d))*min(1.,w*2.5/f);}
 float rip(float n){float f=length(fwidth(vCS))*n;return sin(atan(vCS.y,vCS.x)*n)*clamp(1.4-f*.7,0.,1.);}
@@ -126,7 +126,8 @@ float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(
  // weiche Verschattung innen am Rand
  diffuseColor.rgb=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*rM,.12,1.);')
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- {vec3 bx=dFdx(vB),by=dFdy(vB);normal=pnB(-vViewPosition,normal,vec2(dot(gG,bx)+dFdx(hh),dot(gG,by)+dFdy(hh)),faceDirection);}`)};
+ {vec3 bx=dFdx(vB),by=dFdy(vB);normal=pnB(-vViewPosition,normal,vec2(dot(gG,bx)+dFdx(hh),dot(gG,by)+dFdy(hh)),faceDirection);}
+ {vec3 nw_=fwidth(normal);roughnessFactor=min(1.,sqrt(roughnessFactor*roughnessFactor+min(.3,dot(nw_,nw_)*.6)));}`)};
  m.customProgramCacheKey=()=>'stoff_'+(P.ob?1:0)+(P.look=='jeans'?1:0);return m}
 
 export const stoffBild=k=>(STOFF[k]&&STOFF[k].b)||k;
