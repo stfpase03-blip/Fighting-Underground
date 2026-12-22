@@ -128,7 +128,7 @@ export class Wunden{
   const q=v1.copy(F).transformDirection(this.inv(5)).x,se=Math.abs(q)>.12?(q>0?0:1):Math.random()<.5?0:1;return this.S[k][se]}
  welt(i,o=V()){return this.f.m.body.getVertexPosition(i,o)}
  clear(){this.pq=[];const R=this.R,o=R.getRenderTarget(),c=R.getClearColor(new T.Color()),a=R.getClearAlpha();R.setRenderTarget(this.rt);R.setClearColor(0,0);R.clear(true,false,false);R.setRenderTarget(o);R.setClearColor(c,a);
-  this.hits=[];this.cuts=[];this.kopf=[];this.seg=[];this.reif=[];this.dg={};this.dp={};this.rips=0;this.nb=null;this.z=0;this.u.uZeit.value=0;for(const s of this.sw)s.set(0,-9,0,0)}
+  this.hits=[];this.cuts=[];this.kopf=[];this.seg=[];this.reif=[];this.dg={};this.dp={};this.rips=0;this.nb=null;this.z=0;this.az=[0,0];this.f.zu=[0,0];this.u.uZeit.value=0;for(const s of this.sw)s.set(0,-9,0,0)}
  // Malen wird gesammelt und auf mehrere Bilder verteilt (sonst Ruckler beim Treffer)
  paint(k,o,one){const c={};for(const x in o)c[x]=o[x]&&o[x].clone?o[x].clone():o[x];c.e=c.e??Math.random()*60;c.z=this.z;this.pq.push([k,c,one])}
  malQ(n){const q=this.pq;for(let i=0;i<n&&q.length;i++){const[k,o,one]=q.shift();this.mal(k,o,one)}}
@@ -177,6 +177,8 @@ export class Wunden{
   if(!blocked&&zone=='head'&&this.cuts.some(k=>k.c.distanceTo(c)<.045))this.paint(6,{c:V().copy(c).addScaledVector(tg,.012),n,d:tg,r:.016,l:.03,s:.8});
   if(zone!='head')return w.stumpf&&!blocked&&now>24&&this.nackt[i]&&this.platz(c,n,tg,dm,now,zone,1.2)?1:0;
   const st=this.stelle(c);let blood=0;this.beule(c,n,dm,(st=='auge'?1.5:st=='jochbein'||st=='braue'||st=='lippe'?1.2:.9)*(w.stumpf?1.4:1));
+  // getroffenes Auge schwillt langsam zu
+  if(st=='auge'||st=='braue'||st=='jochbein'){const e=c.x>0?0:1;this.az[e]=Math.min(.86,this.az[e]+dm*(st=='auge'?.017:.0075)*(w.stumpf?1.3:1))}
   const cut=this.cuts.find(k=>k!==this.nb&&k.c.distanceTo(c)<.022);
   if(cut){cut.rate=Math.min(.045,cut.rate+dm*.0006);blood=1;if(!cut.auf&&dm>8){cut.auf=1;this.paint(1,{c:cut.c,n:cut.n,d:V().copy(cut.d).applyAxisAngle(cut.n,rnd(.6,1.2)),r:rnd(.0012,.002),l:cut.l*.6,s:1,x:V(1,0,0)})}}
   else if(this.platz(c,n,tg,dm,now,zone,(PLATZ[st]||1)*(w.stumpf?1.7:w.ring?1.5:w.ft?1.15:1),st))blood=2;
@@ -223,6 +225,7 @@ export class Wunden{
  tick(dt,drop){this.z+=dt;const u=this.u;u.uZeit.value=this.z;this.malQ(3);this.dirt(dt);
   // Schwellungen wachsen weich, Bluterguss reift
   for(const s of this.sw)if(s.ziel&&s.w<s.ziel)s.w=Math.min(s.ziel,s.w+(s.ziel*.12+.0006)*dt*3);
+  {const z=this.f.zu;if(z)for(let e=0;e<2;e++)if(z[e]<this.az[e]*1)z[e]=Math.min(this.az[e],z[e]+dt*.09)}
   if(this.reif.length&&this.pq.length<6){const i=this.reif.findIndex(r=>r.t<this.z);if(i>=0)this.paint(0,this.reif.splice(i,1)[0].a)}
   for(const k of this.cuts){k.rate*=Math.exp(-dt/24);if(k.rate<.0035)continue;k.v+=k.rate*dt*1.5;const th=k.zone=='head'?.02:.024;if(k.v<th)continue;k.v-=th;
    // vorhandene Spur speist weiter oder eine neue beginnt

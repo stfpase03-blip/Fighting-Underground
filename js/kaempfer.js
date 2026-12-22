@@ -124,7 +124,7 @@ export class Kaempfer{
   f.root.updateMatrixWorld(true)}
  face(dt){const m=this.f.mo,d=1-this.hp/this.max;this.tm+=dt;this.blink-=dt;if(this.blink<-.13)this.blink=1.2+Math.random()*3.4;this.hurt=Math.max(0,this.hurt-dt*2.2);
   const at=this.clip&&this.clip.hit?1:0,ko=this.rag&&this.hp<=0;m.blink=ko?Math.min(1,(m.blink||0)+dt*3):Math.max(this.blink<0?Math.sin(-this.blink/.13*Math.PI):0,this.hurt*.75,this.rag?.5:0);m.pain+=((ko?.15:clamp(this.hurt*1.3)+(this.st=='getup'?.5:0))-m.pain)*Math.min(1,dt*18);m.angry+=((ko?0:at*.95+.45)*(1-m.pain)-m.angry)*Math.min(1,dt*10);m.open+=((ko?.75:.12+.38*d*(.5+.5*Math.sin(this.tm*(3.2+3*d)))+at*.1)-m.open)*Math.min(1,dt*10);
-  this.f.c.morphs.forEach((n,i)=>{for(const k of['body','brows','lash'])this.f.m[k].morphTargetInfluences[i]=clamp(m[n])})}
+  const zu=this.f.zu||[0,0];m.blink_l=Math.max(m.blink,zu[0]);m.blink_r=Math.max(m.blink,zu[1]);this.f.c.morphs.forEach((n,i)=>{for(const k of['body','brows','lash'])this.f.m[k].morphTargetInfluences[i]=clamp(m[n])})}
  // Treffer: Kraft F greift am Punkt an, Wirbelsaeule und Kopf federn
  push(zone,pt,F){const k=(s,o,g)=>{const r=t1.copy(pt).sub(o),c=t2.crossVectors(r,F).multiplyScalar(g);this.sp[s][1].add(c)};
   if(zone=='head'){k('head',this.pos[NK],58);k('chest',this.pos[S3],11)}else if(zone=='torso'){const f=t3.copy(F);this.sp.chest[1].add(t2.crossVectors(UP,f).multiplyScalar(-3.6));this.sp.spine[1].add(t2.crossVectors(UP,f).multiplyScalar(-5));this.sp.head[1].add(t2.crossVectors(UP,f).multiplyScalar(4.4))}else{this.sp.hip[1].y-=F.length()*.5;this.sp.spine[1].add(t2.crossVectors(UP,F).multiplyScalar(3))}

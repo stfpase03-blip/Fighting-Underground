@@ -1,6 +1,6 @@
 // Figuren: laedt Koerper, Haut, Haare und Kleidung und bewegt das Skelett
 import * as T from '../lib/three.module.js';
-import{Feder,federMat,kugeln,haarFedern,stoffFedern}from'./feder.js';import{frisurTex}from'./frisur.js';import{HAUT,bartGrenze,bartHaare,haarMat,fellNetz,fellLook}from'./bart.js';import{haarLook,haarRichtung,haarRand}from'./haarlook.js';import{stoffMat}from'./stoffe.js';
+import{Feder,federMat,kugeln,haarFedern,stoffFedern}from'./feder.js';import{frisurTex}from'./frisur.js';import{HAUT,bartGrenze,bartHaare,haarMat,fellNetz,fellLook}from'./bart.js';import{haarLook,haarRichtung,haarRand}from'./haarlook.js';import{stoffMat,stoffBild}from'./stoffe.js';
 const tl=new T.TextureLoader();
 export const tex=(u,srgb=true,rep=false)=>new Promise((ok,no)=>tl.load(u,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;ok(t)},undefined,()=>no(Error(u))));
 // Datei mit Beschreibung und Messdaten (Base64)
@@ -33,8 +33,8 @@ vec3 pnB(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=dFdx(sp),sy=dFdy(sp),r1=cross
  diffuseColor.rgb=tonF(diffuseColor.rgb,uTone);${HAUT.fMain}{float sc=clamp(vSc,0.,1.);gSc=sc;if(sc>.01){float hs=fract(sin(dot(floor(vMapUv*vec2(2600.,900.)),vec2(12.9898,78.233)))*43758.5453);diffuseColor.rgb=mix(diffuseColor.rgb,uHairC*(.4+.45*hs),min(1.,sc*1.08));}}diffuseColor.rgb*=1.-texture(uTat,vMapUv).rgb*.9;vec4 dm=texture(uDmg,vMapUv);vec4 d2=texture(uDm2,vMapUv);float swl=clamp(vSw*90.,0.,1.),br=dm.r,cu=dm.b,th=smoothstep(.1,.95,dm.a),bd=smoothstep(.1,.3,dm.a),cc=smoothstep(.6,.85,cu),dry=(1.-exp(-max(uZeit-d2.r*1000.-4.,0.)/38.))*step(.0015,d2.r)*(1.-.45*th),wn=wn2(vMapUv*1500.);
  diffuseColor.rgb*=mix(vec3(1.),vec3(1.04,.8,.78),swl*.4);
  // Bluterguss: erst rot, dann blauviolett; Schürfung nässt rot; Wunde: tiefes Fleisch mit hellerem Rand; Blut: dünn durchscheinend, dick dunkel, trocken braun
- float dkl=clamp(1.-uTone.g,0.,1.);diffuseColor.rgb*=mix(vec3(1.),vec3(.93,.44,.42),smoothstep(0.,.75,br));diffuseColor.rgb+=dkl*smoothstep(0.,.8,br)*vec3(.05,.002,.006);
- diffuseColor.rgb*=mix(vec3(1.),vec3(.47,.33,.52),smoothstep(.05,.9,d2.b)*.95);
+ float dkl=clamp(1.-uTone.g,0.,1.);diffuseColor.rgb*=mix(vec3(1.),vec3(.93,.44,.42),smoothstep(0.,.75,br));diffuseColor.rgb+=dkl*smoothstep(0.,.8,br)*vec3(.11,.004,.01);
+ diffuseColor.rgb*=mix(vec3(1.),vec3(.47,.33,.52),smoothstep(.05,.9,d2.b)*.95);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.02,.05),dkl*smoothstep(.1,.85,d2.b)*.62);
  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.95,.3,.24)+vec3(.02,.0,.0),smoothstep(.08,.8,d2.g)*.85);
  diffuseColor.rgb*=mix(vec3(1.),vec3(.95,.45,.42),smoothstep(.04,.5,cu));
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.19,.016,.013),vec3(.022,.001,.001),smoothstep(.72,1.,cu))*(.7+.6*wn),cc);
@@ -133,7 +133,7 @@ export class Figur{
   swell(mesh('lash',new T.MeshStandardMaterial({map:lash,color:0x0a0706,transparent:true,depthWrite:false,roughness:.8,side:T.DoubleSide}),false).material,f.skin.userData.u);
   if(hair){const hm=mesh('hair',new T.MeshStandardMaterial({map:hair,bumpMap:hair,bumpScale:3,color:o.hairc,alphaTest:.42,alphaToCoverage:true,opacity:1.25,vertexColors:o.hairTex=='proc',roughness:.8,envMapIntensity:.35,side:T.DoubleSide})),h2=new T.SkinnedMesh(hm.geometry,new T.MeshStandardMaterial({map:hair,color:o.hairc,transparent:true,depthWrite:false,roughness:.8,envMapIntensity:.3,side:T.DoubleSide}));swell(hm.material,f.skin.userData.u);swell(h2.material,f.skin.userData.u);{const kp=f.J[f.ix.head],fr=o.hairTex!='proc';haarRichtung(hm.geometry,kp);if(fr)haarRand(hm.geometry);haarLook(hm.material,kp,fr);haarLook(h2.material,kp,fr)}f.h2=h2;h2.frustumCulled=false;h2.bind(f.skel,new T.Matrix4());h2.renderOrder=2;f.root.add(h2)}
   // Kleidung
-  for(const key in parts){const P=parts[key];if(!P.kind)continue;const su={...f.skin.userData.u,map:d},mt=P.stoff?stoffMat(P,await ctex(`a/stoff_${P.stoff}.jpg`,false,true),su):kleidMat(P.kind,P.c,P.c2||P.c,fab,fal,su);mesh(key,mt);if(!f.cloth)f.cloth=mt}
+  for(const key in parts){const P=parts[key];if(!P.kind)continue;const su={...f.skin.userData.u,map:d},mt=P.stoff?stoffMat(P,await ctex(`a/stoff_${stoffBild(P.stoff)}.jpg`,false,true),su):kleidMat(P.kind,P.c,P.c2||P.c,fab,fal,su);mesh(key,mt);if(!f.cloth)f.cloth=mt}
   for(const k of['eyes','brows','lash'])if(f.m[k])f.m[k].castShadow=false;// winzig, im Kopf: kein Schatten-Durchgang nötig
   // Federn: lange Haare und lockerer Stoff schwingen nach
   if(parts.body.jw&&f.ix.head!==undefined&&!o.alt){const S=(c.jig||[]).map(s=>({...s})),nj=S.length,fe={};
@@ -152,7 +152,7 @@ export class Figur{
    for(const n of FI){const a=P(n+'_01'),b=P(n+'_02');const d1=b.clone().sub(a).normalize();let ax=new T.Vector3().crossVectors(d1,pn).normalize();
     const A_=n=='thumb'?[24,38,62]:[78,94,58];if(n=='thumb'){ax=new T.Vector3().crossVectors(d1,P('ring_01').clone().sub(a)).normalize()}
     [1,2,3].forEach(i=>f.bones[f.ix[n+'_0'+i+s]].quaternion.setFromAxisAngle(ax,A_[i-1]*Math.PI/180))}}
-  f.q=Array.from({length:22},()=>new T.Quaternion());f.p=new T.Vector3(0,1,0);f.mo=Object.fromEntries(c.morphs.map(m=>[m,0]));f.o=o;return f}
+  f.q=Array.from({length:22},()=>new T.Quaternion());f.p=new T.Vector3(0,1,0);f.mo=Object.fromEntries(c.morphs.map(m=>[m,0]));f.mo.blink=0;f.zu=[0,0];f.o=o;return f}
  dispose(){this.root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});if(this.tatRT)this.tatRT.dispose();this.root.removeFromParent()}
  apply(){for(let i=0;i<22;i++)this.bones[i].quaternion.copy(this.q[i]);
   this.bones[0].position.copy(this.hipOff).applyQuaternion(this.q[0]).add(this.p);

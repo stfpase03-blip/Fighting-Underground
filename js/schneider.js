@@ -28,16 +28,16 @@ export const SCHNITT={
  gijacke:{ob:1,saum:-.115,arm:.86,e0:.007,e1:.011,g:.3,hu:4,ea:.011,ga:1.22,fa:.005,hals:'v',vt:.13,gurt:1,stoff:'gi',look:'gi'},
  robe:{ob:1,saum:-.02,arm:.9,e0:.008,e1:.012,g:.3,hu:4,ea:.012,ga:1.25,fa:.006,hals:'v',vt:.13,gurt:1,rock:1,stoff:'satin',look:'robe'},
  // Hosen: bein = Länge (Anteil Schritt -> Knöchel), e1 Luft an Hüfte, eb Luft am Bein, fl zusätzliche Weite am Saum, g wie oben
- boxer:{bein:.21,e1:.007,eb:.01,fl:.022,g:.35,hu:3,fa:.005,stoff:'satin',look:'boxer'},
- mma:{bein:.29,e1:.006,eb:.009,fl:.014,g:.35,hu:3,fa:.003,stoff:'twill',look:'mma'},
- muay:{bein:.15,e1:.008,eb:.016,fl:.036,g:.1,hu:5,fa:.007,stoff:'satin',look:'muay'},
- bball:{bein:.45,e1:.009,eb:.02,fl:.026,g:.07,hu:5,fa:.006,stoff:'popeline',look:'bball'},
+ boxer:{gb:.2,bein:.21,e1:.007,eb:.01,fl:.022,g:.35,hu:3,fa:.005,stoff:'satin',look:'boxer'},
+ mma:{gb:.24,bein:.29,e1:.006,eb:.009,fl:.014,g:.35,hu:3,fa:.003,stoff:'twill',look:'mma'},
+ muay:{gb:.12,bein:.15,e1:.008,eb:.016,fl:.036,g:.1,hu:5,fa:.007,stoff:'satin',look:'muay'},
+ bball:{gb:.32,bein:.45,e1:.009,eb:.02,fl:.026,g:.07,hu:5,fa:.006,stoff:'popeline',look:'bball'},
  fshort:{bein:.09,e1:.0025,eb:.0025,fl:0,g:9,hu:1,fa:0,stoff:'popeline',look:'fshort'},
  leggings:{bein:1.0,e1:.0024,eb:.0024,fl:0,g:9,hu:1,fa:0,stoff:'popeline',look:'leggings'},
  jogger:{bein:1.0,e1:.009,eb:.011,fl:-.004,g:.3,gb:.28,hu:3,fa:.008,bund:1,stau:1,stoff:'melange',look:'jogger'},
  cargo:{bein:1.0,e1:.009,eb:.015,fl:.002,g:.3,gb:.33,hu:3,fa:.008,stau:1,stoff:'twill',look:'cargo'},
  jeans:{bein:1.02,e1:.005,eb:.006,fl:.006,g:.4,gb:.36,hu:2,fa:.006,stau:1,stoff:'denim',look:'jeans'},
- gihose:{bein:.93,e1:.011,eb:.02,fl:.022,g:.2,gb:.12,hu:4,fa:.009,stoff:'gi',look:'gihose'}};
+ gihose:{bein:.93,e1:.011,eb:.016,fl:.022,g:.2,gb:.26,hu:4,fa:.009,stoff:'gi',look:'gihose'}};
 export const neu=k=>!!SCHNITT[k];
 
 // Röhre: Tabelle Radius(Winkel, t). ort(x,y,z) -> [t, Winkel, Radius, Richtung]
@@ -121,6 +121,12 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
  if(o.arm)T.arm=[0,1].map(s=>{const R=new Rohr(oArm[s],-.02,LA+.03);for(let i=0;i<nT;i++){const a=vi[bt[i*3]],b=vi[bt[i*3+1]],c=vi[bt[i*3+2]];if(a>=N0||b>=N0||c>=N0||aw[s][a]<.5||aw[s][b]<.5||aw[s][c]<.5||W.ha[a]>.9)continue;R.dreieck(pt3(a),pt3(b),pt3(c))}if(W.hand&&o.arm>.8)for(let i=0;i<W.hand.length;i+=3)if((W.hand[i]>0?0:1)==s)R.punkt(W.hand[i],W.hand[i+1],W.hand[i+2]);R.fertig({hu:3,g:9});return R});
  if(!o.ob)T.bein=[0,1].map(s=>{const R=new Rohr(oBein[s],Math.min(yBein-.03,CR-.1),CR+.05);for(let i=0;i<nT;i++){const a=vi[bt[i*3]],b=vi[bt[i*3+1]],c=vi[bt[i*3+2]];if(a>=N0||b>=N0||c>=N0)continue;const y=S[a*3+1];if(y>CR+.09||y<R.t0-.05||(S[a*3]+S[b*3]+S[c*3]>0?0:1)!=s||aw[0][a]+aw[1][a]>.3)continue;R.dreieck(pt3(a),pt3(b),pt3(c))}
   for(const e of W.extra)for(let i=0;i<e.length;i+=3)if((e[i]>0?0:1)==s&&e[i+1]<CR)R.punkt(e[i],e[i+1],e[i+2]);R.fertig({hu:Math.min(3,o.hu),g:o.gb||.4,ab:1});return R});
+ // Rückenbahn der weiten Hosen: fällt vom Po gerade herunter statt in die Falte darunter. Tiefe (-z) je Breite und Höhe
+ let bahn=null;if(!o.ob&&o.g<5){const NX=49,HX=.01,y1=bundY,y0=CR-.24,NY=Math.ceil((y1-y0)/.01)+1,D_=new Float32Array(NX*NY).fill(-9),U=new Float32Array(NX*NY),pu=(x,y,z)=>{const i=Math.round(x/HX)+24,j=Math.round((y-y0)/.01);if(i<0||i>=NX||j<0||j>=NY)return;if(-z>D_[j*NX+i])D_[j*NX+i]=-z};
+  for(let i=0;i<nT;i++){const A=vi[bt[i*3]],B=vi[bt[i*3+1]],C=vi[bt[i*3+2]];if(A>=N0||B>=N0||C>=N0||S[A*3+1]<y0-.03||S[A*3+1]>y1+.03||S[A*3+2]>zm()+.03||aw[0][A]+aw[1][A]>.3)continue;const a=pt3(A),b=pt3(B),c=pt3(C);for(let u=0;u<=5;u++)for(let v=0;v<=5-u;v++){const p=u/5,q=v/5,r=1-p-q;pu(a[0]*p+b[0]*q+c[0]*r,a[1]*p+b[1]*q+c[1]*r,a[2]*p+b[2]*q+c[2]*r)}}
+  const g=(o.gb||.4)*(o.stau?2.2:1)*.01;for(let j=NY-2;j>=0;j--)for(let i=0;i<NX;i++){let m=-9;for(let k_=-2;k_<=2;k_++){const q=i+k_;if(q>=0&&q<NX)m=Math.max(m,D_[(j+1)*NX+q]-Math.abs(k_)*.004)}if(m-g>D_[j*NX+i])D_[j*NX+i]=m-g}
+  for(let it=0;it<10;it++){U.set(D_);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let s=0,c=0;for(const[a,b]of[[0,0],[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const p=i+a,q=j+b;if(p<0||q<0||p>=NX||q>=NY||U[q*NX+p]<-1)continue;s+=U[q*NX+p];c++}if(c)D_[j*NX+i]=s/c}}
+  bahn=(x,y)=>{const u=Math.min(NX-1.001,Math.max(0,x/HX+24)),v=Math.min(NY-1.001,Math.max(0,(y-y0)/.01)),i=Math.floor(u),j=Math.floor(v),f=u-i,h=v-j;return mix(mix(D_[j*NX+i],D_[j*NX+i+1],f),mix(D_[(j+1)*NX+i],D_[(j+1)*NX+i+1],f),h)}}
  // Falten: weiche, unregelmäßige Wellen; stärker zum Saum hin
  const falte=(w,t,n,st)=>{const a=w/TAU*n;return st*(.6*Math.sin(w*n+2.2*weich(t*7,3.1)+weich(t*3,9.7)*2)+.5*Math.sin(w*(n-3)+1.7+3*weich(t*5,1.3)))*(.55+.45*weich(Math.cos(w)*2+5,Math.sin(w)*2+t*4))};
  // Ziel für einen Punkt der glatten Haut: Verschiebung in m
@@ -132,7 +138,7 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
     if(o.bund){const b=fe<.2?fe:.2,e=1-sm(.045,.085,b);R=mix(R+.006*sm(.05,.09,b)*(1-sm(.1,.18,b)),T.rumpf.roh?Math.max(T.rumpf.mittelR(y,O[1])+.005,O[2]+.004):R,e*.85)}
     // Gürtel schnürt die Jacke
     if(o.gurt){const e=Math.exp(-(((y-PY-.095)/(y>PY+.095?.085:.035))**2));R=mix(R,T.rumpf.mittelR(y,O[1])+.0045,e)}
-    const e=mix(Math.max(R-O[2],o.e0),R-O[2],o.g<5?sm(.008,.03,Math.min(fo,fe)):0)*wt;for(let i=0;i<3;i++)d[i]+=O[3][i]*e;w+=wt}
+    const e=mix(Math.max(R-O[2],o.e0),R-O[2],o.g<5?(frau&&!o.arm&&n[2]>.15&&y<yS-.09?1:sm(.008,.03,Math.min(fo,fe))):0)*wt;for(let i=0;i<3;i++)d[i]+=O[3][i]*e;w+=wt}
    if(o.arm&&a>.02){const wa=sm(.25,.75,a)*(1-w);if(wa>0){const A=oArm[s](x,y,z),Tb=T.arm[s],u=A[0]/LA;let R=Tb.r(A[0],A[1]);const M=Tb.mittel(A[0]);R=Math.max(R+o.ea*.45,mix(R,M,.55)*mix(1,o.ga,sm(.05,.2,u)*(1-(o.arm>.95&&!o.gurt?.75*sm(.75,.97,u):0)))+o.ea);
      // Falten quer am Ellbogen und über dem Handgelenk
      const q=Math.exp(-(((A[0]-L1)/.055)**2))+(o.arm>.95?.8*sm(.8,.93,u):0);R+=o.fa*.55*(falte(A[1],A[0],5,1)+q*1.1*Math.sin(A[0]*135+A[1]*1.3+2*weich(A[1]*2,A[0]*20)));
@@ -153,6 +159,7 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
      // Innenseite: nicht durch das andere Bein
      const nx=x+d[0];if(o.g<5&&y<CR-.03&&(s?nx>-.0035:nx<.0035))d[0]=(s?-.0035:.0035)-x}
    for(let i=0;i<3;i++)d[i]+=n[i]*unten*(o.g<5?.006:.0024);
+   if(bahn&&z<zm()+.02){const w=sm(.15,-.3,n[2])*sm(CR+.19,CR+.1,y)*sm(CR-.21,CR-.07,y);if(w>0){const t=bahn(x,y);if(t>-1){const e=Math.max(.0035,t+z+mix(o.eb,o.e1,sm(CR-.05,CR+.1,y)));d[0]*=1-w;d[1]*=1-w;d[2]=mix(d[2],-e,w)}}}
    // Schritt hängt bei weiten Hosen tiefer
    if(o.g<5){const e=Math.exp(-((x/.05)**2)-(((y-CR)/.05)**2))*(.3*o.eb+.004);d[1]-=e}}
   return d};
@@ -195,7 +202,7 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
  const val=(F,g)=>L[F][VL[rep[g]]],DV=new Float32Array(nG*3);for(let g=0;g<nG;g++){const d=ziel(Q[g*3],Q[g*3+1],Q[g*3+2],[NQ[g*3],NQ[g*3+1],NQ[g*3+2]],val('a0',g),val('a1',g),0,0,fo[g],fe[g]);DV.set(d,g*3)}
  glatt(DV,o.g<5?3:1,.4);for(let i=0;i<Q.length;i++)Q[i]+=DV[i];glatt(Q,o.g<5?3:2,.35);
  // nie enger als die echte Haut (nur nahe der Kanten sichtbar, dort genau)
- {const{v,NB:NV,GB}=W,tmp=[],mn=o.g>5?.0024:.0034;for(let r=0;r<2;r++)for(let g=0;g<nG;g++){if(Math.min(fo[g],fe[g])>.02&&o.g<5)continue;const x=Q[g*3],y=Q[g*3+1],z=Q[g*3+2];GB.um(x,y,z,.045,tmp);let bd=1e9;for(const j of tmp){const e=(v[j*3]-x)**2+(v[j*3+1]-y)**2+(v[j*3+2]-z)**2;if(e<bd)bd=e}if(bd>1)continue;let w=0,h=0,nx=0,ny=0,nz=0;
+ {const{v,NB:NV,GB}=W,tmp=[],mn=o.g>5?.0024:.0034;for(let r=0;r<2;r++)for(let g=0;g<nG;g++){if(Math.min(fo[g],fe[g])>.02&&o.g<5||frau&&o.ob&&!o.arm&&o.g<5&&NQ[g*3+2]>.15&&Q[g*3+1]<yS-.09)continue;const x=Q[g*3],y=Q[g*3+1],z=Q[g*3+2];GB.um(x,y,z,.045,tmp);let bd=1e9;for(const j of tmp){const e=(v[j*3]-x)**2+(v[j*3+1]-y)**2+(v[j*3+2]-z)**2;if(e<bd)bd=e}if(bd>1)continue;let w=0,h=0,nx=0,ny=0,nz=0;
    for(const j of tmp){const dx=x-v[j*3],dy=y-v[j*3+1],dz=z-v[j*3+2],e=dx*dx+dy*dy+dz*dz;if(e>bd+.0006||NV[j*3]*NQ[g*3]+NV[j*3+1]*NQ[g*3+1]+NV[j*3+2]*NQ[g*3+2]<.1)continue;const k_=Math.exp(-(e-bd)*5000);w+=k_;h+=k_*(dx*NV[j*3]+dy*NV[j*3+1]+dz*NV[j*3+2]);nx+=k_*NV[j*3];ny+=k_*NV[j*3+1];nz+=k_*NV[j*3+2]}
    if(!w)continue;const e=mn-h/w;if(e<=0)continue;const l=Math.hypot(nx,ny,nz)||1;Q[g*3]+=nx/l*e;Q[g*3+1]+=ny/l*e;Q[g*3+2]+=nz/l*e}
   glatt(Q,1,.25)}
@@ -206,7 +213,7 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
    glatt(Q,1,.2)}
  // ---- Nähen: Bildpunkte, Saum innen umschlagen ----
  const p=[],uv=[],aux=[],bu=[],jg=W.jig.map(()=>[]),ws=[],t=tr.slice(),grp=[...G];
- const wUV=(x,y,z,a0,a1)=>{const a=Math.max(a0,a1),s=a0>a1?0:1;if(o.ob&&a>.5&&o.arm)return oArm[s](x,y,z)[1];if(!o.ob&&y<CR)return oBein[x>0?0:1](x,y,z)[1];return rumpf(x,y,z)[1]};
+ const wUV=(x,y,z,a0,a1)=>{const a=Math.max(a0,a1),s=a0>a1?0:1;if(o.ob&&a>.5&&o.arm)return oArm[s](x,y,z)[1];if(!o.ob){const k_=sm(CR+.07,CR-.07,y),k2=mix(y<CR?1:0,k_,sm(.05,.09,Math.abs(x))),A=rumpf(x,y,z)[3],B=oBein[x>0?0:1](x,y,z)[3];return Math.atan2(mix(A[0],B[0],k2),mix(A[2],B[2],k2))}return rumpf(x,y,z)[1]};
  for(let i=0;i<n;i++){const x=VL[i],g=G[i];p.push(Q[g*3],Q[g*3+1],Q[g*3+2]);uv.push(wUV(Q0[g*3],Q0[g*3+1],Q0[g*3+2],L.a0[x],L.a1[x])/TAU,o.ob?Math.max(L.a0[x],L.a1[x]):Q0[g*3+1]<CR?1:0);aux.push(Math.max(0,fo[g]),Math.max(0,fe[g]));bu.push(L.uv[x*2],L.uv[x*2+1]);ws.push(L.w[x]);jg.forEach((a,j)=>a.push(L.jg[j][x]))}
  // echter Abstand zur genähten Kante (Bündchen und Nähte laufen genau daneben)
  {const top=new Uint8Array(nG),bot=new Uint8Array(nG);for(const[a,b]of RD)for(const g of[a,b]){if(fo[g]<=fe[g])top[g]=1;else bot[g]=1}const dT=abstand(Q,RD,nG,e=>top[e[0]]&&top[e[1]]),dB=abstand(Q,RD,nG,e=>bot[e[0]]&&bot[e[1]]);for(let i=0;i<n;i++){const g=G[i];aux[i*2]=dT[g]>.11?Math.max(.11,aux[i*2]):dT[g];aux[i*2+1]=dB[g]>.11?Math.max(.11,aux[i*2+1]):dB[g]}}
@@ -223,11 +230,13 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
  // Gelenke: Achsel und Schritt weich, damit nichts reißt
  pt=schritt(pt,CR,W.ix.thigh_l,W.ix.thigh_r,o.ob?.2:.15,o.ob?.05:.09,14,.6);
  if(o.ob&&o.g<5){const AX=Sch.map(q=>[q[0]*.85,q[1]-.06,q[2]]),PP=pt.p;pt=glattGew(pt,i=>{let m=0;for(const q of AX){const d=Math.hypot(PP[i*3]-q[0],PP[i*3+1]-q[1],PP[i*3+2]-q[2]);m=Math.max(m,1-sm(.05,.12,d))}return m*.6},6)}
+ // Weite Hosen: unter dem Po und an der Hüfte weich mitgehen (sonst harte Kante, wenn das Bein nach vorn geht)
+ if(!o.ob&&o.g<5){const PP=pt.p;pt=glattGew(pt,i=>i<n?.75*sm(CR-.15,CR-.07,PP[i*3+1])*sm(CR+.12,CR+.04,PP[i*3+1])*sm(.02,.05,Math.min(aux[i*2],aux[i*2+1]))*sm(.03,.07,Math.abs(PP[i*3])):0,16)}
  pt.grp=grp;W.extra.push(pt.p.subarray(0,n*3));
  // Bedeckte Haut: sicher unter dem Stoff
  const rand=o.g>5?.014:.04,deck=new Uint8Array(N0);for(let q=0;q<N0;q++)deck[q]=FO[q]>(o.offen||o.hals=='v'?.03:o.hals=='rund'?.036:rand*.7)&&FE[q]>rand&&(o.arm||!o.ob||Math.max(aw[0][q],aw[1][q])<.6)?1:0;
  const tief=new Float32Array(N0);for(let q=0;q<N0;q++)tief[q]=(o.g<5?.009:.004)*sm(.003,.028,Math.min(FO[q],FE[q]));
- return{pt,deck,tief,o,rumpf,T,PY,CR,ySaum}}
+ return{pt,deck,tief,o,rumpf,T,PY,CR,ySaum,innen:(x,y,z)=>Math.min(...f2(x,y,z,0,0,0,0))}}
 
 // glatte Normalen über Gruppen gleicher Stelle
 export function normalen(P,t,grp){let m=0;for(const g of grp)if(g>m)m=g;const A=new Float32Array((m+1)*3),n=P.length/3;for(let k=0;k<t.length;k+=3){const a=t[k]*3,b=t[k+1]*3,c=t[k+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],wx=P[c]-P[a],wy=P[c+1]-P[a+1],wz=P[c+2]-P[a+2],x=uy*wz-uz*wy,y=uz*wx-ux*wz,z=ux*wy-uy*wx;for(const i of[t[k],t[k+1],t[k+2]]){const g=grp[i]*3;A[g]+=x;A[g+1]+=y;A[g+2]+=z}}
