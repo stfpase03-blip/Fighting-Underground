@@ -1,6 +1,6 @@
 // Figuren: laedt Koerper, Haut, Haare und Kleidung und bewegt das Skelett
 import * as T from '../lib/three.module.js';
-import{Feder,federMat,kugeln,haarFedern,stoffFedern}from'./feder.js';import{frisurTex}from'./frisur.js';import{HAUT,bartGrenze,bartNetz,bartLook}from'./bart.js';import{haarLook,haarRichtung,haarRand}from'./haarlook.js';
+import{Feder,federMat,kugeln,haarFedern,stoffFedern}from'./feder.js';import{frisurTex}from'./frisur.js';import{HAUT,bartGrenze,bartNetz,fellNetz,bartLook}from'./bart.js';import{haarLook,haarRichtung,haarRand}from'./haarlook.js';
 const tl=new T.TextureLoader();
 export const tex=(u,srgb=true,rep=false)=>new Promise((ok,no)=>tl.load(u,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;ok(t)},undefined,()=>no(Error(u))));
 // Datei mit Beschreibung und Messdaten (Base64)
@@ -117,10 +117,13 @@ export class Figur{
    const m=new T.SkinnedMesh(g,mat);m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=true;m.bind(f.skel,new T.Matrix4());m.name=key;f.root.add(m);f.m[key]=m;return m};
   const sk=o.skin||'ben',hs=/^mann[12]$/.test(sk)?'mann0':sk,[d,n,r,eye,brow,lash,hair,fab,fal]=await Promise.all([ctex(`a/${hs}_d.jpg`),ctex(`a/${hs}_n.jpg`,false),ctex(`a/${hs}_r.jpg`,false),ctex(`a/${o.eye}.png`),ctex(`a/${o.brow}.png`),ctex('a/lash.png'),o.hair&&parts.hair?(o.hairTex=='proc'?frisurTex():ctex(`a/${o.hairTex||'hair'}.png`)):null,ctex('a/stoff.png',false,true),ctex('a/falten.jpg',false,true)]);
   fab.repeat.set(12,6);fal.repeat.set(2.5,2);fal.rotation=Math.PI/2;
-  f.tAll=parts.body.tAll;f.skin=skinMat({map:d,normalMap:n,roughnessMap:r,roughness:1,normalScale:new T.Vector2(1,1)});if(o.tone)f.skin.userData.u.uTone.value.set(...o.tone);if(/^mann[12]$/.test(sk)){const u=f.skin.userData.u;u.uBartM.value=await ctex('a/bart.png',false);u.uBartK.value.set(sk=='mann1'?1:0,sk=='mann2'?1:0);bartFarbe(f,o.bartc)}mesh('body',f.skin);
+  f.tAll=parts.body.tAll;f.skin=skinMat({map:d,normalMap:n,roughnessMap:r,roughness:1,normalScale:new T.Vector2(1,1)});if(o.tone)f.skin.userData.u.uTone.value.set(...o.tone);if(/^mann[12]$/.test(sk)){const u=f.skin.userData.u;u.uBartM.value=await ctex('a/bart.png',false);u.uBartK.value.set(sk=='mann1'?1:0,sk=='mann2'?1:0);bartFarbe(f,o.bartc??o.hairc)}mesh('body',f.skin);
+  function fell(key,B,farbe,bart){const u=f.skin.userData.u,mt=new T.MeshStandardMaterial({roughness:.7,envMapIntensity:.4});mt.color=farbe;swell(mt,u);bartLook(mt,u,bart);const g=mesh(key,mt,false,B).geometry;g.setAttribute('br',new T.BufferAttribute(B.br,3));g.setAttribute('bl',new T.BufferAttribute(B.bl,2))}
   // Bart: Grenze am Kopf, beim Vollbart echte Haare darüber
   if(/^mann[12]$/.test(sk)&&f.ix.head!==undefined){const g=f.m.body.geometry,u=f.skin.userData.u;g.setAttribute('bartg',new T.BufferAttribute(bartGrenze(parts.body,f.J,f.ix),1));
-   if(sk=='mann2'){const B=bartNetz(parts.body,g,u.uBartM.value),mt=new T.MeshStandardMaterial({roughness:.7,envMapIntensity:.4});mt.color=u.uBartC.value;swell(mt,u);bartLook(mt,u);const bm2=mesh('bart',mt,false,B);bm2.geometry.setAttribute('br',new T.BufferAttribute(B.br,3));bm2.geometry.setAttribute('bl',new T.BufferAttribute(B.bl,2))}}if(parts.body.scalp)kopfhaut(f,parts.body,o.hairc);
+   if(sk=='mann2')fell('bart',bartNetz(parts.body,g,u.uBartM.value),u.uBartC.value,true)}
+  // kurze Kopfhaare (Buzz, Fade, Seiten) als Fell
+  if(o.fell&&parts.body.scalp&&parts.body.jw)fell('kurz',fellNetz(parts.body,f.m.body.geometry.attributes.normal,parts.body.scalp,()=>o.fell,()=>.5),f.skin.userData.u.uHairC.value,false);if(parts.body.scalp)kopfhaut(f,parts.body,o.hairc);
   mesh('eyes',new T.MeshStandardMaterial({map:eye,roughness:.12,envMapIntensity:1.3}),false);
   const bm=mesh('brows',new T.MeshStandardMaterial({map:brow,color:o.hairc,transparent:true,opacity:1.35,vertexColors:o.hairTex=='proc',depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}),false);swell(bm.material,f.skin.userData.u);
   swell(mesh('lash',new T.MeshStandardMaterial({map:lash,color:0x0a0706,transparent:true,depthWrite:false,roughness:.8,side:T.DoubleSide}),false).material,f.skin.userData.u);
@@ -159,5 +162,5 @@ export function sample(c,t,q,p,loop){let x=t*60;if(loop)x=((x%c.n)+c.n)%c.n;else
  for(let k=0;k<22;k++){const a=i*88+k*4,b=j*88+k*4;qa.set(Q[a]/32767,Q[a+1]/32767,Q[a+2]/32767,Q[a+3]/32767);qb.set(Q[b]/32767,Q[b+1]/32767,Q[b+2]/32767,Q[b+3]/32767);q[k].copy(qa).slerp(qb,w).normalize()}
  const a=i*3,b=j*3,P=c.P;if(loop&&j<i)p.set(P[a],P[a+1],P[a+2]);else p.set(P[a]+(P[b]-P[a])*w,P[a+1]+(P[b+1]-P[a+1])*w,P[a+2]+(P[b+2]-P[a+2])*w);return p}
 
-// Bartfarbe (null = Natur, dunkelbraun)
+// Bartfarbe (null = wie die Kopfhaare)
 export function bartFarbe(f,c){const u=f.skin&&f.skin.userData.u;if(u&&u.uBartC)u.uBartC.value.set(c??'#3d271c')}

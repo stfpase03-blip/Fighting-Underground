@@ -27,6 +27,10 @@ export function haarLook(m,kopf,fransen){const old=m.onBeforeCompile;m.onBeforeC
  .replace('#include <map_fragment>',`{vec4 tx=texture2D(map,vMapUv);hStr=sqrt(dot(tx.rgb,vec3(.333)));float an=atan(vHR.x-uHK.x,vHR.y-uHK.y)/6.2831853,f1=hN(an,190.),f2=hN(an,430.),fs=f1*.6+f2*.4;hStr=clamp(hStr+(fs-.5)*.35,0.,1.);
  diffuseColor.rgb*=mix(.22,1.3,smoothstep(.08,.95,hStr));diffuseColor.a*=tx.a;
  diffuseColor.a*=1.-uHK.z*(1.-smoothstep(0.,.0065,vHR.z))*smoothstep(.48,.72,hN(an,330.)*.65+f2*.35)*.65;}`)
+ .replace('#include <color_fragment>',`#include <color_fragment>
+ #ifdef USE_COLOR_ALPHA
+ if(vColor.a<.99){float an=atan(vHR.x-uHK.x,vHR.y-uHK.y)/6.2831853;diffuseColor.a=step(.03+.94*(hN(an,240.)*.6+hN(an,520.)*.4),vColor.a)*step(.3,diffuseColor.a/max(vColor.a,.01));}
+ #endif`)
  .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  #if NUM_DIR_LIGHTS>0
  {vec3 V=normalize(vViewPosition),Tg=normalize(vHT-normal*dot(vHT,normal)+vec3(1e-4));float ru=hStr-.55;
