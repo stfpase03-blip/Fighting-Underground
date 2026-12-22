@@ -11,7 +11,7 @@ const DIRT=[['pelvis',.12,.9],['spine_02',.13,.9],['spine_03',.13,.9],['head',.1
 
 const PV=`uniform vec2 uOff;out vec3 vP,vN;void main(){vP=position;vN=normal;gl_Position=vec4(uv*2.-1.+uOff,0.,1.);}`;
 const PF=`precision highp float;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
-uniform int uK,uM;uniform vec3 uC,uD,uN,uX;uniform float uR,uS,uL,uE,uZ;uniform vec4 uA[${NS}],uB[${NS}];uniform sampler2D uMa;uniform float uRa;in vec3 vP,vN;
+uniform int uK,uM;uniform vec3 uC,uD,uN,uX,uAu;uniform float uR,uS,uL,uE,uZ;uniform vec4 uA[${NS}],uB[${NS}];uniform sampler2D uMa;uniform float uRa;in vec3 vP,vN;
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){return .5*n3(p)+.3*n3(p*2.13)+.2*n3(p*4.37);}
@@ -42,6 +42,8 @@ void main(){ if(uRa>.5&&texelFetch(uMa,ivec2(gl_FragCoord.xy),0).r>.5)discard; /
  else if(uK==6){ // verwischtes Blut
   float u=dot(q,uD),w=dot(q,cross(uN,uD)),d=length(vec2(u/uL,w/uR))+(fb(vP*70.+uE)-.5)*.7,k=smoothstep(1.,.5,d)*step(-.1,fa);
   a.a=k*uS*(.04+.34*smoothstep(.32,.78,fb(vP*85.+uE)*.75+n3(vec3(w*240.+uE,u*30.,uE))*.25));}
+ // Augen aussparen: ein zugeschwollenes Auge sah unter dickem Blut wie ein Loch aus
+ {float au=smoothstep(.011,.023,length((vec2(abs(vP.x),vP.y)-uAu.xy)*vec2(1.,1.7)));au=mix(1.,au,step(uAu.z-.085,vP.z));a.a*=mix(.1,1.,au);a.b*=mix(.08,1.,au);a.r*=mix(.45,1.,au);b.b*=mix(.3,1.,au);}
  if(a.a>.015)b.r=uZ;o0=a;o1=b;}`;
 
 // Boden: Tropfen, längliche Spritzer und Lachen. Eine Bildtafel mit 4 Formen; Blut wird mit der Zeit dunkler und matter
@@ -89,7 +91,7 @@ export class Wunden{
   // Malfläche: gleiche Punkte wie der Körper, flach ausgebreitet nach der Bildlage; je Auftrag nur die Dreiecke in der Nähe
   const tri=fig.tAll||G.index.array;this.tri=tri;const g=new T.BufferGeometry();g.setAttribute('position',G.attributes.position);g.setAttribute('normal',G.attributes.normal);g.setAttribute('uv',G.attributes.uv);
   this.ib=new T.BufferAttribute(new Uint32Array(tri.length),1);this.ib.setUsage(T.DynamicDrawUsage);g.setIndex(this.ib);
-  this.pu={uOff:{value:new T.Vector2()},uK:{value:0},uM:{value:0},uC:{value:V()},uD:{value:V()},uN:{value:V()},uX:{value:V()},uR:{value:0},uS:{value:1},uL:{value:0},uE:{value:0},uZ:{value:0},uMa:{value:null},uRa:{value:0},uA:{value:Array.from({length:NS},()=>new T.Vector4())},uB:{value:Array.from({length:NS},()=>new T.Vector4())}};
+  this.pu={uOff:{value:new T.Vector2()},uK:{value:0},uM:{value:0},uC:{value:V()},uD:{value:V()},uN:{value:V()},uX:{value:V()},uAu:{value:V(0,-9,0)},uR:{value:0},uS:{value:1},uL:{value:0},uE:{value:0},uZ:{value:0},uMa:{value:null},uRa:{value:0},uA:{value:Array.from({length:NS},()=>new T.Vector4())},uB:{value:Array.from({length:NS},()=>new T.Vector4())}};
   this.pm=new T.Mesh(g,new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:this.pu,vertexShader:PV,fragmentShader:PF,blending:T.CustomBlending,blendEquation:T.MaxEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,depthTest:false,depthWrite:false,side:T.DoubleSide}));
   this.pm.frustumCulled=false;this.ps=new T.Scene();this.ps.add(this.pm);this.pc=new T.OrthographicCamera(-1,1,1,-1,0,1);
   // Ruhe-Körper: Lage, Richtung und Hauptknochen jedes Punktes
@@ -114,7 +116,7 @@ export class Wunden{
  gesicht(){const e=this.f.m.eyes&&this.f.m.eyes.geometry.attributes.position,N=this.nose,c=V(.031,N.y+.036,0);if(e){let s=0,y=0,k=0;for(let i=0;i<e.count;i++){s+=Math.abs(e.getX(i));y+=e.getY(i);k++}if(k)c.set(s/k,y/k,0)}
   const ex=c.x,ey=c.y,ny=N.y,H=this.Z.head.filter(i=>this.B[i]==5&&this.nackt[i]),mx=H.reduce((m,i)=>Math.max(m,Math.abs(this.P[i*3])),0);
   const D={stirn:[.7*ex,ey+.047,1],braue:[1.12*ex,ey+.021,1],auge:[1.15*ex,ey-.016,1],jochbein:[1.62*ex,ey-.026,1],nase:[.006,ny+.014,1],lippe:[.013,ny-.03,1],kinn:[.012,ny-.064,1],kiefer:[1.72*ex,ny-.036,1],schlaefe:[2.05*ex,ey+.014,1],ohr:[mx,ey-.014,0]};
-  this.S={};this.ey=c;for(const k in D){const[x,y,vorn]=D[k];this.S[k]=[-1,1].map(s=>{let b=H[0],bd=1e9;for(const i of H){const X=this.P[i*3],Y=this.P[i*3+1];if(vorn&&this.P[i*3+2]<N.z-.1)continue;const d=(X-s*x)**2+(Y-y)**2-(vorn?this.P[i*3+2]*.0015:0)+(this.Na[i*3+1]<-.75?1e-3:0);if(d<bd){bd=d;b=i}}return b})}}
+  this.S={};this.ey=c;this.pu.uAu.value.set(c.x,c.y,N.z);for(const k in D){const[x,y,vorn]=D[k];this.S[k]=[-1,1].map(s=>{let b=H[0],bd=1e9;for(const i of H){const X=this.P[i*3],Y=this.P[i*3+1];if(vorn&&this.P[i*3+2]<N.z-.1)continue;const d=(X-s*x)**2+(Y-y)**2-(vorn?this.P[i*3+2]*.0015:0)+(this.Na[i*3+1]<-.75?1e-3:0);if(d<bd){bd=d;b=i}}return b})}}
  // wo am Kopf wurde getroffen (Name der nächsten Stelle)
  stelle(c){let r='stirn',bd=1e9;for(const k in this.S)for(const i of this.S[k]){const d=(this.P[i*3]-c.x)**2+(this.P[i*3+1]-c.y)**2+(this.P[i*3+2]-c.z)**2;if(d<bd){bd=d;r=k}}return r}
  // Richtung aus der Welt in den Ruhe-Körper (Knochen b)
@@ -150,7 +152,9 @@ export class Wunden{
  // Bluterguss: sofort rot, einige Sekunden später zieht Blauviolett nach
  fleck(c,n,r,s,o={}){const x=V(o.tram||0,0,1);this.paint(0,{c,n,d:o.d,r,l:o.l||0,s,x});if(this.reif.length>40)this.reif.shift();this.reif.push({t:this.z+rnd(3,7),a:{c,n,d:o.d,r:r*.86,l:o.l||0,s:s*.8,x:V(o.tram||0,clamp(s*(o.blau??.85)),.8)}})}
  // Schwellung wird mit jedem Treffer an der gleichen Stelle dicker
- beule(c,n,dm,k=1){let sw=null,sd=1e9;for(const s of this.sw){const e=c.distanceTo(v3.set(s.x,s.y,s.z));if(e<sd){sd=e;sw=s}}if(sd>.022){const fr=this.sw.find(s=>s.w==0);if(fr){sw=fr;sw.set(c.x-n.x*.004,c.y,c.z-n.z*.004,0);sw.ziel=0}}sw.ziel=Math.min(.0085,(sw.ziel||sw.w)+dm*.0003*k)}
+ beule(c,n,dm,k=1){
+  // nah am Auge kaum schwellen: sonst drückt die Haut über den Augapfel und es sieht aus wie ein Loch
+  const nah=this.ey?clamp((Math.hypot(Math.abs(c.x)-this.ey.x,c.y-this.ey.y)-.017)/.022):1;if(nah<.05)return;let sw=null,sd=1e9;for(const s of this.sw){const e=c.distanceTo(v3.set(s.x,s.y,s.z));if(e<sd){sd=e;sw=s}}if(sd>.022){const fr=this.sw.find(s=>s.w==0);if(fr){sw=fr;sw.set(c.x-n.x*.004,c.y,c.z-n.z*.004,0);sw.ziel=0}}sw.ziel=Math.min(.0085*nah,(sw.ziel||sw.w)+dm*.0003*k)}
  // Blutquelle: rate = wie stark sie blutet
  quelle(c,n,d,l,rate,o={}){const k={c,n,d,l,rate,v:.012,zone:o.zone||'head',nh:0,...o};if(this.cuts.length>=16){let b=0;this.cuts.forEach((q,i)=>{if(q!==this.nb&&q.rate<this.cuts[b].rate)b=i});this.cuts.splice(b,1)}this.cuts.push(k);return k}
  // Treffer. w = Angaben zum Schlag: i Hautpunkt (vorher gewählt), k Technik, ft Fuß, stumpf Waffe (Form), quer Richtung der Waffe
@@ -173,7 +177,7 @@ export class Wunden{
   if(zone!='head')return w.stumpf&&!blocked&&now>24&&this.nackt[i]&&this.platz(c,n,tg,dm,now,zone,1.2)?1:0;
   const st=this.stelle(c);let blood=0;this.beule(c,n,dm,(st=='auge'?1.5:st=='jochbein'||st=='braue'||st=='lippe'?1.2:.9)*(w.stumpf?1.4:1));
   // getroffenes Auge schwillt langsam zu
-  if(st=='auge'||st=='braue'||st=='jochbein'){const e=c.x>0?0:1;this.az[e]=Math.min(.86,this.az[e]+dm*(st=='auge'?.017:.0075)*(w.stumpf?1.3:1))}
+  if(st=='auge'||st=='braue'||st=='jochbein'){const e=c.x>0?0:1;this.az[e]=Math.min(.3,this.az[e]+dm*(st=='auge'?.017:.0075)*(w.stumpf?1.3:1))}
   const cut=this.cuts.find(k=>k!==this.nb&&k.c.distanceTo(c)<.022);
   if(cut){cut.rate=Math.min(.045,cut.rate+dm*.0006);blood=1;}
   else if(this.platz(c,n,tg,dm,now,zone,(PLATZ[st]||1)*(w.stumpf?1.7:w.ring?1.5:w.ft?1.15:1),st))blood=2;
