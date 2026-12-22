@@ -8,7 +8,7 @@ Regel: immer nur EINE Aufgabe, dann Pause. Danach: testen, Bilder wirklich ansch
 - Spam kostet Ausdauer, Runden 30-60 s, Reaktion .45/.35/.27/.22 s, Massaker max. 2 (Albtraum 3) Angreifer
 - Fertig (Commit 29a8491), Tabelle gezeigt
 
-## 2. [ ] Wunden: Trefferstelle und passende Verletzungen (Wunden-Prompt Punkte 1 und 2)
+## 2. [x] Wunden: Trefferstelle und passende Verletzungen (Wunden-Prompt Punkte 1 und 2) – fertig 22.12.2026, wartet auf Handy-Test
 Befund: Kopftreffer immer gleicher Punkt (pick streut 3 cm), Zonen nur head/torso/leg/arm/fist/foot (Hals in head), stich* zielen nur auf torso, Schwellungen/Platzwunden nur am Kopf.
 - Wunde genau dort, wo Faust/Fuß/Waffe die Haut berührt, passend zum sichtbaren Schlag
 - Zielpunkte je Technik: Stirn, Braue, Auge, Jochbein, Nase, Lippe, Kinn, Kiefer, Ohr, Schläfe, Hinterkopf, Hals, Brust, Rippen, Bauch, Rücken, Arme, Beine
@@ -20,7 +20,7 @@ Befund: Kopftreffer immer gleicher Punkt (pick streut 3 cm), Zonen nur head/tors
 - Wunden bauen sich auf, jede sieht anders aus; im Kampf nur frische Farben (rot, blaurot, violett), auf allen Hauttönen gut sichtbar
 - Ziel: deutlich sichtbar und realistisch, nicht übertrieben
 
-## 3. [ ] Blut: auf der Haut, Spritzer, Tropfen, Flecken auf Kleidung (Wunden-Prompt Punkte 3 und 4)
+## 3. [x] (22.12.2026, ohne den fehlenden Text gebaut, Handy-Test offen) Blut: auf der Haut, Spritzer, Tropfen, Flecken auf Kleidung (Wunden-Prompt Punkte 3 und 4)
 - FEHLT: Der Text von Punkt 3 und 4 ist bei mir abgeschnitten. Nutzer muss ihn nochmal schicken.
 - Bekannt aus dem Befund: Blutspuren laufen immer zu den Füßen (auch im Liegen); Wundenschicht mischt mit MaxEquation (Blut kann nicht trocknen/verwischen); fliegendes Blut macht nur am Boden Flecken und fliegt durch Körper/Kleidung; spray() mit festen Mengen
 

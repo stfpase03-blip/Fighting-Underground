@@ -20,7 +20,7 @@ function mzSpawn(){const k=MZ.pool.find(e=>e.aus);if(!k)return;let s=Math.random
 function mzKo(a,d,pt){if(d===W.P1){G.mode='mzko';G.t=0;G.slow=.25;G.stop=.13;cs.sh=1;msg('K.O.');snd.clang(3);const b=Math.max(mzBest(),MZ.lv);localStorage.setItem('bf3d-mbest',b);return}
  d.dead=1;d.dt=0;MZ.kills++;tag(W.P1,MZ.kills+' besiegt');G.stop=.1;cs.sh=.8;
  // Blutlache waechst unter dem Koerper
- for(let i=1;i<=4;i++)setTimeout(()=>{if(!d.dead||d.aus)return;const p=d.pos[0];for(let j=0;j<2;j++)W.BD.add(p.x+rnd(-.25,.25)*i/2,p.z+rnd(-.15,.15)*i/2,rnd(.06,.1)+i*.035)},500+i*700)}
+ setTimeout(()=>{if(!d.dead||d.aus)return;const p=d.belly,h=d.head;W.BD.lache(p.x,p.z,rnd(.45,.75),4);W.BD.lache(h.x,h.z,rnd(.2,.35),4)},1200)}
 function mzStep(d,dt){const live=MZ.E.filter(e=>!e.dead);
  if(G.mode=='horde'){W.P1.in=inp();let tg=null,bd=1e9;for(const e of live){const q=Math.abs(e.x-W.P1.x)-((e.x-W.P1.x)*W.P1.dir>0?.5:0);if(q<bd){bd=q;tg=e}}W.P1.tg=tg||{x:W.P1.x+W.P1.dir*3};
   live.sort((a,b)=>Math.abs(a.x-W.P1.x)-Math.abs(b.x-W.P1.x));const K=(MZ.lv<3?1:2)+(E.diff>=3?1:0);// höchstens 2 greifen an (Albtraum 3), der Rest umkreist
