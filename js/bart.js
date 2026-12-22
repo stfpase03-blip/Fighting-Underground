@@ -12,7 +12,7 @@ export const HAUT={vKopf:'attribute float bartg;varying float vBg;varying vec3 v
  fMain:`if(uBartK.x+uBartK.y>0.&&vBg>.001){float bm=vBg*${LIPPE('vMapUv')};
   float nah=clamp(1.5-length(fwidth(vBr))*1100.,0.,1.),h=bW(vBr*vec3(1050.,750.,1050.)),pkt=mix(.32,smoothstep(.52,.74,h),nah);
   diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.66,.69),bm*uBartK.x*.75);
-  diffuseColor.rgb=mix(diffuseColor.rgb,uBartC*(.6+.5*h),bm*(uBartK.x*pkt*.55+uBartK.y*(.6+.3*pkt)));}`};
+  float fl=bW(vBr*420.);diffuseColor.rgb=mix(diffuseColor.rgb,uBartC*(.6+.5*h),bm*bm*(uBartK.x*pkt*.55+uBartK.y*(.12+.5*pkt+.3*fl)));}`};
 // Messpunkte im Gesicht (Ruhe-Koerper): Ohr, Mund, Kinn
 function masse(P,J,ix){const p=P.p,uv=P.uv,n=p.length/3,hy=J[ix.head].y,hz=J[ix.head].z;let xm=0;
  const kopf=i=>p[i*3+1]>hy-.06&&p[i*3+1]<hy+.2&&Math.abs(p[i*3])<.14&&Math.abs(p[i*3+2]-hz)<.16;
@@ -41,7 +41,7 @@ function dichte(M,x,y,z){const ax=Math.abs(x),{ye,ze,mw,oben,unten,mz,kinn,mitte
 // Gewicht je Hautpunkt, für den Schatten in der Haut
 export function bartGrenze(P,J,ix){const M=masse(P,J,ix),p=P.p,w=new Float32Array(p.length/3);for(let i=0;i<w.length;i++)w[i]=dichte(M,p[i*3],p[i*3+1],p[i*3+2]);return w}
 // einzelne Barthaare: kurze, spitz zulaufende Bänder, aus der Haut gewachsen; voll = Vollbart, sonst Stoppeln
-export function bartHaare(P,nr,J,ix,voll){const M=masse(P,J,ix),p=P.p,uv=P.uv,t=P.t,anzahl=voll?12000:3500;
+export function bartHaare(P,nr,J,ix,voll){const M=masse(P,J,ix),p=P.p,uv=P.uv,t=P.t,anzahl=voll?20000:3800;
  let s=4711;const R=()=>(s=(s*16807)%2147483647)/2147483647;
  // Dreiecke im Bartbereich, gewichtet nach Fläche
  const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),tri=[],sum=[];let ges=0;
@@ -50,8 +50,10 @@ export function bartHaare(P,nr,J,ix,voll){const M=masse(P,J,ix),p=P.p,uv=P.uv,t=
   const probe=[[A.x,A.y,A.z],[B.x,B.y,B.z],[C.x,C.y,C.z],[(A.x+B.x+C.x)/3,(A.y+B.y+C.y)/3,(A.z+B.z+C.z)/3],[(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2],[(B.x+C.x)/2,(B.y+C.y)/2,(B.z+C.z)/2],[(A.x+C.x)/2,(A.y+C.y)/2,(A.z+C.z)/2]];
   if(!probe.some(q=>dichte(M,...q)>.05))continue;ges+=B.sub(A).cross(C.sub(A)).length();tri.push(i);sum.push(ges)}
  const pos=[],nor=[],col=[],tan=[],u=[],ji=[],jw=[],idx=[];let V=0;
- const n=new T.Vector3(),d=new T.Vector3(),q=new T.Vector3(),w=new T.Vector3(),o=new T.Vector3(),na=new T.Vector3(),nb=new T.Vector3(),nc=new T.Vector3();
- const punkt=(v,dir,hell,uu,vv,k)=>{pos.push(v.x,v.y,v.z);nor.push(n.x,n.y,n.z);col.push(hell,hell,hell);tan.push(dir.x,dir.y,dir.z);u.push(uu,vv);for(let c=0;c<4;c++){ji.push(P.ji[k*4+c]);jw.push(P.jw[k*4+c])}return V++};
+ const n=new T.Vector3(),d=new T.Vector3(),q=new T.Vector3(),w=new T.Vector3(),o=new T.Vector3(),na=new T.Vector3(),nb=new T.Vector3(),nc=new T.Vector3(),nf=new T.Vector3(),kr=new T.Vector3();
+ // Büschel: Haare aus derselben kleinen Zelle wachsen ähnlich und laufen zusammen (nicht wie mit dem Kamm)
+ const zelle=(x,y,z,k)=>{const h=Math.sin(Math.floor(x*230)*127.1+Math.floor(y*230)*311.7+Math.floor(z*230)*74.7+k*53.3)*43758.5453;return h-Math.floor(h)-.5};
+ const punkt=(v,dir,hell,uu,vv,k,al,warm)=>{pos.push(v.x,v.y,v.z);nor.push(nf.x,nf.y,nf.z);col.push(hell*(1+warm),hell,hell*(1-warm),al);tan.push(dir.x,dir.y,dir.z);u.push(uu,vv);for(let c=0;c<4;c++){ji.push(P.ji[k*4+c]);jw.push(P.jw[k*4+c])}return V++};
  for(let h=0,versuch=0;h<anzahl&&versuch<anzahl*4&&ges>0;versuch++){const r=R()*ges;let lo=0,hi=sum.length-1;while(lo<hi){const m=(lo+hi)>>1;sum[m]<r?lo=m+1:hi=m}
   const i=tri[lo],a=t[i],b=t[i+1],c=t[i+2];let e=R(),f=R();if(e+f>1){e=1-e;f=1-f}const g=1-e-f;
   o.set(p[a*3]*g+p[b*3]*e+p[c*3]*f,p[a*3+1]*g+p[b*3+1]*e+p[c*3+1]*f,p[a*3+2]*g+p[b*3+2]*e+p[c*3+2]*f);
@@ -61,19 +63,24 @@ export function bartHaare(P,nr,J,ix,voll){const M=masse(P,J,ix),p=P.p,uv=P.uv,t=
   // Wuchsrichtung: Wangen nach unten und vorne, Schnurrbart zur Seite
   const schnurr=o.y>M.mitte-.002&&Math.abs(o.x)<M.mw*1.35&&o.z>M.mz-.05,sg=Math.sign(o.x)||1;
   if(schnurr)d.set(sg*.9,-.55,0);else d.set(-o.x*1.2,-1,.3);
-  d.x+=(R()-.5)*.55;d.y+=(R()-.5)*.4;d.z+=(R()-.5)*.55;d.addScaledVector(n,-d.dot(n)).normalize();
-  const unterKinn=sm(M.unten-.012,M.kinn,o.y),kurz=(.35+.65*sm(.1,.85,dd))*(.35+.65*sm(1.1,2.3,ll));
-  const L=voll?(schnurr?.0085:mix(.0062,.0125,unterKinn))*kurz*(.7+R()*.6):.0017*(.6+R()*.8),steh=voll?.3+R()*.35:.55+R()*.3;
+  const cx=zelle(o.x,o.y,o.z,1),cy=zelle(o.x,o.y,o.z,2),cz=zelle(o.x,o.y,o.z,3);
+  d.x+=(R()-.5)*.45+cx*.55;d.y+=(R()-.5)*.3+cy*.35;d.z+=(R()-.5)*.45+cz*.55;d.addScaledVector(n,-d.dot(n)).normalize();
+  const unterKinn=sm(M.unten-.012,M.kinn,o.y),kurz=(.35+.65*sm(.1,.85,dd))*(.4+.6*sm(1.1,2.3,ll)),aussen=voll&&R()<.3*sm(.5,.9,dd);
+  const L=voll?(schnurr?.0105:mix(.0092,.0155,unterKinn))*kurz*(.65+R()*.7)*(aussen?1.2:1):.0019*(.6+R()*.8),steh=voll?(aussen?.45+R()*.45:.18+R()*.35):.55+R()*.35;
   d.multiplyScalar(Math.cos(steh)).addScaledVector(n,Math.sin(steh));
-  o.addScaledVector(n,R()*(voll?.0016*kurz:.0001));
-  const b0=(voll?(schnurr?.0005:.00046):.00022)*(.8+R()*.5),hell=.5+R()*R()*1.1,k=g>e?(g>f?a:c):(e>f?b:c);
+  o.addScaledVector(n,R()*(voll?(aussen?.003:.0014)*kurz:.0001));
+  // Randhaare durchscheinender: kein harter Rand
+  const deck=.3+.7*sm(.2,.95,dd),b0=(voll?(schnurr?.00025:.00023):.0002)*(.75+R()*.6)*(.55+.45*sm(.2,.9,dd)),hell=.45+R()*R()*1.35,warm=(R()-.45)*.3,k=g>e?(g>f?a:c):(e>f?b:c);
+  nf.set(R()-.5,R()-.5,R()-.5).multiplyScalar(.5).add(n).normalize();
   q.crossVectors(d,n).normalize();
-  const m=new T.Vector3().copy(o).addScaledVector(d,L*.55),sp=new T.Vector3().copy(m).addScaledVector(d,L*.45).addScaledVector(n,-L*.12);sp.y-=L*(voll?.16:0);
-  const p0=punkt(w.copy(o).addScaledVector(q,b0),d,hell*.7,uu,vv,k),p1=punkt(w.copy(o).addScaledVector(q,-b0),d,hell*.7,uu,vv,k),
-   p2=punkt(w.copy(m).addScaledVector(q,b0*.75),d,hell,uu,vv,k),p3=punkt(w.copy(m).addScaledVector(q,-b0*.75),d,hell,uu,vv,k),p4=punkt(sp,d,hell*1.25,uu,vv,k);
+  // gekräuselt: Mitte und Spitze weichen verschieden aus
+  kr.set(R()-.5,R()-.5,R()-.5).multiplyScalar(L*(voll?.34:.15));
+  const m=new T.Vector3().copy(o).addScaledVector(d,L*.5).add(kr),sp=new T.Vector3().copy(o).addScaledVector(d,L).addScaledVector(kr,-.35).addScaledVector(n,-L*.1);sp.y-=L*(voll?.2:0);
+  const p0=punkt(w.copy(o).addScaledVector(q,b0),d,hell*.45,uu,vv,k,deck,warm),p1=punkt(w.copy(o).addScaledVector(q,-b0),d,hell*.45,uu,vv,k,deck,warm),
+   p2=punkt(w.copy(m).addScaledVector(q,b0*.8),d,hell,uu,vv,k,deck*.92,warm),p3=punkt(w.copy(m).addScaledVector(q,-b0*.8),d,hell,uu,vv,k,deck*.92,warm),p4=punkt(sp,d,hell*1.35,uu,vv,k,voll?.12:.5,warm);
   idx.push(p0,p1,p2,p1,p3,p2,p2,p3,p4)}
  const g=new T.BufferGeometry(),set=(n,a,k)=>g.setAttribute(n,new T.BufferAttribute(a,k));
- set('position',new Float32Array(pos),3);set('normal',new Float32Array(nor),3);set('color',new Float32Array(col),3);set('htan',new Float32Array(tan),3);set('uv',new Float32Array(u),2);
+ set('position',new Float32Array(pos),3);set('normal',new Float32Array(nor),3);set('color',new Float32Array(col),4);set('htan',new Float32Array(tan),3);set('uv',new Float32Array(u),2);
  set('skinIndex',new Uint16Array(ji),4);
  const gw=new P.jw.constructor(jw);g.setAttribute('skinWeight',new T.BufferAttribute(gw,4,!(gw instanceof Float32Array)));g.setIndex(idx);return g}
 // Material der Barthaare: Licht wie die Haut darunter, Glanz entlang jedes Haars
@@ -92,7 +99,7 @@ export function haarMat(m,u){const old=m.onBeforeCompile;m.onBeforeCompile=(s,r)
  #if NUM_DIR_LIGHTS>0
  {vec3 V=normalize(vViewPosition),T1=normalize(vHT+normal*.15);for(int i=0;i<NUM_DIR_LIGHTS;i++){vec3 L=directionalLights[i].direction;float a=dot(T1,normalize(L+V)),li=clamp(dot(normal,L)*.7+.3,0.,1.);
   reflectedLight.directSpecular+=directionalLights[i].color*li*pow(max(0.,1.-a*a),24.)*(diffuse*.22+.006)*vColor.r;}}
- #endif`)};m.customProgramCacheKey=()=>'barthaar'}
+ #endif`)};m.alphaToCoverage=true;m.customProgramCacheKey=()=>'barthaar'}
 // Fell: Netz aus Schichten über der Haut (Vollbart und kurze Kopfhaare); m = Dichte je Hautpunkt, laenge(q), hang = wie stark es nach unten liegt
 export function fellNetz(P,nr,m,laenge,hang=()=>0){const N=9,p=P.p,uv=P.uv,t=P.t;
  const tri=[];for(let i=0;i<t.length;i+=3)if(Math.max(m[t[i]],m[t[i+1]],m[t[i+2]])>.12)tri.push(t[i],t[i+1],t[i+2]);
@@ -107,7 +114,7 @@ export function fellNetz(P,nr,m,laenge,hang=()=>0){const N=9,p=P.p,uv=P.uv,t=P.t
  return{p:pos,n:nrm,uv:u2,br,bl,ji,jw,t:new Uint32Array(idx)}}
 // Material der Barthaare; u = Uniforms der Haut (Farbe, Maske, Wunden)
 // Material der kurzen Kopfhaare (Fell)
-export function fellLook(m,u){const old=m.onBeforeCompile;m.alphaToCoverage=true;m.onBeforeCompile=(s,r)=>{if(old)old(s,r);Object.assign(s.uniforms,{uBartC:u.uHairC,uDmg:u.uDmg});
+export function fellLook(m,u,farbe=u.uHairC){const old=m.onBeforeCompile;m.alphaToCoverage=true;m.onBeforeCompile=(s,r)=>{if(old)old(s,r);Object.assign(s.uniforms,{uBartC:farbe,uDmg:u.uDmg});
  s.vertexShader='attribute vec3 br;attribute vec2 bl;varying vec3 vBr;varying vec2 vBl,vBu;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBr=br;vBl=bl;vBu=uv;');
  s.fragmentShader=`uniform vec3 uBartC;uniform sampler2D uDmg;varying vec3 vBr;varying vec2 vBl,vBu;${RAUSCH}\n`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float bm=min(1.,vBl.y*1.15),f=vBl.x;
@@ -115,6 +122,6 @@ export function fellLook(m,u){const old=m.onBeforeCompile;m.alphaToCoverage=true
   vec3 q=vBr*vec3(1250.,420.,1250.);q.x+=sin(vBr.y*520.+vBr.z*300.)*1.1;q.z+=sin(vBr.y*430.+vBr.x*350.)*1.1;
   float h=bH(floor(q)),lang=bH(floor(q)+17.),nah=clamp(1.6-length(fwidth(q))*.55,0.,1.);
   float da=step(1.-bm*.78,h)*step(f,.35+.65*lang),fern=bm*(1.-f)*.8;
-  diffuseColor.a=mix(fern,da,nah);if(diffuseColor.a<.06)discard;
+  diffuseColor.a=mix(fern,da,nah)${farbe===u.uHairC?'':'*smoothstep(.2,.68,vBl.y)'};if(diffuseColor.a<.06)discard;
   float ton=clamp(.25+.6*f+(bH(floor(q)+5.)-.5)*.55,0.,1.);diffuseColor.rgb*=mix(.45,1.95,ton)*(1.+.5*pow(max(0.,1.-abs(f-.65)*3.),2.)*step(.6,bH(floor(q)+9.)));
-  float blut=smoothstep(.15,.7,texture(uDmg,vBu).a);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.004,.003),blut*.8);}`)};m.customProgramCacheKey=()=>'fell'}
+  float blut=smoothstep(.15,.7,texture(uDmg,vBu).a);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.004,.003),blut*.8);}`)};m.customProgramCacheKey=()=>'fell'+(farbe===u.uHairC)}
