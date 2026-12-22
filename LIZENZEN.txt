@@ -66,5 +66,93 @@ Tattoos (a/tat/*.jpg), umgerechnet in Tinte (Freisteller, Schwarz-Grau, Sleeves 
   rosa-centifolia – Redouté, Pierre-Joseph, 1817: https://www.oldbookillustrations.com/illustrations/rosa-centifolia/
   rose-anemone-clematis – Redouté, Pierre-Joseph, n.d. [1827-1833]: https://www.oldbookillustrations.com/illustrations/rose-anemone-clematis/
   album-galerie-39 – Midolle, Jean, 1836: https://www.oldbookillustrations.com/illustrations/album-galerie-39/
- Taschenuhr, Kompass, Stacheldraht, Griechisches Band: eigene Arbeit
+  greyhound-profile – Howitt, Samuel, 1811: https://www.oldbookillustrations.com/illustrations/greyhound-profile/
+  wapiti-deer-wolf – Wolf, Joseph, 1861: https://www.oldbookillustrations.com/illustrations/wapiti-deer-wolf/
+  brown-bear – Traviès, Édouard, 1849: https://www.oldbookillustrations.com/illustrations/brown-bear/
+  rhinoceros-meunier – Meunier, Jean-Baptiste, 1849: https://www.oldbookillustrations.com/illustrations/rhinoceros-meunier/
+  boa-constrictor – Unknown, 1867: https://www.oldbookillustrations.com/illustrations/boa-constrictor/
+  natal-rock-python – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/natal-rock-python/
+  spectacled-caiman – Merian, Maria Sibylla, 1730: https://www.oldbookillustrations.com/illustrations/spectacled-caiman/
+  saltwater-crocodile – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/saltwater-crocodile/
+  chameleon-ryley – Unknown, 1792: https://www.oldbookillustrations.com/illustrations/chameleon-ryley/
+  common-basilisk – Unknown, 1867: https://www.oldbookillustrations.com/illustrations/common-basilisk/
+  hammerhead-shark – Howitt, Samuel, 1812: https://www.oldbookillustrations.com/illustrations/hammerhead-shark/
+  threw-himself-water – Chiostri, Carlo, n.d. [1902]: https://www.oldbookillustrations.com/illustrations/threw-himself-water/
+  octopus – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/octopus/
+  clubhook-squid – Unknown, 1845: https://www.oldbookillustrations.com/illustrations/clubhook-squid/
+  squid-colossal – Neuville, Alphonse de, n.d. [1871?]: https://www.oldbookillustrations.com/illustrations/squid-colossal/
+  crab – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/crab/
+  homalaspis-plana – Vaillant, 1847: https://www.oldbookillustrations.com/illustrations/homalaspis-plana/
+  swordfish – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/swordfish/
+  Dance of Death:  The Sailor – Hans Holbein the Younger (German, active England and Switzerland, 1497/98–1543), c. 1526: https://clevelandart.org/art/1929.163 (CC0)
+  scops-owl – Keulemans, John Gerrard, 1885-1897: https://www.oldbookillustrations.com/illustrations/scops-owl/
+  little-owl – Keulemans, John Gerrard, 1885-1897: https://www.oldbookillustrations.com/illustrations/little-owl/
+  rook – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/rook/
+  magpie – Bewick, Thomas, 1809: https://www.oldbookillustrations.com/illustrations/magpie/
+  jay – Traviès, Édouard, n.d. [1864?]: https://www.oldbookillustrations.com/illustrations/jay/
+  stellers-sea-eagle – White, George Gorgas, 1862: https://www.oldbookillustrations.com/illustrations/stellers-sea-eagle/
+  indian-peacock – Unknown, 1864: https://www.oldbookillustrations.com/illustrations/indian-peacock/
+  golden-pheasant – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/golden-pheasant/
+  Textile Ornament(?): Phoenix – unbekannt, c. 700s: https://clevelandart.org/art/1942.1083.2 (CC0)
+  beautiful-monster – Aldin, Cecil, 1913: https://www.oldbookillustrations.com/illustrations/beautiful-monster/
+  lion-tailed-macaque – Ryley, Charles Reuben, 1792: https://www.oldbookillustrations.com/illustrations/lion-tailed-macaque/
+  mandrillus-sphinx-sketch – Ryley, Charles Reuben, 1792: https://www.oldbookillustrations.com/illustrations/mandrillus-sphinx-sketch/
+  canada-lynx – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/canada-lynx/
+  cheetah – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/cheetah/
+  suriname-toad – Unknown, 1867: https://www.oldbookillustrations.com/illustrations/suriname-toad/
+  bat – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/bat/
+  swallowtail – Unknown, 1837: https://www.oldbookillustrations.com/illustrations/swallowtail/
+  blue-mountain-swallowtail – Donovan, Edward, 1800: https://www.oldbookillustrations.com/illustrations/blue-mountain-swallowtail/
+  tailpiece-cats-skull – Beaumont, Édouard de, 1871: https://www.oldbookillustrations.com/illustrations/tailpiece-cats-skull/
+  hadrosaurus – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/hadrosaurus/
+  validated-sultana – Ri Ki Ki, 1884: https://www.oldbookillustrations.com/illustrations/validated-sultana/
+  witch-elders – Walker, Dugald Stewart, 1920: https://www.oldbookillustrations.com/illustrations/witch-elders/
+  death-firstborn – Doré, Gustave, 1866: https://www.oldbookillustrations.com/illustrations/death-firstborn/
+  Dance of Death:  The Count – Hans Holbein the Younger (German, active England and Switzerland, 1497/98–1543), c. 1526: https://clevelandart.org/art/1929.164 (CC0)
+  Christ – Odilon Redon (French, 1840–1916), 1887: https://clevelandart.org/art/1956.298 (CC0)
+  iron-keel – Hallock Foote, Mary, 1877: https://www.oldbookillustrations.com/illustrations/iron-keel/
+  nothung-sword – Rackham, Arthur, 1924: https://www.oldbookillustrations.com/illustrations/nothung-sword/
+  bascinet-jupon – Viollet-le-Duc, Eugène Emmanuel, 1874: https://www.oldbookillustrations.com/illustrations/bascinet-jupon/
+  on-guard-boxer – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/on-guard-boxer/
+  fencing-master – Huet, Christophe, n.d. [ca. 1740]: https://www.oldbookillustrations.com/illustrations/fencing-master/
+  Helmet – unbekannt, c. 1560–80: https://clevelandart.org/art/1916.1502 (CC0)
+  Savoyard Helmet (Todenkopf) – unbekannt, c. 1600–20: https://clevelandart.org/art/2013.50 (CC0)
+  Corinthian Helmet – unbekannt, c. 625–550 BCE: https://clevelandart.org/art/2024.63 (CC0)
+  Guardian King of the North (Bishamonten) – unbekannt, 1185–1333: https://clevelandart.org/art/1959.135 (CC0)
+  caverns-creeping-reptiles – Knapp, John Augustus, n.d. [1896]: https://www.oldbookillustrations.com/illustrations/caverns-creeping-reptiles/
+  almighty-power – Doré, Gustave, n.d. [ca. 1880?]: https://www.oldbookillustrations.com/illustrations/almighty-power/
+  dreamt-it – Doyle, Richard, 1868: https://www.oldbookillustrations.com/illustrations/dreamt-it/
+  Crucified Christ – Hans Leinberger (German), c. 1525–1530: https://clevelandart.org/art/1938.293 (CC0)
+  Crucified Christ – unbekannt, c. 1340–1350: https://clevelandart.org/art/1981.52 (CC0)
+  eclipse-sun – Trouvelot, Étienne Léopold, 1882: https://www.oldbookillustrations.com/illustrations/eclipse-sun/
+  Nataraja, Shiva as the Lord of Dance – unbekannt, 1000s: https://clevelandart.org/art/1930.331 (CC0)
+  Dancing Ganesha – unbekannt, c. 1000: https://clevelandart.org/art/1961.93 (CC0)
+  Ganesha – unbekannt, c. 1070: https://clevelandart.org/art/1970.62 (CC0)
+  Seated Guanyin – unbekannt, late 1100s–1200s: https://clevelandart.org/art/1984.70 (CC0)
+  Seated Guanyin – unbekannt, c. 1450: https://clevelandart.org/art/1916.19 (CC0)
+  Baboon on a Limestone Base – unbekannt, 380–30 BCE: https://clevelandart.org/art/1988.154 (CC0)
+  Head of a Foreign Warrior – unbekannt, 300–200 BCE: https://clevelandart.org/art/1929.440 (CC0)
+  Guardian Lion – unbekannt, c. 600: https://clevelandart.org/art/1965.473 (CC0)
+  Guardian Animal: Karashishi – unbekannt, 1300s: https://clevelandart.org/art/1924.351.2 (CC0)
+  Guardian Griffin – unbekannt, 1150–1175: https://clevelandart.org/art/1928.861.1 (CC0)
+  Earring with Four-Armed Vishnu Riding Garuda with Nagas (serpent divinities) – unbekannt, 1600s or 1700s: https://clevelandart.org/art/1915.346.1 (CC0)
+  Tiger in Wind – Maruyama Ōkyo (Japanese, 1733–1795), 1800s: https://clevelandart.org/art/1971.232 (CC0)
+  Paintings after Ancient Masters: Lotus and Rocks – Chen Hongshou (Chinese, 1598/99–1652), 1598–1652: https://clevelandart.org/art/1979.27.1.6 (CC0)
+  lilium-brownii – Unknown, 1845: https://www.oldbookillustrations.com/illustrations/lilium-brownii/
+  magnolia-campbellii – Cathcart, John Fergusson, 1855: https://www.oldbookillustrations.com/illustrations/magnolia-campbellii/
+  giant-granadilla – Descourtilz, Jean-Théodore, 1821: https://www.oldbookillustrations.com/illustrations/giant-granadilla/
+  iris-florist – Unknown, n.d. [1760?]: https://www.oldbookillustrations.com/illustrations/iris-florist/
+  french-marygold – Unknown, n.d. [1760?]: https://www.oldbookillustrations.com/illustrations/french-marygold/
+  crown-imperial-florist – Unknown, n.d. [1760?]: https://www.oldbookillustrations.com/illustrations/crown-imperial-florist/
+  white-lily – Henderson, Peter Charles, 1807: https://www.oldbookillustrations.com/illustrations/white-lily/
+  wood-lily – Edwards, Sydenham Teast, 1801-1803: https://www.oldbookillustrations.com/illustrations/wood-lily/
+  kamchatka-rose – Redouté, Pierre-Joseph, 1817: https://www.oldbookillustrations.com/illustrations/kamchatka-rose/
+  dahlia – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/dahlia/
+  Chinese Tree Peony (Paeonia suffruticosa) – Smith (British), c. 1820: https://clevelandart.org/art/1939.288 (CC0)
+  Collection of Flowers and Fruits Painted after Nature:  Bouquet of Foxglove, Clematis, Pansy, Peony, Poppy, and Yellow Day Lily – Louis Charles Ruotte (French, 1754–1806), 1805: https://clevelandart.org/art/1951.419 (CC0)
+  Peonies – Yoshijiro Urushibara (Japanese, 1889–1953), c 1900s : https://clevelandart.org/art/1940.1075 (CC0)
+  melon-cactus – Unknown, 1885-1891: https://www.oldbookillustrations.com/illustrations/melon-cactus/
+  paphiopedilum-lowii – Unknown, 1848: https://www.oldbookillustrations.com/illustrations/paphiopedilum-lowii/
+  oval-tile – Prisse d&#039;Avennes, Émile, 1877: https://www.oldbookillustrations.com/illustrations/oval-tile/
+ Taschenuhr, Kompass, Stacheldraht, Griechisches Band, alle Symbole (Anker, Sanduhr, Schwerter, Krone, Herzen, Karte, Würfel, Blitz, Auge, Mond) und Bänder (Kette, Flecht-, Zacken-, Lorbeerband): eigene Arbeit
  Schriftzüge: Great Vibes, UnifrakturMaguntia, Cinzel (SIL Open Font License 1.1), nur als Bild

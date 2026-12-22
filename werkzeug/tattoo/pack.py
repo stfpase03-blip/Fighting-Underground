@@ -4,6 +4,13 @@ Z='/home/claude/fu/r/a/tat';os.makedirs(Z,exist_ok=True)
 M=[('uhr','Taschenuhr','Symbole'),('schiff','Segelschiff','Meer'),('rose','Rose','Blumen'),('totenkopf','Totenkopf','Tod'),('blumen','Rosenstrauß','Blumen'),('familie','Familie','Schrift'),('mandala','Mandala','Ornament'),('luzifer','Luzifer','Himmel und Hölle'),('ornament','Ornament-Band','Ornament'),('draht','Stacheldraht','Ornament'),('adler','Adler','Tiere'),('georg','Drachentöter','Himmel und Hölle'),('krake','Krake','Meer'),('kompass','Kompass','Meer'),('xiii','XIII','Schrift'),None,('drache','Japanischer Drache','Japan'),('oni','Oni-Maske','Japan'),('koi','Koi','Japan'),('michael','Erzengel Michael','Himmel und Hölle'),('loewe','Löwe','Tiere'),('medusa','Medusa','Statuen'),('spinne','Spinne','Tiere'),('tiger','Tiger','Tiere'),('eule','Eule','Tiere'),('greif','Greif','Tiere'),('madonna','Madonna','Himmel und Hölle'),('buddha','Buddha','Statuen'),('ehre','Ehre','Schrift'),None,
  ('wolf','Wolf','Tiere'),('leopard','Leopard','Tiere'),('drachenkopf','Drache','Tiere'),('knochen','Gekreuzte Knochen','Tod'),('tod','Tod zu Pferd','Tod'),('skelett','Skelett im Rahmen','Tod'),('krieger','Krieger','Himmel und Hölle'),('imperator','Römer','Statuen'),('aphrodite','Göttin','Statuen'),('maeander','Griechisches Band','Ornament'),('unbesiegt','Unbesiegt','Schrift'),('loyal','Loyalität','Schrift'),
  ('s_goetter','Sleeve Götter','Sleeves'),('s_japan','Sleeve Japan','Sleeves'),('s_tod','Sleeve Tod und Rosen','Sleeves'),('s_raubtiere','Sleeve Raubtiere','Sleeves'),('s_meer','Sleeve Meer','Sleeves'),('s_himmel','Sleeve Himmel und Hölle','Sleeves'),('s_ornament','Sleeve Ornament','Sleeves')]
+from mehr import T
+G2={'adler':'Vögel','eule':'Vögel','krieger':'Krieger','imperator':'Statuen'}
+M=[e and (e[0],e[1],G2.get(e[0],e[2])) for e in M]
+M+=[(e[0],e[1],e[2]) for e in T]
+M+=[('anker','Anker','Meer'),('sanduhr','Sanduhr','Symbole'),('schwerter','Gekreuzte Schwerter','Krieger'),('dolch','Dolch mit Rose','Symbole'),('krone','Krone','Symbole'),('herz','Flammendes Herz','Symbole'),('mama','Mama','Symbole'),('ass','Pik-Ass','Symbole'),('wuerfel','Würfel','Symbole'),('blitz','Blitz','Symbole'),('auge3','Auge im Dreieck','Symbole'),('mond','Mond und Sterne','Symbole'),('kette','Kette','Ornament'),('zopf','Flechtband','Ornament'),('zacken','Zackenband','Ornament'),('lorbeer','Lorbeerband','Ornament')]
+M+=[('w_'+k,n,'Schrift') for k,n in(('staerke','Stärke'),('freiheit','Freiheit'),('respekt','Respekt'),('kaempfer','Kämpfer'),('liebe','Liebe'),('hoffnung','Hoffnung'),('glaube','Glaube'),('schicksal','Schicksal'),('memento','Memento Mori'),('carpe','Carpe Diem'),('mut','Nur Mut'),('furchtlos','Furchtlos'),('jahr','MMXXVI'),('immer','Für immer'))]
+M+=[('s_'+k,'Sleeve '+n,'Sleeves') for k,n in(('blumen','Blumen'),('krieger','Krieger'),('dschungel','Dschungel'),('tiefsee','Tiefsee'),('tempel','Tempel'),('voegel','Vögel'),('dunkel','Dunkelheit'),('baender','Bänder'),('schuppen','Drachenhaut'))]
 SK=np.array([154,185,217],np.float32)/255;C=[];out=[];tot=0
 for e in M:
     if not e:C.append(np.full((112,112,3),0,np.uint8));out.append(None);continue
@@ -16,7 +23,7 @@ for e in M:
     o=dict(n=n,f=k,g=g,a=round(i.shape[1]/i.shape[0],3))
     if sat:o['c']=1
     if sl:o['s']=1
-    if k in('draht','maeander','ornament'):o['band']=1
+    if k in('draht','maeander','ornament','kette','zopf','zacken','lorbeer'):o['band']=1
     out.append(o)
 while len(C)%8:C.append(np.zeros((112,112,3),np.uint8))
 cv2.imwrite(f'{Z}/blatt.jpg',np.vstack([np.hstack(C[i:i+8]) for i in range(0,len(C),8)]),[cv2.IMWRITE_JPEG_QUALITY,84]);print(len(out),tot//1024,'KB',os.path.getsize(f'{Z}/blatt.jpg')//1024)
