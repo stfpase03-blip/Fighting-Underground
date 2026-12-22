@@ -7,7 +7,7 @@ const K=(t,c,c2='#202020')=>({t,c,c2}),O0={haende:K('bandage','#ded6c6'),fuesse:
 // zwei Ligen: Männer kämpfen nur gegen Männer, Frauen nur gegen Frauen (Massaker gemischt)
 const LIGEN={
  m:[
-  {n:'Bruno',ai:{re:.5,ag:.3,bl:.15,sk:.15,kick:.25},hp:90,pw:.68,d:{...O0,sex:'m',muscle:.45,weight:.72,height:.45,face:2,haut:1,bart:1,haare:'short04',hairc:'#6a4a2a',brauen:'brow5',augen:'eye4',unten:K('jogger','#3a3d44','#cfc8b8'),oben:K('tank','#9c9686')}},
+  {n:'Bruno',ai:{re:.45,ag:.45,bl:.25,sk:.2,kick:.25},hp:95,pw:.78,d:{...O0,sex:'m',muscle:.45,weight:.72,height:.45,face:2,haut:1,bart:1,haare:'short04',hairc:'#6a4a2a',brauen:'brow5',augen:'eye4',unten:K('jogger','#3a3d44','#cfc8b8'),oben:K('tank','#9c9686')}},
   {n:'Rocco',ai:{re:.4,ag:.5,bl:.32,sk:.4,kick:.5},hp:90,pw:.8,d:{...O0,sex:'m',muscle:.6,weight:.55,height:.5,face:3,haut:2,bart:1,haare:'short01',hairc:'#15100e',brauen:'brow3',augen:'eye1',unten:K('mma','#2b3c5c','#efefef'),oben:K('shirt','#d8d2c4'),haende:K('handschuh','#b3261e')}},
   {n:'Amboss',ai:{re:.32,ag:.6,bl:.42,sk:.52,kick:.35},hp:105,pw:.88,d:{...O0,sex:'m',muscle:.95,weight:.66,height:.6,face:1,haut:4,bart:2,haare:'',hairc:'#15100e',brauen:'brow2',augen:'eye2',unten:K('boxer','#7d1512','#14110f'),oben:K('',''),haende:K('bandage','#96201e')}},
   {n:'Igor',ai:{re:.27,ag:.66,bl:.5,sk:.62,kick:.6},hp:100,pw:.92,d:{...O0,sex:'m',muscle:.85,weight:.75,height:.62,face:0,haut:0,bart:2,haare:'short03',hairc:'#d8c49a',brauen:'brow5',augen:'eye3',unten:K('jogger','#1f2a1f','#cfc8b8'),oben:K('tank','#efefef'),b:{schulter:.75,arme:.7}}},

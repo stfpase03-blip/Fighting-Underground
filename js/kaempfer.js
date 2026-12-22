@@ -24,7 +24,7 @@ export class Kaempfer{
   this.sp={head:[V(),V(),150,11],chest:[V(),V(),115,12],spine:[V(),V(),105,12],hip:[V(),V(),140,14]};
   const J=fig.J,ix=fig.ix;this.fist=['_l','_r'].map(s=>J[ix['middle_01'+s]].clone().sub(J[ix['hand'+s]]));this.ankR=J[ix.foot_l].y;this.balR=J[ix.ball_l].y;this.headC=V(0,.085,.035);
   this.feet=[0,1].map(()=>({w:V(),on:false,s:-1,a:V(),h:0,d:.16}));this.reset(x,dir);this.hp=this.lag=this.max}
- reset(x,dir){Object.assign(this,{x,dir,st:'idle',clip:null,t:0,rate:1,hit:false,bl:0,bT:0,mv:0,ph:Math.random()*1.7,wph:0,cr:0,kb:0,rag:null,guard:100,blink:1,hurt:0,in:{x:0,y:0},buf:null,combo:0,ct:0,bt:0,loc:0,aim:null,lim:0,tm:Math.random()*9,open:0,hit2:0,sta:100,zt:null,gehen:false,gt:0,wak:0,wob:0,wimm:0,kon:0,lahm:0,kette:[],zb:9,wb:false,pary:false,blt:0,gL:null,gw:1});
+ reset(x,dir){Object.assign(this,{x,dir,st:'idle',clip:null,t:0,rate:1,hit:false,bl:0,bT:0,mv:0,ph:Math.random()*1.7,wph:0,cr:0,kb:0,rag:null,guard:100,blink:1,hurt:0,in:{x:0,y:0},buf:null,combo:0,ct:0,bt:0,loc:0,aim:null,lim:0,tm:Math.random()*9,open:0,hit2:0,sta:100,zt:null,gehen:false,gt:0,weh:0,wak:0,wob:0,wimm:0,kon:0,lahm:0,kette:[],zb:9,wb:false,pary:false,blt:0,gL:null,gw:1});
   for(const k in this.sp){this.sp[k][0].set(0,0,0);this.sp[k][1].set(0,0,0)}for(const g of this.feet){g.on=false;g.s=-1}this.hp=this.lag=this.max;this.first=true;this.pose(0)}
  get busy(){return this.st!='idle'}
  // in der Luft (Sprung): Füße frei, Boden nicht nachführen
@@ -107,6 +107,8 @@ export class Kaempfer{
   const wm=this.waffenArm(dt);
   // Deckung: Unterarme vors Gesicht oder vor den Bauch (Hände mit Waffe hält waffenArm)
   if(this.bt>0){const k=ss(0,.1,this.bt)*ss(0,.05,this.bage=(this.bage||0)+dt)*.92,H=this.head,lo=this.bz=='torso';for(let r=0;r<2;r++){if(wm>>r&1)continue;const zz=(r?1:-1)*(this.dir>0?1:-1)*.075,tg=lo?V(this.belly.x+this.dir*.27,this.belly.y+.12+r*.07,this.belly.z+zz):V(H.x+this.dir*.17,H.y-.12+r*.03,H.z+zz),c=P[HA+r*R_];tg.lerpVectors(c,tg,k);this.ik(UA+r*R_,LA+r*R_,HA+r*R_,tg,false)}}else this.bage=0;
+  // Sauber getroffen: die Deckung fliegt kurz auf, so sieht man den Unterschied zum Block
+  if(this.weh>0){this.weh=Math.max(0,this.weh-dt);const g=this.wehG||0,k=ss(0,.16,this.weh)*ss(0,.05,g-this.weh)*(this.wehS||1);if(k>.01)for(let r=0;r<2;r++){if(wm>>r&1)continue;const a=UA+r*R_,c=P[HA+r*R_],z=Math.sign(P[a].z-P[UA+(1-r)*R_].z)||1,tg=V(c.x-this.dir*(.1+r*.05)*k,c.y-(this.wehZ=='head'?.3:.16)*k,c.z+z*.16*k);this.ik(a,LA+r*R_,HA+r*R_,tg,false)}}
   // Editor: entspannte Pose, Arme hängen locker neben dem Körper (freie Sicht auf Brust und Arme)
   if(this.locker>.01){const k=this.locker;for(let r=0;r<2;r++){const a=UA+r*R_,s=P[a],o=V().copy(s).sub(P[UA+(1-r)*R_]);o.y=0;o.normalize();const l=s.distanceTo(P[a+1])+P[a+1].distanceTo(P[a+2]),tg=V(s.x+o.x*.07*l+this.dir*.05*l,s.y-l*.95,s.z+o.z*.07*l);tg.lerpVectors(P[a+2],tg,k);this.ik(a,a+1,a+2,tg,false)}}
   this.first=false;this.write();this.face(dt)}
@@ -173,7 +175,7 @@ export class Kaempfer{
   const zu=this.f.zu||[0,0];m.blink_l=Math.max(m.blink,zu[0]);m.blink_r=Math.max(m.blink,zu[1]);this.f.c.morphs.forEach((n,i)=>{for(const k of['body','brows','lash'])this.f.m[k].morphTargetInfluences[i]=clamp(m[n])})}
  // Treffer: Kraft F greift am Punkt an, Wirbelsaeule und Kopf federn
  push(zone,pt,F){const k=(s,o,g)=>{const r=t1.copy(pt).sub(o),c=t2.crossVectors(r,F).multiplyScalar(g);this.sp[s][1].add(c)};
-  if(zone=='head'){k('head',this.pos[NK],58);k('chest',this.pos[S3],11)}else if(zone=='torso'){const f=t3.copy(F);this.sp.chest[1].add(t2.crossVectors(UP,f).multiplyScalar(-3.6));this.sp.spine[1].add(t2.crossVectors(UP,f).multiplyScalar(-5));this.sp.head[1].add(t2.crossVectors(UP,f).multiplyScalar(4.4))}else{this.sp.hip[1].y-=F.length()*.5;this.sp.spine[1].add(t2.crossVectors(UP,F).multiplyScalar(3))}
+  if(zone=='head'){k('head',this.pos[NK],92);k('chest',this.pos[S3],24);this.sp.spine[1].addScaledVector(F,.9)}else if(zone=='torso'){const f=t3.copy(F);this.sp.chest[1].add(t2.crossVectors(UP,f).multiplyScalar(-5.4));this.sp.spine[1].add(t2.crossVectors(UP,f).multiplyScalar(-7.5));this.sp.head[1].add(t2.crossVectors(UP,f).multiplyScalar(6.6))}else{this.sp.hip[1].y-=F.length()*.5;this.sp.spine[1].add(t2.crossVectors(UP,F).multiplyScalar(3))}
   this.sp.hip[1].addScaledVector(F,.8);this.sp.hip[1].y-=F.length()*.5}
 
  // ───────── Ragdoll ─────────
