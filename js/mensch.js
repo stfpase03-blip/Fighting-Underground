@@ -287,5 +287,7 @@ if(o.t=='gijacke'||o.t=='robe')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:
    const m=dc+.011-dh;if(dc>0&&m>0){const w=1-sms(yN+.02,yN+.06,y);for(let c=0;c<3;c++)h[i*3+c]+=N[c]*m*w}}parts.hair.n=normals(h,parts.hair.t)}}
  const f=await Figur.make(c,parts,{skin:d.sex=='f'?'frau':'mann'+(d.bart??1),eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!(HS||(NF&&NF.hair)),hairTex:NF?'proc':'haar_'+d.haare,fell:NF?NF.fell:0,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1],
   // Muskelrelief der Haut (Sixpack): nur so stark wie Muskeln da sind, unter Fett fast weg
-  relief:(f=>Math.min(1.2,.18+1.64*(d.muscle??.5))*(1-.8*f*f*(3-2*f)))(Math.min(1,Math.max(0,((d.weight??.5)-.5)*2)))*(d.sex=='f'?.32:1),bartc:d.bartc});
+  // Adern: viel Muskeln = deutlich, wenig = keine; Fett verdeckt sie
+  vene:((m,f)=>m*m*(3-2*m)*(1-f*f*(3-2*f))*(d.sex=='f'?.4:1))(Math.min(1,Math.max(0,((d.muscle??.5)-.3)/.7)),Math.min(1,Math.max(0,((d.weight??.5)-.5)/.4))),
+  relief:(f=>Math.min(1.2+2*Math.max(0,(d.muscle??.5)-.83),.18+1.64*(d.muscle??.5))*(1-.8*f*f*(3-2*f)))(Math.min(1,Math.max(0,((d.weight??.5)-.5)*2)))*(d.sex=='f'?.32:1),bartc:d.bartc});
  f.skin.userData.u.uSweat.value=d.glanz??.25;f.d=d;f.sole=ZU.schuhe?1:0;return f}
