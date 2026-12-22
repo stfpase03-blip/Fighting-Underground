@@ -120,7 +120,7 @@ export function stile(C){const S={};
  for(const w in STIL){const s=STIL[w],c=S[w]=Object.create(C);c.idle=ueber(C.idle,s.st,w+'_idle');c.fwd=ueber(C.fwd,s.st,w+'_fwd');c.back=ueber(C.back,s.st,w+'_back');c.gang=s.gang;const base=mittel(c.idle);
   for(const k in s.t){const x=s.t[k],m=w+'_'+k,p={r:1,y:1,w:1,t:1,...x.p},h=x.h,keys=[[0,[0,0],[]],...K_[x.f](p).map(([u,o])=>[u*h,[0,x.f=='stoss'&&k=='vor'?.06:0],o]),[x.T,[0,0],[]]];
    c[m]=clip(m,base,keys,{hit:h,limb:'RH',waffe:1});c[m].bahn=B_[x.f](p);
-   A[m]={n:x.n,c:m,d:x.d,z:x.z,F:x.F||[1,0,0],kb:x.kb??1,r:1,hv:x.d>=10?1:0,kd:x.kd||0,low:x.low,wn:x.wn,fin:x.fin,zw:x.zw,zieh:x.zieh,w:m,nx:.18};RE[m]=x.re||1}}
+   A[m]={n:x.n,c:m,d:x.d,z:x.z,F:x.F||[1,0,0],kb:x.kb??1,r:1,hv:x.d>=10?1:0,kd:x.kd||0,low:x.low,wn:x.wn,fin:x.fin,zw:x.zw,zieh:x.zieh,wf:x.f,w:m,nx:.18};RE[m]=x.re||1}}
  return S}
 // Auswahl der Technik nach Stick (gleiche Steuerung wie ohne Waffe): Mitte = Kombo k1 -> k2 -> k3, vor, zurück, runter = tief, hoch = stark
 export function wahlStil(f,i,fw){const w=f.waffe,s=STIL[w]||FAUST[w];if(!s)return null;const k=i.y<-.5?'tief':i.y>.5?'stark':fw>.5?'vor':fw<-.5?'zur':
