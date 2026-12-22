@@ -7,6 +7,8 @@ export const HIP=PEL,HEAD=HD,CHEST=S3;
 const t1=V(),t2=V(),t3=V(),t4=V(),t5=V(),s1=V(),s2=V(),s3=V(),s4=V(),s5=V(),s6=V(),s7=V(),s8=V(),s9=V(),s10=V(),s11=V(),s12=V(),s13=V(),s14=V(),s15=V(),sq1=Q(),sq2=Q(),sq3=Q(),sq4=Q(),sm2=new T.Matrix4(),// feste Zwischenwerte (keine neuen Objekte je Bild)
  q1=Q(),q2=Q(),q3=Q(),m1=new T.Matrix4(),UP=V(0,1,0);
 const rotv=(v,q)=>{const a=v.length();return a<1e-6?q.identity():q.setFromAxisAngle(t5.copy(v).multiplyScalar(1/a),a)};
+// Beinarbeit: Dauer eines Schrittpaars beim Gehen (vorderer und hinterer Fuß im Wechsel)
+const TAKT=.34;
 const basis=(x,y,q)=>{t3.copy(x).normalize();t4.copy(y).addScaledVector(t3,-y.dot(t3)).normalize();t5.crossVectors(t3,t4);return q.setFromRotationMatrix(m1.makeBasis(t3,t4,t5))};
 
 // Grundstellung nur leicht wippen lassen: Mischung aus mittlerer Haltung und Bewegung (a=0 ganz ruhig)
@@ -32,8 +34,7 @@ export class Kaempfer{
  go(st,clip,T_=.12,rate=1){if(this.clip)this.x+=this.root*this.dir;this.snap(T_);this.st=st;this.clip=clip?this.C[clip]:null;this.cn=clip;this.t=0;this.rate=rate;this.hit=false;this.aim=null;this.root=0;this.kf=this.kz=null}
  sampleTo(dt){const C=this.C,L=this.f.leg;let p=this.p;
   if(this.clip){sample(this.clip,this.t,this.tq,p,this.clip.name=='win')}
-  else{this.ph+=dt*(.8+.3*(1-this.hp/this.max));sample(C.idle,this.ph,this.tq,p,true);calm(C.idle,this.tq,p,this.amp??.4);const a=Math.abs(this.mv);this.loc+=((a>.05?1:0)-this.loc)*Math.min(1,dt*9);
-   if(this.loc>.02){const c=this.mv>=0?C.fwd:C.back;this.wph+=dt*1.55*Math.max(.4,a/.95)*(C.gang||1);const tq=this.lq||(this.lq=Array.from({length:22},Q));sample(c,this.wph,tq,this.p2,true);for(let i=0;i<22;i++)this.tq[i].slerp(tq[i],this.loc);p.y+=(this.p2.y-p.y)*this.loc;p.x*=1-this.loc;p.z*=1-this.loc}}
+  else{this.ph+=dt*(.8+.3*(1-this.hp/this.max));sample(C.idle,this.ph,this.tq,p,true);calm(C.idle,this.tq,p,this.amp??.4)}
   const rm=this.clip&&this.clip.hit?.8:1;this.root=p.z*L*rm;
   if(this.dir<0)for(let i=0;i<22;i++){ // spiegeln: beide zeigen der Kamera die Brust
    const j=i<6?i:i<14?i+8:i-8;if(j<i)continue;const a=this.tq[i],b=this.tq[j];if(i==j)a.set(a.x,-a.y,-a.z,a.w);else{const x=a.x,y=a.y,z=a.z,w=a.w;a.set(b.x,-b.y,-b.z,b.w);b.set(x,-y,-z,w)}}
@@ -43,8 +44,14 @@ export class Kaempfer{
  fk(i){const p=this.par[i],W=this.W[i];if(p<0)W.copy(this.yaw).multiply(this.q[i]);else{W.copy(this.W[p]).multiply(this.q[i]);this.pos[i].copy(this.off[i]).applyQuaternion(this.W[p]).add(this.pos[p])}
   const a=i==S2?this.aS:i==S3?this.aC:i==NK?this.aN:i==HD?this.aN:null;if(a)W.premultiply(a)}
  kids(i){for(let j=i+1;j<22;j++)if(this.par[j]==i)(this.fk(j),this.kids(j))}
+ // Tempo über den Boden, Neigen beim Anlaufen/Bremsen, leichtes Federn im Stand
+ schwung(dt){if(this.first||this.lx==null){this.lx=this.x;this.vx_=0;this.ax_=0;this.puls=Math.random()*9}
+  if(dt>0){const v=clamp((this.x-this.lx)/dt,-3,3),a=clamp((v-this.vx_)/dt,-12,12),k=1-Math.exp(-dt*14);this.vx_+=(v-this.vx_)*k;this.ax_+=(a-this.ax_)*(1-Math.exp(-dt*7));this.lx=this.x}
+  const ruhig=!this.clip&&this.st=='idle'&&!this.wob&&!this.locker,frisch=.35+.65*(this.sta??100)/100;this.feder=(this.feder||0)+((ruhig?1:0)-(this.feder||0))*Math.min(1,dt*6);this.puls+=dt*(5+4*frisch);
+  const geht=Math.min(1,Math.abs(this.vx_)/.8);this.bob=this.feder*(Math.sin(this.puls)*.009*frisch*(1-geht)-.004*geht);this.wiege=this.feder*Math.sin(this.puls*.37)*.014*(1-geht);
+  this.neig=clamp(-(this.vx_*.045+this.ax_*.008),-.11,.11)*this.feder}
  spring(dt){const n=Math.max(1,Math.ceil(dt/.009)),h=dt/n;for(const k in this.sp){const[x,v,K,D]=this.sp[k];for(let i=0;i<n;i++){v.addScaledVector(x,-K*h).multiplyScalar(Math.exp(-D*h));x.addScaledVector(v,h)}const m=k=='hip'?.3:k=='head'?1.05:.75;if(x.length()>m){x.setLength(m);v.multiplyScalar(.6)}}
-  this.aN=rotv(t1.copy(this.sp.head[0]).multiplyScalar(.5),this.aN||Q()).clone();this.aC=rotv(this.sp.chest[0],Q());this.aS=rotv(this.sp.spine[0],Q())}
+  this.aN=rotv(t1.copy(this.sp.head[0]).multiplyScalar(.5),this.aN||Q()).clone();this.aC=rotv(this.sp.chest[0],Q());t2.copy(this.sp.spine[0]);t2.z+=this.neig||0;this.aS=rotv(t2,Q())}
  // Zwei-Knochen-IK: a Wurzel, b Gelenk, c Ende
  ik(a,b,c,tg,keep){const P=this.pos,W=this.W,A=P[a],l1=A.distanceTo(P[b]),l2=P[b].distanceTo(P[c]),d=clamp(A.distanceTo(tg),Math.abs(l1-l2)+.02,(l1+l2)*.9985);if(keep)q3.copy(W[c]);
   t1.copy(P[b]).sub(A);t2.copy(P[c]).sub(A);const ax=s1.crossVectors(t2,t1);if(ax.lengthSq()<1e-7)ax.set(0,0,1).applyQuaternion(W[a]).cross(t2);ax.normalize();
@@ -59,17 +66,26 @@ export class Kaempfer{
  limb(){const l=this.clip.limb;return this.dir>0?l:(l[0]=='L'?'R':'L')+l[1]}
  pose(dt){
   if(this.rag){this.ragPose();this.write();this.face(dt);return}
-  this.yaw=(this.yaw||Q()).setFromAxisAngle(UP,this.dir*Math.PI/2);this.sampleTo(dt);this.spring(dt);
+  this.yaw=(this.yaw||Q()).setFromAxisAngle(UP,this.dir*Math.PI/2);this.sampleTo(dt);this.schwung(dt);this.spring(dt);
   const P=this.pos,W=this.W,lie=this.st=='getup'||!!(this.clip&&this.clip.lie),hoch=this.luft;P[0].copy(this.hip).add(this.sp.hip[0]);P[0].add(t1.copy(this.f.hipOff).applyQuaternion(q1.copy(this.yaw).multiply(this.q[0])));this.fk(0);this.kids(0);
   // Bodenkontakt: kein Schweben, kein Einsinken
   const low=s=>Math.min(P[FO+s*R_].y-this.ankR,P[BA+s*R_].y-this.balR),l0=low(0),l1=low(1);let dy=-Math.min(l0,l1);if(lie){if(!(this.clip&&this.clip.lie))dy=Math.max(0,dy);for(const[i,r]of[[0,.1],[S3,.1],[NK,.08],[HD,.06],[UA,.07],[UA+R_,.07],[LA,.04],[LA+R_,.04],[HA,.03],[HA+R_,.03],[CA,.05],[CA+R_,.05]])dy=Math.max(dy,r-P[i].y);dy=(this.ly||0)+(dy-(this.ly||0))*Math.min(1,dt*42);this.ly=dy}else {this.ly=0;dy=clamp(dy,-.14,.14)}this.gy=this.first||lie?dy:hoch?this.gy:this.gy+(dy-this.gy)*Math.min(1,dt*22);P[0].y+=this.gy;for(let i=1;i<22;i++)P[i].y+=this.gy;
+  // Federn und Gewicht verlagern: nur der Körper, die Füße bleiben am Boden
+  const bob=this.bob||0,wg=this.wiege||0;for(let i=0;i<22;i++){P[i].y+=bob;P[i].x+=wg}
+  const vx=this.vx_||0,geht=!this.clip&&this.st=='idle'&&Math.abs(vx)>.22&&!lie,takt=TAKT/Math.sqrt(this.C.gang||1),F=this.feet;
+  // neu losgehen: der Fuß in Laufrichtung setzt zuerst (nie überkreuzen)
+  if(geht&&(!this.lief||Math.sign(vx)!=this.lief))this.nf=(P[FO].x-P[FO+R_].x)*vx>0?0:1;this.lief=geht?Math.sign(vx):0;
   // Fuesse bleiben stehen und setzen mit echten Schritten nach
-  for(let s=0;s<2;s++){const g=this.feet[s],a=FO+s*R_,b=BA+s*R_,D=V().copy(P[a]),lift=low(s);if(D.y-this.ankR<0)D.y=this.ankR;const sink=this.balR-P[b].y;if(sink>0)D.y+=sink*.9;
+  for(let s=0;s<2;s++){const g=F[s],a=FO+s*R_,b=BA+s*R_,D=V().copy(P[a]),lift=low(s)-bob;D.x-=wg;D.y-=bob;if(D.y-this.ankR<0)D.y=this.ankR;const sink=this.balR-P[b].y;if(sink>0)D.y+=sink*.9;
    const fr=this.clip&&this.clip.frei,air=lie||hoch||this.st=='win'||lift>.075||this.first||this.st=='att'&&this.cn=='lowk'&&s==(this.limb()[0]=='R'?1:0)||!!(fr&&fr[s^(this.dir<0?1:0)]);
    if(air){if(g.on||g.s>=0){g.r=V().copy(g.c||D).sub(D);g.on=false;g.s=-1}if(g.r){g.r.multiplyScalar(Math.exp(-15*dt));D.add(g.r)}}
    else{if(!g.on){g.on=true;g.r=null;g.w.copy(g.c&&!this.first?t1.copy(g.c).lerp(D,.35):D);g.s=-1}
-    if(g.s>=0){g.s+=dt/g.d;const u=Math.min(1,g.s),k=ss(0,1,u);g.w.x=g.a.x+(D.x-g.a.x)*k;g.w.z=g.a.z+(D.z-g.a.z)*k;g.h=Math.sin(u*Math.PI)*g.H;if(g.s>=1){g.s=-1;g.h=0;this.step&&this.step(this)}}
-    else{g.h=0;const e=Math.hypot(g.w.x-D.x,g.w.z-D.z),o=this.feet[1-s];if(e>1.4)g.w.copy(D);else if(e>.075&&(o.s<0||e>.3)){g.s=0;g.a.copy(g.w);g.d=clamp(.1+e*.4,.12,.24);g.H=Math.min(.1,.015+e*.2)}}
+    if(g.s>=0){g.s+=dt/g.d;const u=Math.min(1,g.s),k=ss(0,1,u);
+     // beim Gehen ein Stück voraus aufsetzen, damit der Körper über den Fuß läuft
+     const zx=D.x+(g.geht?vx*takt*.25:0);g.w.x=g.a.x+(zx-g.a.x)*k;g.w.z=g.a.z+(D.z-g.a.z)*k;g.h=Math.sin(u*Math.PI)*g.H;if(g.s>=1){g.s=-1;g.h=0;if(g.geht)this.nf=1-s;if(!g.geht||s==0)this.step&&this.step(this)}}
+    else{g.h=0;const e=Math.hypot(g.w.x-D.x,g.w.z-D.z),o=F[1-s];if(e>1.4)g.w.copy(D);
+     else if(geht&&e<.45){if(this.nf==s&&o.s<0){g.s=0;g.geht=true;g.a.copy(g.w);g.d=takt*.46;g.H=.028}}
+     else if(e>.075&&(o.s<0||e>.3)){g.s=0;g.geht=false;g.a.copy(g.w);g.d=clamp(.1+e*.4,.12,.24);g.H=Math.min(.1,.015+e*.2)}}
     D.x=g.w.x;D.z=g.w.z;D.y+=g.h}
    g.c=V().copy(D);const bo=V().copy(P[b]).sub(P[a]);this.ik(TH+s*R_,CA+s*R_,a,D,true);P[b].copy(bo).add(P[a])}
   // Beintritt: eigene, saubere Fussbahn (die Aufnahme tritt kaum nach vorn, das Zurechtziehen liess das Bein wabbeln)
