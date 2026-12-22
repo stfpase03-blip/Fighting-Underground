@@ -23,25 +23,26 @@ function masse(P,J,ix){const p=P.p,uv=P.uv,n=p.length/3,hy=J[ix.head].y,hz=J[ix.
  if(!(kinn<unten))kinn=unten-.045;
  return{xm,ye,ze,mw:Math.max(.02,mw),oben,unten,mz,kinn,mitte:(oben+unten)/2}}
 // Dichte (0..1) an einem Hautpunkt
-function dichte(M,x,y,z){const ax=Math.abs(x),{ye,ze,mw,oben,unten,mz,kinn,mitte}=M;if(y>ye+.035||y<kinn-.04||z<ze+.004||ax>M.xm-.004)return 0;
+function dichte(M,x,y,z){const ax=Math.abs(x),{ye,ze,mw,oben,unten,mz,kinn,mitte}=M;if(y>ye+.05||y<kinn-.04||z<ze+.004||ax>M.xm-.004)return 0;
  const vorn=sm(mz-.055,mz-.02,z);
  // Schnurrbart: zwischen Oberlippe und Nase, Enden laufen an den Mundwinkeln nach unten
  const olip=mix(oben,mitte,sm(mw*.45,mw*1.1,ax)),schnurr=(1-sm(mw*1.05,mw*1.4,ax))*sm(olip-.004,olip+.001,y)*(1-sm(.0095,.0145,y-olip))*vorn*(.55+.45*sm(.001,.006,ax));
  // Wangenlinie: vom Koteletten-Ansatz schräg zum Schnurrbart, leicht durchhängend
  const t=Math.min(1,Math.max(0,(z-(ze+.022))/Math.max(.02,mz-.012-(ze+.022)))),linie=mix(ye-.014,mitte+.004,t)-.011*Math.sin(Math.PI*t);
  let v=1-sm(linie-.007,linie+.006,y);
- // Koteletten bis ans Kopfhaar
- v=Math.max(v,sm(ze+.008,ze+.016,z)*(1-sm(ze+.028,ze+.04,z))*(1-sm(ye+.02,ye+.035,y))*sm(ye-.04,ye-.01,y));
- // unter dem Ohr erst ab dem Kieferwinkel, Halslinie über dem Kehlkopf
+ // unter dem Ohr erst ab dem Kieferwinkel
  const hinten=z+(y-(ye-.04))*.35+Math.sin(y*520)*.0022;v*=1-(1-sm(ze+.01,ze+.062,hinten))*sm(ye-.055,ye-.03,y)*(1-sm(ye-.012,ye,y));
+ // Koteletten: durchgehender Streifen vom Kopfhaar bis in den Wangenbart, ohne Lücke
+ v=Math.max(v,sm(ze+.007,ze+.017,z)*(1-sm(ze+.036,ze+.052,z))*(1-(M.kahl?sm(ye-.002,ye+.04,y):sm(ye+.032,ye+.05,y)))*sm(ye-.075,ye-.052,y));
+ // Halslinie über dem Kehlkopf
  v*=sm(kinn-.03,kinn-.012,y+Math.max(0,mz-.05-z)*-.35);
  // seitlich unter der Unterlippe lichter, in der Mitte der Kinnfleck
  const lu=unten-y;if(lu>-.004&&lu<.016&&vorn>0)v*=1-.75*sm(.006,.012,ax)*(1-sm(mw*.85,mw*1.15,ax))*(1-sm(.01,.016,lu))*vorn;
  return Math.max(v,schnurr)}
 // Gewicht je Hautpunkt, für den Schatten in der Haut
-export function bartGrenze(P,J,ix){const M=masse(P,J,ix),p=P.p,w=new Float32Array(p.length/3);for(let i=0;i<w.length;i++)w[i]=dichte(M,p[i*3],p[i*3+1],p[i*3+2]);return w}
+export function bartGrenze(P,J,ix,kahl){const M=masse(P,J,ix);M.kahl=kahl;const p=P.p,w=new Float32Array(p.length/3);for(let i=0;i<w.length;i++)w[i]=dichte(M,p[i*3],p[i*3+1],p[i*3+2]);return w}
 // einzelne Barthaare: kurze, spitz zulaufende Bänder, aus der Haut gewachsen; voll = Vollbart, sonst Stoppeln
-export function bartHaare(P,nr,J,ix,voll){const M=masse(P,J,ix),p=P.p,uv=P.uv,t=P.t,anzahl=voll?20000:3800;
+export function bartHaare(P,nr,J,ix,voll,kahl){const M=masse(P,J,ix);M.kahl=kahl;const p=P.p,uv=P.uv,t=P.t,anzahl=voll?20000:3800;
  let s=4711;const R=()=>(s=(s*16807)%2147483647)/2147483647;
  // Dreiecke im Bartbereich, gewichtet nach Fläche
  const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),tri=[],sum=[];let ges=0;
