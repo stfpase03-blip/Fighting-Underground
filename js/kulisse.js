@@ -46,7 +46,9 @@ function plakat(w,titel,unter,rot){const t=bild(384,512,(g,W,H)=>{g.fillStyle=ro
 function spruch(w,text,farbe){const t=bild(512,192,(g,W,H)=>{g.textAlign='center';g.textBaseline='middle';g.translate(W/2,H/2);g.rotate(rnd(-.09,.09));g.font=`110px ${SPRUEH}`;g.shadowColor=farbe;g.shadowBlur=10;g.fillStyle=farbe;g.fillText(text,0,0,W-40);g.shadowBlur=0;
   for(let i=0;i<7;i++){const x=rnd(-W*.35,W*.35),l=rnd(10,45);g.fillRect(x,34,3,l);g.beginPath();g.arc(x+1.5,34+l,3,0,7);g.fill()}g.setTransform(1,0,0,1,0,0);abnutzen(g,W,H,500)});
  return new T.Mesh(new T.PlaneGeometry(w,w*.375),new T.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:.85,opacity:.85}))}
-export function kulisse(n,g){const leg=(o,x,y,z)=>{o.position.set(x,y,z);g.add(o)},takte=[];
+export{plakat,spruch,tonne};
+export function kulisse(n,g){if(n=='gasse')return null;// der Story-Weg schmückt sich selbst (js/gasse.js)
+const leg=(o,x,y,z)=>{o.position.set(x,y,z);g.add(o)},takte=[];
  g.add(kreis(n=='wiese'?.36:n=='bar'?.42:.52));
  if(n=='keller'){leg(plakat(.72,'FIGHT NIGHT','keine Gnade',false),-2.75,1.75,-5.03);leg(plakat(.62,'NO RULES','nur Fäuste',true),-2.05,1.62,-5.02);leg(plakat(.7,'FIGHT NIGHT','wer steht noch?',true),2.6,1.8,-5.03);
   leg(spruch(1.5,'STEH AUF!','#e3262e'),-3.05,2.72,-5.02);leg(spruch(1.4,'kein Zurück','#efe7d8'),3.05,2.75,-5.02);leg(graffiti(3.3),0,2.15,-5.02);takte.push(tonne(g,-6.6,-3.6))}

@@ -24,7 +24,7 @@ export class Kaempfer{
   this.sp={head:[V(),V(),150,11],chest:[V(),V(),115,12],spine:[V(),V(),105,12],hip:[V(),V(),140,14]};
   const J=fig.J,ix=fig.ix;this.fist=['_l','_r'].map(s=>J[ix['middle_01'+s]].clone().sub(J[ix['hand'+s]]));this.ankR=J[ix.foot_l].y;this.balR=J[ix.ball_l].y;this.headC=V(0,.085,.035);
   this.feet=[0,1].map(()=>({w:V(),on:false,s:-1,a:V(),h:0,d:.16}));this.reset(x,dir);this.hp=this.lag=this.max}
- reset(x,dir){Object.assign(this,{x,dir,st:'idle',clip:null,t:0,rate:1,hit:false,bl:0,bT:0,mv:0,ph:Math.random()*1.7,wph:0,cr:0,kb:0,rag:null,guard:100,blink:1,hurt:0,in:{x:0,y:0},buf:null,combo:0,ct:0,bt:0,loc:0,aim:null,lim:0,tm:Math.random()*9,open:0,hit2:0,sta:100,wak:0,wob:0,wimm:0,kon:0,lahm:0,kette:[],zb:9,wb:false,pary:false,blt:0,gL:null,gw:1});
+ reset(x,dir){Object.assign(this,{x,dir,st:'idle',clip:null,t:0,rate:1,hit:false,bl:0,bT:0,mv:0,ph:Math.random()*1.7,wph:0,cr:0,kb:0,rag:null,guard:100,blink:1,hurt:0,in:{x:0,y:0},buf:null,combo:0,ct:0,bt:0,loc:0,aim:null,lim:0,tm:Math.random()*9,open:0,hit2:0,sta:100,gehen:false,gt:0,wak:0,wob:0,wimm:0,kon:0,lahm:0,kette:[],zb:9,wb:false,pary:false,blt:0,gL:null,gw:1});
   for(const k in this.sp){this.sp[k][0].set(0,0,0);this.sp[k][1].set(0,0,0)}for(const g of this.feet){g.on=false;g.s=-1}this.hp=this.lag=this.max;this.first=true;this.pose(0)}
  get busy(){return this.st!='idle'}
  // in der Luft (Sprung): Füße frei, Boden nicht nachführen
@@ -36,6 +36,7 @@ export class Kaempfer{
  go(st,clip,T_=.12,rate=1){if(this.clip)this.x+=this.root*this.dir;this.snap(T_);this.st=st;this.clip=clip?this.C[clip]:null;this.cn=clip;this.t=0;this.rate=rate;this.hit=false;this.aim=null;this.root=0;this.kf=this.kz=null}
  sampleTo(dt){const C=this.C,L=this.f.leg;let p=this.p;
   if(this.clip){sample(this.clip,this.t,this.tq,p,this.clip.name=='win')}
+  else if(this.gehen){sample(C.gehen,this.gt,this.tq,p,true);p.z=0}// normaler Gang: den Weg macht geheSchritt()
   else{this.ph+=dt*(.8+.3*(1-this.hp/this.max));sample(C.idle,this.ph,this.tq,p,true);calm(C.idle,this.tq,p,this.amp??.4)}
   const rm=this.clip&&this.clip.hit?.8:1;this.root=p.z*L*rm;
   if(this.dir<0)for(let i=0;i<22;i++){ // spiegeln: beide zeigen der Kamera die Brust
@@ -46,10 +47,12 @@ export class Kaempfer{
  fk(i){const p=this.par[i],W=this.W[i];if(p<0)W.copy(this.yaw).multiply(this.q[i]);else{W.copy(this.W[p]).multiply(this.q[i]);this.pos[i].copy(this.off[i]).applyQuaternion(this.W[p]).add(this.pos[p])}
   const a=i==S2?this.aS:i==S3?this.aC:i==NK?this.aN:i==HD?this.aN:null;if(a)W.premultiply(a)}
  kids(i){for(let j=i+1;j<22;j++)if(this.par[j]==i)(this.fk(j),this.kids(j))}
+ // Gehen (Story-Weg): Zeit weiterdrehen und den Weg aus der Aufnahme zurückgeben, so rutschen die Füße nicht
+ geheSchritt(dt){const c=this.C.gehen,n=c.n,P=c.P,weg=t=>{const f=t*60,r=Math.floor(f/n),x=f-r*n,a=Math.floor(x),w=x-a,z=P[a*3+2];return r*c.D+z+((a+1<n?P[a*3+5]:c.D)-z)*w},d=weg((this.gt||0)+dt)-weg(this.gt||0);this.gt=(this.gt||0)+dt;return d*this.f.leg}
  // Tempo über den Boden, Neigen beim Anlaufen/Bremsen, leichtes Federn im Stand
  schwung(dt){if(this.first||this.lx==null){this.lx=this.x;this.vx_=0;this.ax_=0;this.puls=Math.random()*9}
   if(dt>0){const v=clamp((this.x-this.lx)/dt,-3,3),a=clamp((v-this.vx_)/dt,-12,12),k=1-Math.exp(-dt*14);this.vx_+=(v-this.vx_)*k;this.ax_+=(a-this.ax_)*(1-Math.exp(-dt*7));this.lx=this.x}
-  const ruhig=!this.clip&&this.st=='idle'&&!this.wob&&!this.locker,frisch=.35+.65*(this.sta??100)/100;this.feder=(this.feder||0)+((ruhig?1:0)-(this.feder||0))*Math.min(1,dt*6);this.puls+=dt*(5+4*frisch);
+  const ruhig=!this.clip&&!this.gehen&&this.st=='idle'&&!this.wob&&!this.locker,frisch=.35+.65*(this.sta??100)/100;this.feder=(this.feder||0)+((ruhig?1:0)-(this.feder||0))*Math.min(1,dt*6);this.puls+=dt*(5+4*frisch);
   const geht=Math.min(1,Math.abs(this.vx_)/.8);this.bob=this.feder*(Math.sin(this.puls)*.009*frisch*(1-geht)-.004*geht);this.wiege=this.feder*Math.sin(this.puls*.37)*.014*(1-geht);
   this.neig=clamp(-(this.vx_*.045+this.ax_*.008),-.11,.11)*this.feder;
   const c=this.clip;if(this.st=='att'&&c&&c.hit&&!c.bahn){const h=c.hit,e=ss(h-.16,h,this.t)*(1-ss(h+.05,h+.28,this.t));this.neig+=this.dir*e*(LEHNEN[c.name]||0)}}
@@ -75,7 +78,7 @@ export class Kaempfer{
   const low=s=>Math.min(P[FO+s*R_].y-this.ankR,P[BA+s*R_].y-this.balR),l0=low(0),l1=low(1);let dy=-Math.min(l0,l1);if(lie){if(!(this.clip&&this.clip.lie))dy=Math.max(0,dy);for(const[i,r]of[[0,.1],[S3,.1],[NK,.08],[HD,.06],[UA,.07],[UA+R_,.07],[LA,.04],[LA+R_,.04],[HA,.03],[HA+R_,.03],[CA,.05],[CA+R_,.05]])dy=Math.max(dy,r-P[i].y);dy=(this.ly||0)+(dy-(this.ly||0))*Math.min(1,dt*42);this.ly=dy}else {this.ly=0;dy=clamp(dy,-.14,.14)}this.gy=this.first||lie?dy:hoch?this.gy:this.gy+(dy-this.gy)*Math.min(1,dt*22);P[0].y+=this.gy;for(let i=1;i<22;i++)P[i].y+=this.gy;
   // Federn und Gewicht verlagern: nur der Körper, die Füße bleiben am Boden
   const bob=this.bob||0,wg=this.wiege||0;for(let i=0;i<22;i++){P[i].y+=bob;P[i].x+=wg}
-  const vx=this.vx_||0,geht=!this.clip&&this.st=='idle'&&Math.abs(vx)>.22&&!lie,takt=TAKT/Math.sqrt(this.C.gang||1),F=this.feet;
+  const vx=this.vx_||0,geht=!this.clip&&!this.gehen&&this.st=='idle'&&Math.abs(vx)>.22&&!lie,takt=TAKT/Math.sqrt(this.C.gang||1),F=this.feet;
   // neu losgehen: der Fuß in Laufrichtung setzt zuerst (nie überkreuzen)
   if(geht&&(!this.lief||Math.sign(vx)!=this.lief))this.nf=(P[FO].x-P[FO+R_].x)*vx>0?0:1;this.lief=geht?Math.sign(vx):0;
   // Fuesse bleiben stehen und setzen mit echten Schritten nach
@@ -83,7 +86,7 @@ export class Kaempfer{
   const c_=this.clip,hieb=this.st=='att'&&c_&&c_.waffe;let aus=0,vf=0;
   if(hieb){if(!this.anker||this.t<.03)this.anker=F.map((g,i)=>(g.c||P[FO+i*R_]).x);const h=c_.hit;aus=ss(h*.45,h*.95,this.t)*(1-ss(h+.22,c_.T-.08,this.t));vf=(this.anker[0]-this.anker[1])*this.dir>0?0:1}
   for(let s=0;s<2;s++){const g=F[s],a=FO+s*R_,b=BA+s*R_,D=V().copy(P[a]),lift=low(s)-bob;D.x-=wg;D.y-=bob;if(hieb){const z=this.anker[s]+this.dir*(s==vf?.27:.05)*aus;D.x+=(z-D.x)*(1-ss(c_.T-.15,c_.T,this.t))}if(D.y-this.ankR<0)D.y=this.ankR;const sink=this.balR-P[b].y;if(sink>0)D.y+=sink*.9;
-   const fr=this.clip&&this.clip.frei,air=lie||hoch||this.st=='win'||lift>.075||this.first||this.st=='att'&&this.cn=='lowk'&&s==(this.limb()[0]=='R'?1:0)||!!(fr&&fr[s^(this.dir<0?1:0)]);
+   const fr=this.clip&&this.clip.frei,air=lie||hoch||this.gehen||this.st=='win'||lift>.075||this.first||this.st=='att'&&this.cn=='lowk'&&s==(this.limb()[0]=='R'?1:0)||!!(fr&&fr[s^(this.dir<0?1:0)]);
    if(air){if(g.on||g.s>=0){g.r=V().copy(g.c||D).sub(D);g.on=false;g.s=-1}if(g.r){g.r.multiplyScalar(Math.exp(-15*dt));D.add(g.r)}}
    else{if(!g.on){g.on=true;g.r=null;g.w.copy(g.c&&!this.first?t1.copy(g.c).lerp(D,.35):D);g.s=-1}
     if(g.s>=0){g.s+=dt/g.d;const u=Math.min(1,g.s),k=ss(0,1,u);

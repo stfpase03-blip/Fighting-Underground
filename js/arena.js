@@ -307,5 +307,6 @@ function ubahn(){const g=new T.Group(),{box,zyl,boden,add}=teile(g);
  let ne=0,stot=false;const tick=t=>{if(t>ne){stot=!stot;ne=t+(stot?rnd(.3,1.1):rnd(2,7))}const v=stot?(Math.random()<.45?.06:1):1;fm.color.setRGB(.93*v,.96*v,v);PL[2].intensity=7*v};
  return{g,bg:0x0b0d10,fog:[0x12151a,.045],env:.15,key:{c:0xffd6a4,i:110,p:[1.2,4.1,2.9]},dust:true,tick}}
 
+export{M,betonT,bx,cuv,holzT,himmel,kegel,mal,neon,stahlT,std,tm,verbinde,wuv,ziegelT};
 export const ARENEN=[['keller','Keller'],['rooftop','Rooftop-Gym'],['bar','Bar'],['wiese','Wiese'],['ubahn','U-Bahn']];
 export const BAU={rooftop,bar,wiese,ubahn};

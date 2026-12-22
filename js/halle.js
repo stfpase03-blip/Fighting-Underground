@@ -1,6 +1,6 @@
 // Kampfplatz: leere Fabrikhalle bei Nacht
 import * as T from '../lib/three.module.js';
-import{tex}from'./figur.js';import{RoomEnvironment}from'../lib/RoomEnvironment.js';import{BAU}from'./arena.js';import{kulisse}from'./kulisse.js';
+import{tex}from'./figur.js';import{RoomEnvironment}from'../lib/RoomEnvironment.js';import{BAU}from'./arena.js';import{kulisse}from'./kulisse.js';import'./gasse.js';
 export async function halle(S0,R){
  // Keller als eigene Gruppe (die anderen Arenen kommen aus js/arena.js); S = Gruppe, S0 = Szene
  const S=new T.Group();S0.add(S);
@@ -38,7 +38,7 @@ export async function halle(S0,R){
  const kk=kulisse('keller',S);
  const A={keller:{tick:kk,g:S,bg:KB.bg,fog:KB.fog,env:.16,key:{c:0xffd6a4,i:120,p:[1.2,5.2,2.9]},dust:true,envT:envK}};let envH=null;
  const freigeben=a=>{const gs=new Set(),ms=new Set(),ts=new Set();a.g.traverse(o=>{if(o.geometry)gs.add(o.geometry);for(const m of(o.material?(Array.isArray(o.material)?o.material:[o.material]):[])){ms.add(m);for(const v of Object.values(m))if(v?.isTexture)ts.add(v)}});if(a.bg?.isTexture)ts.add(a.bg);a.g.removeFromParent();for(const t of ts)t.dispose();for(const m of ms)m.dispose();for(const g of gs)g.dispose()};
- const H={dust,key,pt,name:'keller',tick(t){dust.rotation.y=Math.sin(t*.05)*.12;dust.position.y=Math.sin(t*.13)*.14;const a=A[H.name];if(a&&a.tick)a.tick(t)},
+ const H={dust,key,pt,name:'keller',get gruppe(){return A[this.name].g},tick(t){dust.rotation.y=Math.sin(t*.05)*.12;dust.position.y=Math.sin(t*.13)*.14;const a=A[H.name];if(a&&a.tick)a.tick(t)},
   arena(n){if(n!=='keller'&&!Object.hasOwn(BAU,n))n='keller';if(!A[n]){const a=A[n]=BAU[n](),k=kulisse(n,a.g),t0=a.tick;if(k)a.tick=t0?t=>{t0(t);k(t)}:k;S0.add(a.g);if(A[n].env>.3){if(!envH){const E2=new RoomEnvironment();envH=pm.fromScene(E2,.04).texture;E2.dispose()}A[n].envT=envH}else A[n].envT=envK}
    for(const k in A)A[k].g.visible=k==n;const a=A[n];S0.background=a.bg instanceof T.Texture?a.bg:new T.Color(a.bg);S0.fog=a.fog.length==2?new T.FogExp2(...a.fog):new T.Fog(...a.fog);S0.environment=a.envT;S0.environmentIntensity=a.env;
    key.color.setHex(a.key.c);key.userData.c=a.key.c;key.intensity=a.key.i;key.position.set(...a.key.p);key.distance=a.key.d||14;dust.userData.an=a.dust;dust.visible=a.dust&&dust.userData.fx!==false;H.name=n;for(const k of Object.keys(A))if(k!=='keller'&&k!==n){freigeben(A[k]);delete A[k]}return n}};

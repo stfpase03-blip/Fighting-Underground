@@ -1,34 +1,17 @@
-// Story: vom Straßenkämpfer zur Underground-Legende. 5 Kapitel (Bezirke), Intro-Karte vor jedem Kampf, Geld und XP, Werte kaufen
-import{$,G,W}from'./kern.js';import{gegner,ligaL}from'./liga.js';import{kampfMatch,menu}from'./menue.js';import{kaempferBereit}from'./auswahl.js';
-import{karriere,sichernK,belohnen,trophae,stufe,freiXP}from'./karriere.js';import{werteListe}from'./upgrades.js';
-// Kapitel: Bezirk, Lichtstimmung (Farbe der Hauptlampe), Kämpfe (L = Stärke in der Liga, t = Intro-Text)
-export const KAP=[
- {n:'Hinterhof',licht:0x9fb8ff,k:[{L:0,t:'Nachts, hinter der Kneipe. Ein paar Leute stehen im Kreis. „Neu hier? Zeig, was du kannst.“'},{L:1,t:'Es hat sich herumgesprochen. Jemand will wissen, ob der erste Sieg nur Glück war.'},{L:2,t:'Der Platzhirsch vom Hinterhof wartet schon. Wer ihn schlägt, kommt in die Fabrik.'}]},
- {n:'Verlassene Fabrik',licht:0xffd6a4,k:[{L:2,t:'Rostige Hallen, laute Menge. Hier wird um Geld gekämpft, nicht um Ehre.'},{L:3,t:'Ein Veranstalter sieht zu. „Wenn du den hier schaffst, bist du im Geschäft.“'},{L:4,t:'Der Fabrik-Champion hat seit Monaten nicht verloren. Bis heute?'}]},
- {n:'Hafen-Dock',licht:0x7fe0d6,k:[{L:4,t:'Zwischen Containern, im Licht der Kräne. Die Leute vom Hafen schlagen härter.'},{L:5,t:'Wind, Regen, Salz in der Luft. Der Gegner ist ausgeruht, du nicht.'},{L:6,t:'Die Hafen-Bosse schicken ihren Besten. Ein Sieg öffnet die Tür zur Arena.'}]},
- {n:'Underground-Arena',licht:0xff7a6a,k:[{L:6,t:'Die Arena unter der Stadt. Käfiglicht, hunderte Stimmen. Hier wird man ein Name.'},{L:7,t:'Halbfinale der Arena. Wer jetzt verliert, fängt wieder im Hinterhof an.'},{L:8,t:'Der Herausforderer des Champions. Nur noch ein Kampf bis ganz oben.'}]},
- {n:'Champion-Kampf',licht:0xffd27a,k:[{L:11,t:'Der Champion des Untergrunds. Ungeschlagen. Heute Nacht entscheidet sich, wer die Legende ist.'}]}];
+// Story: ein Weg durch die Stadt. Erster Ort ist die Gasse (js/weg.js + js/gasse.js), weitere folgen.
+import{$,G}from'./kern.js';import{menu}from'./menue.js';import{kaempferBereit}from'./auswahl.js';
+import{karriere,stufe,freiXP}from'./karriere.js';import{werteListe}from'./upgrades.js';import{STATIONEN,fortschritt,wegStart}from'./weg.js';
+const ORTE=['Die Gasse','Hinterhof','Verlassene Fabrik','Hafen-Dock','U-Bahn','Underground-Arena'];
 const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;for(const x of k)if(x!=null)e.append(typeof x=='string'?document.createTextNode(x):x);return e};
-let altLicht=null;
-function licht(c){const k=W.H&&W.H.key;if(!k)return;if(k.userData.c==null)k.userData.c=k.color.getHex();k.color.setHex(c??k.userData.c)}
+{const s=document.createElement('style');s.textContent='#so .kaps{gap:5px}#so .kap{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;min-height:0}';document.head.append(s)}
 function pane(){let o=$('so');if(!o){o=el('div','pane');o.id='so';document.body.append(o)}o.hidden=false;o.innerHTML='';return o}
 const weg=()=>{const o=$('so');if(o)o.hidden=true};
-// Übersicht: Stufe, XP, Geld, Kapitel, Werte
-function uebersicht(info){const k=karriere(),l=stufe(k.xp),o=pane();
+let info='';export const storyInfo=t=>{info=t};
+// Übersicht: Stufe, XP, Geld, der Weg, Werte
+function uebersicht(){const k=karriere(),l=stufe(k.xp),o=pane(),n=fortschritt(),fertig=n>=STATIONEN.length;
  const kopf=el('header','ph',el('h2',null,'Story'),el('div','sk',el('b',null,'Stufe '+l),el('b',null,freiXP(k)+' XP'),el('b','geld',k.geld+' $')));
- const kl=el('div','kaps');KAP.forEach((c,i)=>{const d=el('div','kap'+(i<k.kap?' fertig':i==k.kap?' jetzt':' zu'),el('small',null,'Kapitel '+(i+1)),el('b',null,c.n),el('span',null,i<k.kap?'Geschafft':i==k.kap?'Kampf '+(k.kampf+1)+' von '+c.k.length:'Gesperrt'));kl.append(d)});
- const fertig=k.kap>=KAP.length,kn=el('div','pk');
- const go=el('button','bt2');go.textContent=fertig?'Champion-Kampf wiederholen':'Nächster Kampf';go.onclick=()=>intro(fertig?KAP.length-1:k.kap,fertig?0:k.kampf);
- const zu=el('button','bt3');zu.textContent='Menü';zu.onclick=()=>{weg();licht(null);menu()};kn.append(zu,go);
+ const kl=el('div','kaps');ORTE.forEach((c,i)=>{const jetzt=i==0&&!fertig,zu=i>0;kl.append(el('div','kap'+(i==0&&fertig?' fertig':jetzt?' jetzt':' zu'),el('b',null,(i+1)+'. '+c),el('span',null,zu?'Folgt bald':fertig?'Geschafft':'Abschnitt '+(n+1)+' von '+STATIONEN.length)))});
+ const go=el('button','bt2');go.textContent=fertig?'Gasse noch einmal':n?'Weitergehen':'Losgehen';go.onclick=()=>{info='';weg();wegStart()};
+ const zu=el('button','bt3');zu.textContent='Menü';zu.onclick=()=>{info='';weg();menu()};const kn=el('div','pk',zu,go);
  o.append(el('div','pin',kopf,info?el('p','pm',info):null,el('div','sgrid',kl,el('div',null,el('h4',null,'Upgrades für XP'),werteListe(uebersicht))),kn))}
-// Intro-Karte: Bezirk, Gegner, Text
-function intro(c,i){const K=KAP[c],f=K.k[i],g=gegner(f.L),o=pane();licht(K.licht);
- const go=el('button','bt2');go.textContent='Kämpfen';go.onclick=()=>{weg();kampfMatch(g,{licht:()=>licht(K.licht),need:2,werte:true,titel:'Story · '+K.n,unter:'Kapitel '+(c+1),ende:(s)=>nach(c,i,s)})};
- const zu=el('button','bt3');zu.textContent='Zurück';zu.onclick=()=>uebersicht();
- o.append(el('div','pin intro',el('small','kp','Kapitel '+(c+1)+' · '+K.n),el('h2',null,g.n),el('p','it',f.t),el('div','pk',zu,go)))}
-// nach dem Kampf: Belohnung, Fortschritt, Freischaltungen
-function nach(c,i,sieg){const k=karriere(),last=c==KAP.length-1&&i==KAP[c].k.length-1,b=belohnen(sieg?100+50*c:30,sieg?45+20*c:15,sieg);let t=(sieg?'Sieg! ':'Niederlage. ')+`+${b.geld} $, +${b.xp} XP.`;
- if(b.auf)t+=' Stufe '+b.stufe+' erreicht: Werte können weiter steigen.';
- if(sieg&&c==k.kap&&i==k.kampf){const z=karriere();z.kampf++;if(z.kampf>=KAP[c].k.length){z.kap++;z.kampf=0;z.geld+=200;t+=' Kapitel geschafft: +200 $.';if(last){t+=' Du bist die Legende des Untergrunds!';z.trophaeen.push('Champion')}}sichernK(z)}
- uebersicht(t)}
 export async function story(){if(G.busy)return;if(!(await kaempferBereit()))return;$('menu').hidden=true;uebersicht()}
