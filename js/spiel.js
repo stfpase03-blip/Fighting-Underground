@@ -22,12 +22,12 @@ function size(){
  return true
 }
 // versteckte FPS-Anzeige: Adresse mit #fps oder mit 3 Fingern tippen (an/aus, wird gemerkt)
-let FPS=null;const fpsAn=a=>{try{localStorage.setItem('fu-fps',a?1:0)}catch(_){}if(a&&!FPS){FPS=document.createElement('div');FPS.style.cssText='position:fixed;left:6px;top:6px;z-index:99;font:12px monospace;color:#0f0;background:#0008;padding:2px 5px;pointer-events:none';document.body.appendChild(FPS)}else if(!a&&FPS){FPS.remove();FPS=null}};
+let FPS=null;const fpsAn=a=>{try{localStorage.setItem('fu-fps',a?1:0)}catch(_){}if(a&&!FPS){FPS=document.createElement('div');FPS.style.cssText='position:fixed;left:6px;top:6px;z-index:99;font:12px monospace;white-space:pre;color:#0f0;background:#0008;padding:2px 5px;pointer-events:none';document.body.appendChild(FPS)}else if(!a&&FPS){FPS.remove();FPS=null}};
 addEventListener('load',()=>{let an=location.hash=='#fps';try{an=an||localStorage.getItem('fu-fps')=='1'}catch(_){}fpsAn(an)});addEventListener('touchstart',e=>{if(e.touches.length==3)fpsAn(!FPS)},{passive:true});
 // Auswahl, VS-Karte und Pause brauchen kein ständig neu gerendertes 3D-Bild.
 // Im übersichtlichen Hauptmenü reichen 30 Bilder/s, Kampf bleibt auf bis zu 60 Bilder/s.
-let lt=0,sl=0,fc=0,lastDraw=0,lastMode='',frozen=false,fehler=false;
-const resetFrame=()=>{lt=0;sl=0;fc=0;lastDraw=0;frozen=false};
+let lt=0,sl=0,fc=0,tu=0,tz=0,lastDraw=0,lastMode='',frozen=false,fehler=false;
+const resetFrame=()=>{lt=0;sl=0;fc=0;tu=tz=0;lastDraw=0;frozen=false};
 document.addEventListener('visibilitychange',resetFrame);
 function spielFehler(e){
  if(fehler)return;fehler=true;console.error('Grafik/Spiel unterbrochen',e);resetInput();G.mode='pause';$('ctl').hidden=true;
@@ -51,12 +51,12 @@ function frame(t){
     const min=G.mode==='horde'&&a>22?.75:.85;
     if(a>22&&qual>min)qual=Math.max(min,qual*.94);
     else if(a<15.5&&qual<1)qual=Math.min(1,qual/.96);
-    if(FPS)FPS.textContent=Math.round(1000/a)+' fps · '+Math.round(qual*100)+'% · '+R.info.render.calls+' dc · v3';fc=0;sl=0
+    if(FPS)FPS.textContent=Math.round(1000/a)+' fps · '+Math.round(qual*100)+'% · '+R.info.render.calls+' dc · v4\nRechnen '+(tu/fc).toFixed(1)+' ms · Zeichnen '+(tz/fc).toFixed(1)+' ms';tu=tz=0;fc=0;sl=0
    }
   }
   lt=t;lastDraw=t;
-  for(let r=dt;r>1e-5;r-=1/60)update(Math.min(r,1/60));
-  GR.render(S,cam)
+  const uhr=()=>globalThis.performance?.now()??0,t0=uhr();for(let r=dt;r>1e-5;r-=1/60)update(Math.min(r,1/60));
+  const t1=uhr();GR.render(S,cam);tu+=t1-t0;tz+=uhr()-t1
  }catch(e){spielFehler(e)}
 }
 (async()=>{try{let n=0;const tick=p=>p.then(v=>{$('ld').firstChild.style.transform=`scaleX(${++n/5})`;return v});
