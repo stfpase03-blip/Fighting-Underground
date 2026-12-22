@@ -114,27 +114,27 @@ export function haarMat(m,u){const old=m.onBeforeCompile;m.onBeforeCompile=(s,r)
   reflectedLight.directSpecular+=directionalLights[i].color*li*pow(max(0.,1.-a*a),24.)*(diffuse*.22+.006)*vColor.r;}}
  #endif`)};m.alphaToCoverage=true;m.customProgramCacheKey=()=>'barthaar'}
 // Fell: Netz aus Schichten über der Haut (Vollbart und kurze Kopfhaare); m = Dichte je Hautpunkt, laenge(q), hang = wie stark es nach unten liegt
-export function fellNetz(P,nr,m,laenge,hang=()=>0){const N=9,p=P.p,uv=P.uv,t=P.t;
+export function fellNetz(P,nr,m,laenge,hang=()=>0,kante){const N=9,p=P.p,uv=P.uv,t=P.t;
  const tri=[];for(let i=0;i<t.length;i+=3)if(Math.max(m[t[i]],m[t[i+1]],m[t[i+2]])>.12)tri.push(t[i],t[i+1],t[i+2]);
  const ids=[...new Set(tri)],neu=new Map(ids.map((q,i)=>[q,i])),V=ids.length;
- const pos=new Float32Array(V*N*3),nrm=new Float32Array(V*N*3),u2=new Float32Array(V*N*2),br=new Float32Array(V*N*3),bl=new Float32Array(V*N*2),ji=new P.ji.constructor(V*N*4),jw=new P.jw.constructor(V*N*4),idx=[];
+ const pos=new Float32Array(V*N*3),nrm=new Float32Array(V*N*3),u2=new Float32Array(V*N*2),br=new Float32Array(V*N*3),bl=new Float32Array(V*N*3),ji=new P.ji.constructor(V*N*4),jw=new P.jw.constructor(V*N*4),idx=[];
  const nn=new T.Vector3();
  for(let s=0;s<N;s++){const f=(s+1)/N;ids.forEach((q,i)=>{const k=s*V+i;nn.fromBufferAttribute(nr,q);const L=laenge(q);
   pos[k*3]=p[q*3]+nn.x*L*f;pos[k*3+1]=p[q*3+1]+nn.y*L*f-L*f*f*hang(q);pos[k*3+2]=p[q*3+2]+nn.z*L*f;
-  nn.toArray(nrm,k*3);u2[k*2]=uv[q*2];u2[k*2+1]=uv[q*2+1];for(let c=0;c<3;c++)br[k*3+c]=p[q*3+c];bl[k*2]=f;bl[k*2+1]=m[q];
+  nn.toArray(nrm,k*3);u2[k*2]=uv[q*2];u2[k*2+1]=uv[q*2+1];for(let c=0;c<3;c++)br[k*3+c]=p[q*3+c];bl[k*3]=f;bl[k*3+1]=m[q];bl[k*3+2]=kante?kante[q]:0;
   for(let c=0;c<4;c++){ji[k*4+c]=P.ji[q*4+c];jw[k*4+c]=P.jw[q*4+c]}});
   for(let i=0;i<tri.length;i++)idx.push(s*V+neu.get(tri[i]))}
  return{p:pos,n:nrm,uv:u2,br,bl,ji,jw,t:new Uint32Array(idx)}}
 // Material der Barthaare; u = Uniforms der Haut (Farbe, Maske, Wunden)
 // Material der kurzen Kopfhaare (Fell)
 export function fellLook(m,u,farbe=u.uHairC){const old=m.onBeforeCompile;m.alphaToCoverage=true;m.onBeforeCompile=(s,r)=>{if(old)old(s,r);Object.assign(s.uniforms,{uBartC:farbe,uDmg:u.uDmg});
- s.vertexShader='attribute vec3 br;attribute vec2 bl;varying vec3 vBr;varying vec2 vBl,vBu;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBr=br;vBl=bl;vBu=uv;');
- s.fragmentShader=`uniform vec3 uBartC;uniform sampler2D uDmg;varying vec3 vBr;varying vec2 vBl,vBu;${RAUSCH}\n`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ s.vertexShader='attribute vec3 br,bl;varying vec3 vBr,vBl;varying vec2 vBu;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBr=br;vBl=bl;vBu=uv;');
+ s.fragmentShader=`uniform vec3 uBartC;uniform sampler2D uDmg;varying vec3 vBr,vBl;varying vec2 vBu;${RAUSCH}\n`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float bm=min(1.,vBl.y*1.15),f=vBl.x;
   // Haare: kleine Zellen, nach unten gestreckt und leicht gewellt
   vec3 q=vBr*vec3(1250.,420.,1250.);q.x+=sin(vBr.y*520.+vBr.z*300.)*1.1;q.z+=sin(vBr.y*430.+vBr.x*350.)*1.1;
   float h=bH(floor(q)),lang=bH(floor(q)+17.),nah=clamp(1.6-length(fwidth(q))*.55,0.,1.);
   float da=step(1.-bm*.78,h)*step(f,.35+.65*lang),fern=bm*(1.-f)*.8;
-  diffuseColor.a=mix(fern,da,nah)${farbe===u.uHairC?'':'*smoothstep(.2,.68,vBl.y)'};if(diffuseColor.a<.06)discard;
+  diffuseColor.a=mix(fern,da,nah)*(1.-smoothstep(0.,.0015,vBl.z))${farbe===u.uHairC?'':'*smoothstep(.2,.68,vBl.y)'};if(diffuseColor.a<.06)discard;
   float ton=clamp(.25+.6*f+(bH(floor(q)+5.)-.5)*.55,0.,1.);diffuseColor.rgb*=mix(.45,1.95,ton)*(1.+.5*pow(max(0.,1.-abs(f-.65)*3.),2.)*step(.6,bH(floor(q)+9.)));
   float blut=smoothstep(.15,.7,texture(uDmg,vBu).a);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.004,.003),blut*.8);}`)};m.customProgramCacheKey=()=>'fell'+(farbe===u.uHairC)}

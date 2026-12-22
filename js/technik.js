@@ -17,5 +17,5 @@ const A={
  lowk:{n:'Beintritt',d:8,z:'leg',F:[.8,0,-.6],kb:.7,r:1.2,ft:1,low:1,kd:.14}};
 // Waffen-Techniken baut stil.js (je Waffe ein eigener Satz)
 // Reichweite je Technik in Beinlaengen; fehlt ein Stueck, rutscht der Koerper beim Schlag mit nach vorn
-const RE={jab:.97,cross:1.05,hook:.71,over:.89,upper:.66,bolo:.89,low:1.05,kick:1.28,push:1.27,high:1.3,side:1.5,lowk:.95,feger:1.2};
+const RE={jab:.97,cross:1.05,hook:.48,over:.76,upper:.46,bolo:.62,low:.84,kick:1.28,push:1.27,high:1.3,side:1.5,lowk:.95,feger:1.2};
 export{A,RE};

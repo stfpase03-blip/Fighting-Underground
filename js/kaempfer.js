@@ -9,8 +9,16 @@ const t1=V(),t2=V(),t3=V(),t4=V(),t5=V(),s1=V(),s2=V(),s3=V(),s4=V(),s5=V(),s6=V
 const rotv=(v,q)=>{const a=v.length();return a<1e-6?q.identity():q.setFromAxisAngle(t5.copy(v).multiplyScalar(1/a),a)};
 // Beinarbeit: Dauer eines Schrittpaars beim Gehen (vorderer und hinterer Fuß im Wechsel)
 const TAKT=.34;
-// Faustschläge: Ellbogen-Richtung (vor, hoch, raus), Umweg der Faust (hoch, raus) und wie weit der Rumpf ruhig bleibt
-const SCHLAG={hook:{ell:[0,.05,1],weg:[.02,.4],ruhe:.25},over:{ell:[0,.5,1],weg:[.24,.2],ruhe:.35},upper:{ell:[.2,-1,.3],weg:[-.4,.06],ruhe:.5},bolo:{ell:[-.3,-.4,1],weg:[-.28,.28],ruhe:.3}},GERADE={ell:[0,-1,.45],weg:[0,0],ruhe:0};
+// Faustschläge wie beim Boxen, ganz aus der Grundstellung gebaut (keine Aufnahme mit riesigem Ausfallschritt).
+// hip/brust = Drehung in den Schlag, hol = Ausholen dagegen, vor = Vorbeugen, tief = in die Knie, duck = kurz abtauchen vorher,
+// schub = Gewicht nach vorn (m), ell = Ellbogen-Richtung (vor, hoch, raus), weg = Umweg der Faust (hoch, raus)
+const SCHLAG={jab:{hip:.12,brust:.2,hol:0,vor:.05,tief:.015,duck:0,schub:.05,ell:[0,-1,.45],weg:[0,0]},
+ cross:{hip:.42,brust:.34,hol:.15,vor:.09,tief:.03,duck:0,schub:.09,ell:[0,-1,.45],weg:[0,0]},
+ hook:{hip:.42,brust:.4,hol:.45,vor:.03,tief:.035,duck:0,schub:.11,ell:[-.2,.12,1],weg:[.02,.42]},
+ over:{hip:.4,brust:.36,hol:.3,vor:.17,tief:.035,duck:0,schub:.11,ell:[-.1,.75,.8],weg:[.15,.24]},
+ upper:{hip:.3,brust:.28,hol:.3,vor:-.05,tief:-.015,duck:.065,schub:.11,ell:[.1,-1,.35],weg:[-.3,.06]},
+ bolo:{hip:.4,brust:.32,hol:.4,vor:.1,tief:.055,duck:.01,schub:.11,ell:[-.35,-.55,.9],weg:[-.2,.3]},
+ low:{hip:.3,brust:.28,hol:.1,vor:.24,tief:.09,duck:0,schub:.11,ell:[0,-1,.45],weg:[0,0]}};
 // Tritte: wie weit sich der Oberkörper zum Ausgleich zurücklehnt
 const LEHNEN={kick:.17,push:.26,high:.1,lowk:.09};
 const basis=(x,y,q)=>{t3.copy(x).normalize();t4.copy(y).addScaledVector(t3,-y.dot(t3)).normalize();t5.crossVectors(t3,t4);return q.setFromRotationMatrix(m1.makeBasis(t3,t4,t5))};
@@ -36,15 +44,15 @@ export class Kaempfer{
   for(let i=0;i<22;i++)this.from[i].copy(this.q[i]);(this.fromW||(this.fromW=Q())).copy(this.yaw).multiply(this.q[0]);this.fromH.copy(this.hip);this.bT=T_;this.bl=0}
  // Wechsel der Bewegung: weicher Uebergang aus der gerade sichtbaren Haltung
  go(st,clip,T_=.12,rate=1){if(this.clip)this.x+=this.root*this.dir;this.snap(T_);this.st=st;this.clip=clip?this.C[clip]:null;this.cn=clip;this.t=0;this.rate=rate;this.hit=false;this.aim=null;this.root=0;this.kf=this.kz=null}
- sampleTo(dt){const C=this.C,L=this.f.leg;let p=this.p;
-  if(this.clip){const c=this.clip,h=c.hit,att=this.st=='att'&&h&&!c.bahn&&!c.lie,t=att&&this.t<h?h*Math.pow(this.t/h,1.3):this.t;sample(c,t,this.tq,p,c.name=='win');
-   // ausladende Schläge: Rumpf nicht so weit wegdrehen
-   const ru=att&&(SCHLAG[c.name]||0).ruhe;if(ru){const tq=this.lq||(this.lq=Array.from({length:22},Q));sample(C.idle,this.ph,tq,this.p2,true);calm(C.idle,tq,this.p2,this.amp??.4);const k=ru*ss(0,.1,this.t)*(1+.7*ss(h,c.T,this.t));for(let i=0;i<6;i++)this.tq[i].slerp(tq[i],k)}}
+ // Faustschlag (ohne Waffen-Stil): wird aus der Grundstellung gebaut
+ boxt(){const c=this.clip;return this.st=='att'&&c&&c.hit&&!c.bahn&&!c.lie&&!c.frei&&!(this.f.waffe&&STIL[this.waffe])&&SCHLAG[c.name]||null}
+ sampleTo(dt){const C=this.C,L=this.f.leg;let p=this.p;const box=this.boxt();
+  if(this.clip&&!box){const c=this.clip,h=c.hit,att=this.st=='att'&&h&&!c.bahn&&!c.lie,t=att&&this.t<h?h*Math.pow(this.t/h,1.3):this.t;sample(c,t,this.tq,p,c.name=='win')}
   else{this.ph+=dt*(.8+.3*(1-this.hp/this.max));sample(C.idle,this.ph,this.tq,p,true);calm(C.idle,this.tq,p,this.amp??.4)}
-  const rm=this.clip&&this.clip.hit?.8:1;this.root=p.z*L*rm;
+  const rm=this.clip&&this.clip.hit&&!box?.8:1,vorn=p.z*L*rm;this.root=box?0:vorn;
   if(this.dir<0)for(let i=0;i<22;i++){ // spiegeln: beide zeigen der Kamera die Brust
    const j=i<6?i:i<14?i+8:i-8;if(j<i)continue;const a=this.tq[i],b=this.tq[j];if(i==j)a.set(a.x,-a.y,-a.z,a.w);else{const x=a.x,y=a.y,z=a.z,w=a.w;a.set(b.x,-b.y,-b.z,b.w);b.set(x,-y,-z,w)}}
-  const cr=this.cr*.3*(this.clip?.6:1);t1.set(this.x+this.root*this.dir,p.y*L-cr,-p.x*L*.55);
+  const cr=this.cr*.3*(this.clip?.6:1);t1.set(this.x+vorn*this.dir,p.y*L-cr,-p.x*L*.55);
   if(this.bT>0){this.bl+=dt;const u=clamp(this.bl/this.bT),k=u*u*u*(u*(u*6-15)+10);if(u>=1)this.bT=0;for(let i=0;i<22;i++)this.q[i].copy(this.from[i]).slerp(this.tq[i],k);this.q[0].copy(this.fromW).slerp(q1.copy(this.yaw).multiply(this.tq[0]),k).premultiply(q2.copy(this.yaw).invert());this.hip.copy(this.fromH).lerp(t1,k)}
   else{for(let i=0;i<22;i++)this.q[i].copy(this.tq[i]);this.hip.copy(t1)}}
  fk(i){const p=this.par[i],W=this.W[i];if(p<0)W.copy(this.yaw).multiply(this.q[i]);else{W.copy(this.W[p]).multiply(this.q[i]);this.pos[i].copy(this.off[i]).applyQuaternion(this.W[p]).add(this.pos[p])}
@@ -74,11 +82,18 @@ export class Kaempfer{
  pose(dt){
   if(this.rag){this.ragPose();this.write();this.face(dt);return}
   this.yaw=(this.yaw||Q()).setFromAxisAngle(UP,this.dir*Math.PI/2);this.sampleTo(dt);this.schwung(dt);this.spring(dt);
-  const P=this.pos,W=this.W,lie=this.st=='getup'||!!(this.clip&&this.clip.lie),hoch=this.luft;P[0].copy(this.hip).add(this.sp.hip[0]);P[0].add(t1.copy(this.f.hipOff).applyQuaternion(q1.copy(this.yaw).multiply(this.q[0])));this.fk(0);this.kids(0);
+  const P=this.pos,W=this.W,lie=this.st=='getup'||!!(this.clip&&this.clip.lie),hoch=this.luft;
+  // Schlag: e = wie weit drin, w = Ausholen; rechte Hand dreht anders herum als linke
+  const box=this.boxt();let be=0,bw=0,br=0,drop=0,schub=0;if(box){const t=this.t,h=this.clip.hit;br=this.limb()[0]=='R'?1:0;be=t<h?ss(h*.3,h,t):1-ss(h+.05,h+.34,t);bw=ss(0,h*.4,t)*(1-ss(h*.4,h*.85,t));
+   const sg=br?1:-1,k=be-bw*box.hol,hip=sg*box.hip*k,br2=sg*box.brust*k,vor=-this.dir*box.vor*be;drop=box.tief*be+box.duck*bw;schub=this.dir*(box.schub*be-.02*bw);
+   this.q[0].premultiply(q1.setFromAxisAngle(UP,hip*ss(0,.08,t)));const Z=t5.set(0,0,1);this.aS.premultiply(q2.setFromAxisAngle(UP,br2*.5)).premultiply(q3.setFromAxisAngle(Z,vor*.6));this.aC.premultiply(q2.setFromAxisAngle(UP,br2*.5)).premultiply(q3.setFromAxisAngle(Z,vor*.4));
+   // Kopf bleibt beim Gegner
+   this.aN.premultiply(q2.setFromAxisAngle(UP,-(hip+br2)*.42)).premultiply(q3.setFromAxisAngle(Z,-vor*.4))}
+  P[0].copy(this.hip).add(this.sp.hip[0]);P[0].add(t1.copy(this.f.hipOff).applyQuaternion(q1.copy(this.yaw).multiply(this.q[0])));this.fk(0);this.kids(0);
   // Bodenkontakt: kein Schweben, kein Einsinken
   const low=s=>Math.min(P[FO+s*R_].y-this.ankR,P[BA+s*R_].y-this.balR),l0=low(0),l1=low(1);let dy=-Math.min(l0,l1);if(lie){if(!(this.clip&&this.clip.lie))dy=Math.max(0,dy);for(const[i,r]of[[0,.1],[S3,.1],[NK,.08],[HD,.06],[UA,.07],[UA+R_,.07],[LA,.04],[LA+R_,.04],[HA,.03],[HA+R_,.03],[CA,.05],[CA+R_,.05]])dy=Math.max(dy,r-P[i].y);dy=(this.ly||0)+(dy-(this.ly||0))*Math.min(1,dt*42);this.ly=dy}else {this.ly=0;dy=clamp(dy,-.14,.14)}this.gy=this.first||lie?dy:hoch?this.gy:this.gy+(dy-this.gy)*Math.min(1,dt*22);P[0].y+=this.gy;for(let i=1;i<22;i++)P[i].y+=this.gy;
   // Federn und Gewicht verlagern: nur der Körper, die Füße bleiben am Boden
-  const bob=this.bob||0,wg=this.wiege||0;for(let i=0;i<22;i++){P[i].y+=bob;P[i].x+=wg}
+  const bob=this.bob||0,wg=this.wiege||0;for(let i=0;i<22;i++){P[i].y+=bob-drop;P[i].x+=wg+schub}
   const vx=this.vx_||0,geht=!this.clip&&this.st=='idle'&&Math.abs(vx)>.22&&!lie,takt=TAKT/Math.sqrt(this.C.gang||1),F=this.feet;
   // neu losgehen: der Fuß in Laufrichtung setzt zuerst (nie überkreuzen)
   if(geht&&(!this.lief||Math.sign(vx)!=this.lief))this.nf=(P[FO].x-P[FO+R_].x)*vx>0?0:1;this.lief=geht?Math.sign(vx):0;
@@ -86,7 +101,10 @@ export class Kaempfer{
   // Waffenschlag: Ausfallschritt mit dem vorderen Fuß, der hintere stützt (zieht nur leicht nach)
   const c_=this.clip,hieb=this.st=='att'&&c_&&c_.waffe;let aus=0,vf=0;
   if(hieb){if(!this.anker||this.t<.03)this.anker=F.map((g,i)=>(g.c||P[FO+i*R_]).x);const h=c_.hit;aus=ss(h*.45,h*.95,this.t)*(1-ss(h+.22,c_.T-.08,this.t));vf=(this.anker[0]-this.anker[1])*this.dir>0?0:1}
-  for(let s=0;s<2;s++){const g=F[s],a=FO+s*R_,b=BA+s*R_,D=V().copy(P[a]),lift=low(s)-bob;D.x-=wg;D.y-=bob;if(hieb){const z=this.anker[s]+this.dir*(s==vf?.27:.05)*aus;D.x+=(z-D.x)*(1-ss(c_.T-.15,c_.T,this.t))}if(D.y-this.ankR<0)D.y=this.ankR;const sink=this.balR-P[b].y;if(sink>0)D.y+=sink*.9;
+  for(let s=0;s<2;s++){const g=F[s],a=FO+s*R_,b=BA+s*R_,D=V().copy(P[a]),lift=low(s)-bob+drop;D.x-=wg+schub;D.y-=bob-drop;if(hieb){const z=this.anker[s]+this.dir*(s==vf?.27:.05)*aus;D.x+=(z-D.x)*(1-ss(c_.T-.15,c_.T,this.t))}if(D.y-this.ankR<0)D.y=this.ankR;const sink=this.balR-P[b].y;if(sink>0)D.y+=sink*.9;
+   // beim Schlag rücken beide Füße mit: vorderer zuerst, hinterer gleich nach (Stand bleibt kompakt, kein Spagat)
+   if(box){const vorn=(P[a].x-P[FO+(1-s)*R_].x)*this.dir>0;if(!g.on){g.on=true;g.r=null;g.w.copy(g.c&&!this.first?g.c:D)}g.s=-1;const k=1-Math.exp(-dt*(vorn?30:24)),dx=D.x-g.w.x,dz=D.z-g.w.z;g.w.x+=dx*k;g.w.z+=dz*k;g.h=Math.min(.04,Math.hypot(dx,dz)*.3);
+    D.x=g.w.x;D.z=g.w.z;D.y+=g.h+(!vorn&&s==br?.05*be:0)/* hintere Ferse hoch bei der Schlaghand */;g.c=V().copy(D);const bo=V().copy(P[b]).sub(P[a]);this.ik(TH+s*R_,CA+s*R_,a,D,true);P[b].copy(bo).add(P[a]);continue}
    const fr=this.clip&&this.clip.frei,air=lie||hoch||this.st=='win'||lift>.075||this.first||this.st=='att'&&this.cn=='lowk'&&s==(this.limb()[0]=='R'?1:0)||!!(fr&&fr[s^(this.dir<0?1:0)]);
    if(air){if(g.on||g.s>=0){g.r=V().copy(g.c||D).sub(D);g.on=false;g.s=-1}if(g.r){g.r.multiplyScalar(Math.exp(-15*dt));D.add(g.r)}}
    else{if(!g.on){g.on=true;g.r=null;g.w.copy(g.c&&!this.first?t1.copy(g.c).lerp(D,.35):D);g.s=-1}
@@ -120,16 +138,16 @@ export class Kaempfer{
   const arm=(i,tg,p)=>this.ikPole(UA+i*R_,LA+i*R_,HA+i*R_,tg,p);
   for(let i=0;i<2;i++){if(!fuss&&i==r)continue;const d=deckung(i);
    // beim Tritt sinkt der Arm auf der Trittseite etwas (Gleichgewicht)
-   if(fuss&&i==r){d.y-=.16;d.x-=s*.05}arm(i,d.lerpVectors(P[HA+i*R_],d,w*(fuss?.97:.92)),pol(i,GERADE.ell))}
+   if(fuss&&i==r){d.y-=.16;d.x-=s*.05}arm(i,d.lerpVectors(P[HA+i*R_],d,w*(fuss?.97:.92)),pol(i,SCHLAG.jab.ell))}
   if(fuss)return false;
-  const art=SCHLAG[c.name]||GERADE,S=P[UA+r*R_],G=deckung(r),z=this.aim||V(S.x+s*.55,H.y-(c.name=='low'?.4:.03),H.z);
+  const art=SCHLAG[c.name]||SCHLAG.jab,S=P[UA+r*R_],G=deckung(r),z=this.aim||V(S.x+s*.55,H.y-(c.name=='low'?.4:.03),H.z);
   // schnell raus (zum Treffer hin immer schneller), kurz halten, zurück in die Deckung
   const u=t<h?Math.pow(t/h,2.1):1-ss(h+.04,Math.min(c.T-.05,h+.3),t),E=V().copy(z).sub(S).setLength(.07).negate().add(z),
-   M=V().copy(G).add(E).multiplyScalar(.5);if(c.name=='upper')E.y-=.08;M.y+=art.weg[0];M.z+=aus(r)*art.weg[1];if(c.name=='upper')M.y=Math.min(G.y,E.y)-.34;
-  const v=1-u,B=V().copy(G).multiplyScalar(v*v).addScaledVector(M,2*u*v).addScaledVector(E,u*u),ziel=V().copy(P[HA+r*R_]).lerp(B,w),p=pol(r,GERADE.ell).lerp(pol(r,art.ell),Math.min(1,u*1.5));
+   M=V().copy(G).add(E).multiplyScalar(.5);if(c.name=='upper')E.y-=.02;M.y+=art.weg[0];M.z+=aus(r)*art.weg[1];if(c.name=='upper')M.y=Math.min(G.y,E.y)-.3;
+  const v=1-u,B=V().copy(G).multiplyScalar(v*v).addScaledVector(M,2*u*v).addScaledVector(E,u*u),ziel=V().copy(P[HA+r*R_]).lerp(B,w),p=pol(r,SCHLAG.jab.ell).lerp(pol(r,art.ell),Math.min(1,u*1.5));
   arm(r,ziel,p);
   // Faust genau auf den Punkt (Handgelenk sitzt etwas davor)
-  if(u>.6){const fehlt=V().copy(B).sub(E).add(z).setY(c.name=='upper'?z.y-.08+B.y-E.y:z.y+B.y-E.y).sub(this.end(l));if(fehlt.length()<.2)arm(r,ziel.addScaledVector(fehlt,w*ss(.6,.95,u)),p)}
+  if(u>.6){const fehlt=V().copy(B).sub(E).add(z).setY(c.name=='upper'?z.y-.02+B.y-E.y:z.y+B.y-E.y).sub(this.end(l));if(fehlt.length()<.2)arm(r,ziel.addScaledVector(fehlt,w*ss(.6,.95,u)),p)}
   return true}
  beintritt(){const P=this.pos,c=this.clip,h=c.hit,s=this.dir,r=this.limb()[0]=='R'?1:0,a=TH+r*R_,f=FO+r*R_,g=this.feet[r];
   if(!this.kf){const st=g.c||P[f];this.kf=V(st.x-this.x,Math.max(this.ankR,st.y),st.z)}

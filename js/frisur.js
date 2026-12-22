@@ -49,18 +49,16 @@ function kopf(K){const{v,NB,vi,nb,J,ixb}=K,yN=J[ixb.neck_01][1],H=J[ixb.head];le
  for(let q=0;q<13380;q++){const x=v[q*3],y=v[q*3+1],z=v[q*3+2];if(y<yN+.02||Math.abs(x)>.13||Math.abs(z-H[2])>.16)continue;idx.push(q);if(y>top)top=y;if(z>zf)zf=z;if(z<zb)zb=z;if(Math.abs(x)>xw)xw=Math.abs(x)}
  const hs=(top-yN)/.27,zc=(zb+zf)/2-.01*hs,C=[0,top-.1*hs,zc];
  const yF=top-.06*hs,yT=top-.098*hs,yNp=yN+.062*hs;
- // Haaransatz: vorne Stirn, über den Ohren Schläfe, hinten Nacken
- const zone=(x,y,z,w=.008)=>{const rz=(z-zc)/(zf-zc);let yh;if(rz>=.35)yh=yF;else if(rz>=.05)yh=mix(yT,yF,sm(.05,.35,rz));else if(rz>=-.25)yh=yT;else yh=mix(yT,yNp,sm(-.25,-.6,rz));
-  yh+=Math.sin(x*310)*.0022+Math.sin(x*730+z*400+1.7)*.0016+Math.sin(z*520+x*90)*.0012+(rz>=.2?sm(.028,.052,Math.abs(x))*.005:0)-sm(.052,.068,Math.abs(x))*sm(-.05,.2,rz)*.022; // nicht wie mit dem Lineal, an den Schläfen zurück
-  // im Nacken fransig auslaufen statt gerader Kante
-  const nk=sm(-.3,-.6,rz);yh+=nk*(Math.sin(x*520+1.3)*.0035+Math.abs(x)*.12);
-  return sm(yh-.004-nk*.008,yh+w+nk*.02,y)};
- return{yN,H,top,zf,zb,zc,xw,hs,C,yT,yF,idx,zone}}
+ // Haaransatz wie vom Friseur gezogen: vorne gerade über der Stirn, Ecken an den Schläfen, Koteletten, hinten gerader Nacken
+ const linie=(x,z)=>{const rz=(z-zc)/(zf-zc);let yh;if(rz>=.35)yh=yF;else if(rz>=.05)yh=mix(yT,yF,sm(.05,.35,rz));else if(rz>=-.25)yh=yT;else yh=mix(yT,yNp,sm(-.25,-.6,rz));
+  return yh-sm(.052,.068,Math.abs(x))*sm(-.05,.2,rz)*.022};
+ const zone=(x,y,z,w=.008)=>{const yh=linie(x,z);return sm(yh-.0025,yh+Math.min(w,.006),y)};
+ return{yN,H,top,zf,zb,zc,xw,hs,C,yT,yF,idx,zone,linie}}
 // Punkt auf der Kopfhaut in Richtung d (vom Kopfmittelpunkt): nächster Kopfpunkt mit größtem Skalarprodukt
 function auf(Kd,K,d){const{v,NB}=K,C=Kd.C;let b=-1,bs=-9;const l=Math.hypot(...d);for(const q of Kd.idx){const x=v[q*3]-C[0],y=v[q*3+1]-C[1],z=v[q*3+2]-C[2],r=Math.hypot(x,y,z)||1,s=(x*d[0]+y*d[1]+z*d[2])/(r*l);if(s>bs){bs=s;b=q}}
  return{p:[v[b*3],v[b*3+1],v[b*3+2]],n:[NB[b*3],NB[b*3+1],NB[b*3+2]]}}
 // Weg außen am Körper halten: jeder Punkt mindestens r+Luft über der Haut (nächste Hautstelle), Kleidung mit eingerechnet
-function aussen(K,W,Rr,luft=.012){const{v,NB,J,ixb}=K,yN=J[ixb.neck_01][1];if(!K.UB){K.UB=[];for(let q=0;q<13380;q++)if(v[q*3+1]>yN-.45&&Math.abs(v[q*3])<.3)K.UB.push(q)}
+function aussen(K,W,Rr,luft=.012){const{v,NB,J,ixb}=K,yN=J[ixb.neck_01][1];if(!K.UB){K.UB=[];for(let q=0;q<13380;q++)if(v[q*3+1]>yN-.45&&Math.abs(v[q*3])<.3&&!(v[q*3+1]>yN+.06&&v[q*3+1]<yN+.17&&Math.abs(v[q*3])>.073))K.UB.push(q)}
  const Z=.04,key=(x,y,z)=>((x/Z+200|0)*400+(y/Z+200|0))*400+(z/Z+200|0);
  if(!K.gitter){K.gitter=new Map;for(const q of K.UB){const k=key(v[q*3],v[q*3+1],v[q*3+2]);let l=K.gitter.get(k);if(!l)K.gitter.set(k,l=[]);l.push(q)}}
  for(let it=0;it<2;it++)W.forEach((p,i)=>{let b=-1,bd=1e9;const nimm=q=>{const e=(v[q*3]-p[0])**2+(v[q*3+1]-p[1])**2+(v[q*3+2]-p[2])**2;if(e<bd){bd=e;b=q}};
@@ -74,16 +72,19 @@ const kugel=(th,ph)=>[Math.sin(th)*Math.sin(ph),Math.cos(th),Math.sin(th)*Math.c
 // Schale über der Kopfhaut: Dreiecke des Körpers, wo Haare sind, nach außen versetzt
 function schale(N,K,Kd,off,maske,k,vk=7){const{v,NB,vi,bt}=K,[u0,u1]=TU(k),map=new Map,n=Math.round(vk);
  // Schalenpunkt aus Hautstelle (Position, Normale): nach außen versetzt, am Rand durchsichtig
- const mk=(x,y,z,nx,ny,nz)=>{const m=maske(x,y,z),zw=Math.min(1,Kd.zone(x,y,z,.04)/Math.max(Kd.zone(x,y,z),.001)),o=.0015+off*m*zw,l=Math.hypot(nx,ny,nz)||1;
+ const mk=(x,y,z,nx,ny,nz)=>{const l=Math.hypot(nx,ny,nz)||1,yh=Kd.linie(x,z);
+  // Punkte knapp unter dem Ansatz auf die Linie schieben: gerade Kante statt Zacken
+  if(y<yh&&y>yh-.03){const p=flaeche(Kd,K,[x-Kd.C[0],yh+.001-Kd.C[1],z-Kd.C[2]]);[x,y,z]=p}
+  const m=maske(x,y,z),o=.0015+off*m*Math.min(1,.35+(y-yh)*40);
   // Strähnen laufen von der Stirn über den Kopf nach hinten: u quer (x), v = Winkel um die Querachse (ganze Zahl Wiederholungen, keine Naht)
-  const an=Math.atan2(z-Kd.zc,y-Kd.C[1])/6.2832;return N.pt(x+nx/l*o,y+ny/l*o,z+nz/l*o,mix(u0,u1,Math.min(1,Math.max(0,x/.3+.5))),an*n,sm(.2,.65,m)*Math.pow(zw,.6))};
+  const an=Math.atan2(z-Kd.zc,y-Kd.C[1])/6.2832;return N.pt(x+nx/l*o,y+ny/l*o,z+nz/l*o,mix(u0,u1,Math.min(1,Math.max(0,x/.3+.5))),an*n,sm(.2,.65,m))};
  const P=r=>{const q=vi[r];return[v[q*3],v[q*3+1],v[q*3+2],NB[q*3],NB[q*3+1],NB[q*3+2]]};
  const id=r=>{let j=map.get(r);if(j==null){j=mk(...P(r));map.set(r,j)}return j};
  const mid=(a,b)=>{const key=a<b?a+'_'+b:b+'_'+a;let j=map.get(key);if(j==null){const A=P(a),B=P(b);j=mk(...A.map((x,c)=>(x+B[c])/2));map.set(key,j)}return j};
  const tri=(A,B,C)=>{const v0=N.uv[A*2+1];const fix=X=>{const d=N.uv[X*2+1]-v0;if(Math.abs(d)<n/2)return X;return N.pt(N.p[X*3],N.p[X*3+1],N.p[X*3+2],N.uv[X*2],N.uv[X*2+1]-Math.sign(d)*n,N.a[X])};
   // Winkel springt unten an der Seite um eine Runde: Ecken kopieren und v angleichen
   if(Math.max(N.a[A],N.a[B],N.a[C])<.05)return;N.t.push(A,fix(B),fix(C))};
- for(let i=0;i<bt.length;i+=3){const a=bt[i],b=bt[i+1],c=bt[i+2];let ok=0;for(const r of[a,b,c]){const q=vi[r];if(q>=13380){ok=-9;break}const x=v[q*3],y=v[q*3+1],z=v[q*3+2];if(y<Kd.yN||Math.abs(x)>.14)ok=-9;else if(maske(x,y,z)>.02)ok++}
+ for(let i=0;i<bt.length;i+=3){const a=bt[i],b=bt[i+1],c=bt[i+2];let ok=0;for(const r of[a,b,c]){const q=vi[r];if(q>=13380){ok=-9;break}const x=v[q*3],y=v[q*3+1],z=v[q*3+2];if(y<Kd.yN||Math.abs(x)>.14)ok=-9;else if(maske(x,Math.max(y,y>Kd.linie(x,z)-.012?Kd.linie(x,z)+.004:y),z)>.02)ok++}
   if(ok>0){// einmal unterteilen: weicher Haaransatz
    const A=id(a),B=id(b),C=id(c),ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);tri(A,ab,ca);tri(ab,B,bc);tri(ca,bc,C);tri(ab,bc,ca)}}}
 
@@ -96,10 +97,14 @@ function flaeche(Kd,K,d,hoch=0){const C=Kd.C,n=nrm(d),nx=n[0],ny=n[1],nz=n[2];
  let S=0,W=0;for(let i=0;i<E.length;i+=4){const c=E[i]*nx+E[i+1]*ny+E[i+2]*nz;if(c<.95)continue;const w=Math.exp((c-1)*350);S+=E[i+3]*w;W+=w}
  const r=W?S/W:.1;return add(C,n,r+hoch)}
 // ein Büschel: flaches Band entlang W mit auslaufenden Spitzen; nach = Richtung "außen", dreh = Verdrehung
-function band(N,Kd,W,breit,dreh=0,k=1){const[u0,u1]=TU(k),n=W.length;let prev=null;for(let i=0;i<n;i++){const t=i/(n-1),d=nrm(sub(W[Math.min(n-1,i+1)],W[Math.max(0,i-1)])),o=nrm(sub(W[i],Kd.C));let q=nrm(kreuz(d,o));const q2=kreuz(d,q);q=add(q.map(x=>x*Math.cos(dreh)),q2,Math.sin(dreh));
-   const b=breit*(1-.72*t*t)*(.3+.7*sm(0,.28,t)),a=add(W[i],q,-b),c=add(W[i],q,b),A=N.pt(...a,u0,.015+.97*t),B=N.pt(...c,u1,.015+.97*t);if(prev)N.quad(prev[0],A,B,prev[1]);prev=[A,B]}}
+function band(N,Kd,W,breit,dreh=0,k=1){const[u0,u1]=TU(k),n=W.length;let prev=null,vor=null;for(let i=0;i<n;i++){const t=i/(n-1),d=nrm(sub(W[Math.min(n-1,i+1)],W[Math.max(0,i-1)])),o=nrm(sub(W[i],Kd.C));let q=nrm(kreuz(d,o));
+   // Band nicht verdrehen (sonst steht an den Ohren ein Zipfel ab)
+   if(vor&&q[0]*vor[0]+q[1]*vor[1]+q[2]*vor[2]<0)q=q.map(x=>-x);vor=q;const q2=kreuz(d,q);q=add(q.map(x=>x*Math.cos(dreh)),q2,Math.sin(dreh));
+   const b=breit*(1-.72*t*t)*(.3+.7*sm(0,.28,t)),a=add(W[i],q,-b),c=add(W[i],q,b);
+   if(W[i].kopf)for(const v of[a,c]){const yh=Kd.linie(v[0],v[2])+.001;if(v[1]<yh)v[1]=yh}
+   const A=N.pt(...a,u0,.015+.97*t),B=N.pt(...c,u1,.015+.97*t);if(prev)N.quad(prev[0],A,B,prev[1]);prev=[A,B]}}
 // Haare, die auf dem Kopf liegen: Start in Richtung d, laufen Richtung ziel; hub = wie weit die Spitzen abstehen
-function liegend(N,Kd,K,d,ziel,weit,o0,o1,breit,R,S=6){const W=[],z=nrm(ziel),a=nrm(d);for(let s=0;s<=S;s++){const t=s/S,dd=nrm(add(a,sub(z,a),t*weit));W.push(flaeche(Kd,K,dd,mix(o0,o1,t)))}band(N,Kd,W,breit,(R()-.5)*.5)}
+function liegend(N,Kd,K,d,ziel,weit,o0,o1,breit,R,S=6){const W=[],z=nrm(ziel),a=nrm(d);for(let s=0;s<=S;s++){const t=s/S,dd=nrm(add(a,sub(z,a),t*weit));const p=flaeche(Kd,K,dd,mix(o0,o1,t));p.kopf=1;W.push(p)}band(N,Kd,W,breit,(R()-.5)*.5)}
 // Zopf aus drei Strängen, die übereinander laufen; danach ein Büschel als Ende
 function flechte(N,Kd,W,r,R,quaste=true){const L=[0];for(let i=1;i<W.length;i++)L.push(L[i-1]+Math.hypot(...sub(W[i],W[i-1])));const len=L[L.length-1],M=Math.max(10,Math.round(len/r*2.6));
  const bei=x=>{let i=1;while(i<W.length-1&&L[i]<x)i++;const t=(x-L[i-1])/((L[i]-L[i-1])||1);return[add(W[i-1],sub(W[i],W[i-1]),t),nrm(sub(W[i],W[i-1]))]};
@@ -108,9 +113,9 @@ function flechte(N,Kd,W,r,R,quaste=true){const L=[0];for(let i=1;i<W.length;i++)
  if(quaste){const[p,d]=bei(len);for(let i=0;i<9;i++){const q=[(R()-.5)*r*1.6,(R()-.5)*r*1.6,(R()-.5)*r*1.6];band(N,Kd,[add(p,d,-r),add(add(p,q,.6),d,r*1.6),add(add(p,q),d,r*4)],r*.55,R()*6)}}}
 // Weg einer Strähne: läuft in Richtung dir über den Kopf; ist sie länger als der Kopf, fällt sie außen am Körper herunter.
 // lift0/lift1 = Höhe über der Haut am Ansatz/Ende, grav = wie schnell sie nach unten fällt; nie über das Gesicht
-function weg(Kd,K,d0,dir,L,lift0,lift1,grav=0,S=7,pony=false){const C=Kd.C;let p=flaeche(Kd,K,d0,lift0),d=nrm(dir),frei=false;const W=[p],gesicht=q=>q[2]>Kd.zc+.035&&Math.abs(q[0])<.061&&q[1]<Kd.yF+.004;
+function weg(Kd,K,d0,dir,L,lift0,lift1,grav=0,S=7,pony=false){const C=Kd.C;let p=flaeche(Kd,K,d0,lift0),d=nrm(dir),frei=false;p.kopf=1;const W=[p],gesicht=q=>q[2]>Kd.zc+.035&&Math.abs(q[0])<.061&&q[1]<Kd.yF+.004;
  for(let s=1;s<=S;s++){const t=s/S,n=nrm(sub(p,C));d=add(d,[0,-1,0],grav*(.3+t));if(!frei){const dn=d[0]*n[0]+d[1]*n[1]+d[2]*n[2];d=add(d,n,-dn)}d=nrm(d);let q=add(p,d,L/S);const u=sub(q,C),l=Math.hypot(...u),h=mix(lift0,lift1,t);
-  if(q[1]>C[1]-.035&&!frei){q=flaeche(Kd,K,u,h)}else{if(!frei){frei=true;Kd.haengt=Math.min(.088*Kd.hs,Math.hypot(p[0]-C[0],p[2]-C[2]))}d=nrm([d[0]*.55,d[1]-.35,d[2]*.55]);const rr=Math.hypot(q[0]-C[0],q[2]-C[2]),m=Kd.haengt-.004*s/S;if(q[1]>Kd.yN+.02&&rr<m){const k=m/(rr||1);q=[C[0]+(q[0]-C[0])*k,q[1],C[2]+(q[2]-C[2])*k]}}
+  if(q[1]>C[1]-.035&&!frei){q=flaeche(Kd,K,u,h);q.kopf=1}else{if(!frei){frei=true;Kd.haengt=Math.min(.082*Kd.hs,Math.hypot(p[0]-C[0],p[2]-C[2]))}d=nrm([d[0]*.55,d[1]-.35,d[2]*.55]);const rr=Math.hypot(q[0]-C[0],q[2]-C[2]),m=Kd.haengt-.004*s/S;if(q[1]>Kd.yN+.02&&rr<m){const k=m/(rr||1);q=[C[0]+(q[0]-C[0])*k,q[1],C[2]+(q[2]-C[2])*k]}}
   if(!pony&&gesicht(q))break;// nie ins Gesicht: die Strähne endet hier
   W.push(q);p=q}
  return W}
@@ -119,16 +124,12 @@ function knoten(N,Kd,K,n,hs,R){const c=flaeche(Kd,K,n,.017*hs),e=nrm(kreuz(n,[1,
  N.rohr([-.012,-.006,.002,.01,.015].map(h=>um(0,0,h*hs)),[.017,.025,.024,.017,.006].map(r=>r*hs),3,30,12);
  for(const[r,h,d,st]of[[.02,-.002,.0105,0],[.012,.012,.009,2.4]]){const W=[];for(let s=0;s<=26;s++){const an=st+s/26*6.6;W.push(um(Math.cos(an)*r*hs,Math.sin(an)*r*hs,(h+s/26*.005)*hs))}flechte(N,Kd,W,d*hs,R,false)}
  for(let i=0;i<14;i++){const an=R()*6.2832,p=um(Math.cos(an)*.022*hs,Math.sin(an)*.022*hs,0);band(N,Kd,[p,add(p,[R()-.5,R()-.5,R()-.5],.018),add(p,[R()-.5,-R(),R()-.5],.03)],.0022*hs,R()*6)}}
-// feine kurze Härchen im Nacken und an der Stirn: keine Kante wie mit dem Lineal
-function haerchen(N,Kd,K,R,nacken,stirn){const{C,top,hs,zone}=Kd;for(let i=0;i<nacken+stirn;i++){const hinten=i<nacken,x=(R()-.5)*(hinten?1.5:1.2),p0=flaeche(Kd,K,[x,-.55,hinten?-1:1.2]);let lo=p0[1]-.03,hi=top;const bei=y=>flaeche(Kd,K,[p0[0]-C[0],y-C[1],p0[2]-C[2]],.0022);
- for(let k=0;k<7;k++){const m=(lo+hi)/2;zone(...bei(m),.016)>.5?hi=m:lo=m}
- const y=hi+(R()-.6)*.012,l=.008+R()*.014,dx=(R()-.5)*.008;band(N,Kd,[bei(y),add(bei(y+l*.5),[dx*.5,0,0]),add(bei(y+l),[dx,0,0])],.0011*hs,(R()-.5)*.6)}}
 // Haargummi
 const gummi=(N,p,d,r)=>N.rohr([add(p,d,-.006),add(p,d,.006)],[r,r],0,3,10,false);
 
 // K: {v,NB,vi,nb,bt,J,ixb}; gibt {sc: Kopfhaut je Render-Punkt, hair: Netz oder null, fell: Länge kurzer Haare}
 export function frisur(name,K){const Kd=kopf(K),{v,vi,nb}=K,{zone,hs,C,top,zc,yN,yT}=Kd,R=rng(name.length*977+13),N=new Netz;
- const sc=new Float32Array(nb);let f=(x,y,z)=>zone(x,y,z,.03),fell=0;
+ const sc=new Float32Array(nb),kn=new Float32Array(nb);let f=(x,y,z)=>zone(x,y,z,.03),fell=0;
  const mitte=(x,y,z,b=.028)=>1-sm(b,b+.012,Math.abs(x)),weich=(x,y,z)=>zone(x,y,z,.022);
  // zufällige Richtung auf dem behaarten Kopf
  const platz=(ok=zone)=>{for(let i=0;i<60;i++){const d=kugel(Math.acos(1-R()*1.45),(R()-.5)*6.2832),p=flaeche(Kd,K,d);if(ok(...p)>.6&&(p[2]>zc||zone(p[0],p[1]-.016,p[2])>.6))return{d,p}}return null};
@@ -158,13 +159,12 @@ export function frisur(name,K){const Kd=kopf(K),{v,vi,nb}=K,{zone,hs,C,top,zc,yN
    const r0=Math.hypot(...sub(q.p,C))+r*1.1+R()*.012;let p=add(q.p,n,r),d=nrm([n[0]*.7+Math.sign(n[0]||1)*vorn*1.4,n[1]*.3-.3,n[2]*.4-.25-vorn*1.1]);
    for(let s=0;s<=14;s++){const t=s/14;W.push(p.slice());Rr.push(r*(1-.3*t*t)*(.82+R()*.36)*(s==14?.45:1));d=nrm([d[0]*.78+(R()-.5)*.16,d[1]*.78-.22,d[2]*.78-.03+(R()-.5)*.16]);p=add(p,d,L/14);
     const u=sub(p,C),l=Math.hypot(...u);if(p[1]>yN&&l<r0)p=add(C,u,r0/l)}
-   aussen(K,W,Rr);N.rohr(W,Rr,3,11,7);
-   // abstehende Härchen
-   for(let k=2;k<13;k+=2){const u=nrm([R()-.5,R()-.5,R()-.5]);band(N,Kd,[W[k],add(add(W[k],u,r*1.6),sub(W[k+1],W[k]),.4),add(add(W[k],u,r*2.4),sub(W[k+1],W[k]),1)],r*.5,R()*6)}}}
+   aussen(K,W,Rr);const e=W.findIndex(p=>p[2]>zc+.02&&Math.abs(p[0])<.082&&p[1]<Kd.yF+.004);if(e>=0){W.length=Math.max(2,e);Rr.length=W.length}N.rohr(W,Rr,3,11,7);
+  }}
  else if(['short01','short02','short04','crop','zurueck','tolle','igel','mittel','surfer','vokuhila'].includes(name)){
   const seiten=['crop','tolle'].includes(name),oben=(x,y,z)=>zone(x,y,z)*sm(yT+.012,yT+.038,y);
   f=seiten?((x,y,z)=>zone(x,y,z,.02)*mix(.35,1,sm(yT,yT+.035,y))):((x,y,z)=>zone(x,y,z,.014));if(seiten)fell=.0038;
-  schale(N,K,Kd,.0055*hs,seiten?oben:weich,0,5);if(!seiten)haerchen(N,Kd,K,R,170,0);
+  schale(N,K,Kd,.0055*hs,seiten?oben:weich,0,5);
   const lang=['mittel','surfer'].includes(name),anz={short02:700,short04:900,igel:800,surfer:520,mittel:560}[name]||640;
   for(let i=0;i<anz;i++){const q=platz(seiten?oben:((x,y,z)=>zone(x,y-.012,z)));if(!q)continue;const d=q.d,n=nrm(sub(q.p,C)),r=()=>R()-.5,vorne=sm(.15,.8,n[2]),sg=Math.sign(q.p[0]||1);
    let dir,L,h0=.003,h1=.007,gr=0,br=.0052;
@@ -201,7 +201,6 @@ export function frisur(name,K){const Kd=kopf(K),{v,vi,nb}=K,{zone,hs,C,top,zc,yN
  else if(name=='dutt'||name=='hochzopf'||name=='zoepfe'||name=='zopf'||name=='flecht'){
   // eng anliegend: Grundschicht und darüber Strähnen, die zum Haargummi gezogen sind
   const hy=(x,y,z)=>y-.005*sm(zc+.03,zc+.06,z)+.011*sm(.045,.065,Math.abs(x))*sm(zc-.04,zc+.01,z);f=(x,y,z)=>zone(x,hy(x,y,z),z,.016);schale(N,K,Kd,.0045*hs,(x,y,z)=>weich(x,hy(x,y,z),z),0,5);
-  haerchen(N,Kd,K,R,190,70);
   const ziele=name=='zoepfe'?[kugel(1.75,-2.3),kugel(1.75,2.3)]:[kugel(name=='dutt'?.95:name=='hochzopf'?.6:1.72,3.14159)];
   for(let i=0;i<800;i++){const q=platz((x,y,z)=>zone(x,hy(x,y,z),z));if(!q)continue;const z=ziele.length>1?ziele[q.p[0]<0?0:1]:ziele[0];liegend(N,Kd,K,q.d,z,.35+R()*.6,.0035*hs,(.005+R()*.004)*hs,.0045*hs,R)}
   if(name=='dutt')knoten(N,Kd,K,nrm(ziele[0]),hs,R);
@@ -221,5 +220,5 @@ export function frisur(name,K){const Kd=kopf(K),{v,vi,nb}=K,{zone,hs,C,top,zc,yN
   for(let i=0;i<420;i++){const an=mix(.5,3.45,R()),q=(R()-.5)*2,p0=flaeche(Kd,K,[q*.2,Math.sin(an),Math.cos(an)],.002),n=nrm(sub(p0,C)),t0=(an-.5)/2.95;
    const h=mix(.066,.028,Math.min(1,Math.abs(t0-.3)*1.4))*hs*(.65+R()*.5)*(1-.3*q*q),W=[],dx=(R()-.5)*.016-q*.008,dz=-.012-R()*.022;
    for(let s=0;s<=5;s++){const t=s/5;W.push([p0[0]+n[0]*h*t+dx*t*t,p0[1]+n[1]*h*t,p0[2]+n[2]*h*t+dz*t*t])}band(N,Kd,W,.0065*hs,R()*3.14)}}
- for(let i=0;i<nb;i++){const q=vi[i];if(q>=13380)continue;const x=v[q*3],y=v[q*3+1],z=v[q*3+2];if(y<yN)continue;sc[i]=f(x,y,z)}
- return{sc,fell,hair:N.t.length?{p:new Float32Array(N.p),uv:new Float32Array(N.uv),t:new Uint32Array(N.t),a:new Float32Array(N.a)}:null}}
+ for(let i=0;i<nb;i++){const q=vi[i];if(q>=13380)continue;const x=v[q*3],y=v[q*3+1],z=v[q*3+2];if(y<yN)continue;const yl=Kd.linie(x,z);kn[i]=yl-y;sc[i]=f(x,y<yl&&y>yl-.03?yl+.004:y,z)}
+ return{sc,kn,fell,hair:N.t.length?{p:new Float32Array(N.p),uv:new Float32Array(N.uv),t:new Uint32Array(N.t),a:new Float32Array(N.a)}:null}}
