@@ -10,7 +10,7 @@ export const HAUT={vKopf:'attribute float bartg;varying float vBg;varying vec3 v
  fKopf:`uniform vec3 uBartC;varying float vBg;varying vec3 vBr;${RAUSCH}\n`,
  // nach dem Hautton
  fMain:`if(uBartK.x+uBartK.y>0.&&vBg>.001){float bm=vBg*${LIPPE('vMapUv')};
-  float nah=clamp(1.5-length(fwidth(vBr))*1100.,0.,1.),h=bW(vBr*vec3(1050.,750.,1050.)),pkt=mix(.32,smoothstep(.52,.74,h),nah);
+  float nah=clamp(1.5-length(fwidth(vBr))*1100.,0.,1.),h=bW(vBr*vec3(1050.,750.,1050.)),pkt=mix(.32,smoothstep(.46,.82,h),nah*.6);
   diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.66,.69),bm*uBartK.x*.75);
   float fl=bW(vBr*420.);diffuseColor.rgb=mix(diffuseColor.rgb,uBartC*(.6+.5*h),bm*bm*(uBartK.x*pkt*.55+uBartK.y*(.12+.5*pkt+.3*fl)));}`};
 // Messpunkte im Gesicht (Ruhe-Koerper): Ohr, Mund, Kinn
@@ -22,27 +22,39 @@ function masse(P,J,ix){const p=P.p,uv=P.uv,n=p.length/3,hy=J[ix.head].y,hz=J[ix.
  let kinn=1e9;for(let i=0;i<n;i++)if(kopf(i)&&Math.abs(p[i*3])<.012&&p[i*3+2]>mz-.03&&p[i*3+1]<unten)kinn=Math.min(kinn,p[i*3+1]);
  if(!(kinn<unten))kinn=unten-.045;
  return{xm,ye,ze,mw:Math.max(.02,mw),oben,unten,mz,kinn,mitte:(oben+unten)/2}}
-// Dichte (0..1) an einem Hautpunkt
+// Bartformen (Nummer = d.bart): l Haarlänge, n Anzahl Haare; 1 und 9 sind Stoppeln
+export const STILE={1:{l:0,n:3800},2:{l:1,n:24000},3:{l:.55,n:22000},4:{l:2.3,n:26000},5:{l:.8,n:12000,form:'rund'},6:{l:1.1,n:8000,form:'kinn'},7:{l:1,n:4500,form:'schnurr'},8:{l:.8,n:11000,form:'kote'},9:{l:0,n:11000}};
+export const stoppel=nr=>nr==1||nr==9;
+// Dichte (0..1) an einem Hautpunkt, je nach Form
 function dichte(M,x,y,z){const ax=Math.abs(x),{ye,ze,mw,oben,unten,mz,kinn,mitte}=M;if(y>ye+.05||y<kinn-.04||z<ze+.004||ax>M.xm-.004)return 0;
- const vorn=sm(mz-.055,mz-.02,z);
+ const vorn=sm(mz-.055,mz-.02,z),form=M.form;
  // Schnurrbart: zwischen Oberlippe und Nase, Enden laufen an den Mundwinkeln nach unten
  const olip=mix(oben,mitte,sm(mw*.45,mw*1.1,ax)),schnurr=(1-sm(mw*1.05,mw*1.4,ax))*sm(olip-.004,olip+.001,y)*(1-sm(.0095,.0145,y-olip))*vorn*(.55+.45*sm(.001,.006,ax));
  // Wangenlinie: vom Koteletten-Ansatz schräg zum Schnurrbart, leicht durchhängend
  const t=Math.min(1,Math.max(0,(z-(ze+.022))/Math.max(.02,mz-.012-(ze+.022)))),linie=mix(ye-.014,mitte+.004,t)-.011*Math.sin(Math.PI*t);
- let v=1-sm(linie-.007,linie+.006,y);
+ let v=1-sm(linie-.009,linie+.006,y);
  // unter dem Ohr erst ab dem Kieferwinkel
  const hinten=z+(y-(ye-.04))*.35+Math.sin(y*520)*.0022;v*=1-(1-sm(ze+.01,ze+.062,hinten))*sm(ye-.055,ye-.03,y)*(1-sm(ye-.012,ye,y));
  // Koteletten: durchgehender Streifen vom Kopfhaar bis in den Wangenbart, ohne Lücke
- v=Math.max(v,sm(ze+.007,ze+.017,z)*(1-sm(ze+.036,ze+.052,z))*(1-(M.kahl?sm(ye-.002,ye+.04,y):sm(ye+.032,ye+.05,y)))*sm(ye-.075,ye-.052,y));
+ // nach oben schmaler und lichter, kein Balken neben dem Ohr
+ const hoch=sm(ye-.045,ye+.025,y),kote=sm(ze+.008,ze+.019,z)*(1-sm(ze+.032-.008*hoch,ze+.049-.014*hoch,z))*(1-(M.kahl?sm(ye-.012,ye+.03,y):sm(ye+.02,ye+.048,y)))*sm(ye-.075,ye-.052,y)*(1-.3*hoch);
+ v=Math.max(v,kote);
  // Halslinie über dem Kehlkopf
  v*=sm(kinn-.03,kinn-.012,y+Math.max(0,mz-.05-z)*-.35);
  // seitlich unter der Unterlippe lichter, in der Mitte der Kinnfleck
  const lu=unten-y;if(lu>-.004&&lu<.016&&vorn>0)v*=1-.75*sm(.006,.012,ax)*(1-sm(mw*.85,mw*1.15,ax))*(1-sm(.01,.016,lu))*vorn;
+ if(form=='schnurr')return schnurr;
+ // Kinnbart: nur vorne um das Kinn
+ const kinnfl=v*(1-sm(mw*.85,mw*1.3,ax))*sm(mz-.075,mz-.045,z);
+ if(form=='kinn')return kinnfl;
+ if(form=='rund'){const winkel=sm(mw*.85,mw*1.02,ax)*(1-sm(mw*1.25,mw*1.5,ax))*sm(unten-.012,unten,y)*(1-sm(mitte,mitte+.01,y))*vorn;return Math.max(kinnfl,schnurr,winkel)}
+ // Koteletten: breit auf der Wange, Kinn und Lippen frei
+ if(form=='kote')return Math.max(kote,v*sm(mw*1.25,mw*1.75,ax));
  return Math.max(v,schnurr)}
 // Gewicht je Hautpunkt, für den Schatten in der Haut
-export function bartGrenze(P,J,ix,kahl){const M=masse(P,J,ix);M.kahl=kahl;const p=P.p,w=new Float32Array(p.length/3);for(let i=0;i<w.length;i++)w[i]=dichte(M,p[i*3],p[i*3+1],p[i*3+2]);return w}
+export function bartGrenze(P,J,ix,kahl,stil=2){const M=masse(P,J,ix);M.kahl=kahl;M.form=STILE[stil]?.form;const p=P.p,w=new Float32Array(p.length/3);for(let i=0;i<w.length;i++)w[i]=dichte(M,p[i*3],p[i*3+1],p[i*3+2]);return w}
 // einzelne Barthaare: kurze, spitz zulaufende Bänder, aus der Haut gewachsen; voll = Vollbart, sonst Stoppeln
-export function bartHaare(P,nr,J,ix,voll,kahl){const M=masse(P,J,ix);M.kahl=kahl;const p=P.p,uv=P.uv,t=P.t,anzahl=voll?20000:3800;
+export function bartHaare(P,nr,J,ix,stil,kahl){const M=masse(P,J,ix),ST=STILE[stil]||STILE[2],voll=!stoppel(stil),lang=ST.l;M.kahl=kahl;M.form=ST.form;const p=P.p,uv=P.uv,t=P.t,anzahl=ST.n;
  let s=4711;const R=()=>(s=(s*16807)%2147483647)/2147483647;
  // Dreiecke im Bartbereich, gewichtet nach Fläche
  const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),tri=[],sum=[];let ges=0;
@@ -67,16 +79,16 @@ export function bartHaare(P,nr,J,ix,voll,kahl){const M=masse(P,J,ix);M.kahl=kahl
   const cx=zelle(o.x,o.y,o.z,1),cy=zelle(o.x,o.y,o.z,2),cz=zelle(o.x,o.y,o.z,3);
   d.x+=(R()-.5)*.45+cx*.55;d.y+=(R()-.5)*.3+cy*.35;d.z+=(R()-.5)*.45+cz*.55;d.addScaledVector(n,-d.dot(n)).normalize();
   const unterKinn=sm(M.unten-.012,M.kinn,o.y),kurz=(.35+.65*sm(.1,.85,dd))*(.4+.6*sm(1.1,2.3,ll)),aussen=voll&&R()<.3*sm(.5,.9,dd);
-  const L=voll?(schnurr?.0105:mix(.0092,.0155,unterKinn))*kurz*(.65+R()*.7)*(aussen?1.2:1):.0019*(.6+R()*.8),steh=voll?(aussen?.45+R()*.45:.18+R()*.35):.55+R()*.35;
+  const L=voll?(schnurr?.0105*(.55+.45*Math.min(1.3,lang))*(M.form=='schnurr'?1.25:1):mix(.0092*Math.min(1.25,lang),.0155*lang,unterKinn))*kurz*(.65+R()*.7)*(aussen?1.2:1):(stil==9?.0028:.0019)*(.6+R()*.8),steh=voll?(aussen?.45+R()*.45:.18+R()*.35):.55+R()*.35;
   d.multiplyScalar(Math.cos(steh)).addScaledVector(n,Math.sin(steh));
   o.addScaledVector(n,R()*(voll?(aussen?.003:.0014)*kurz:.0001));
   // Randhaare durchscheinender: kein harter Rand
-  const deck=.3+.7*sm(.2,.95,dd),b0=(voll?(schnurr?.00025:.00023):.0002)*(.75+R()*.6)*(.55+.45*sm(.2,.9,dd)),hell=.45+R()*R()*1.35,warm=(R()-.45)*.3,k=g>e?(g>f?a:c):(e>f?b:c);
+  const deck=.3+.7*sm(.2,.95,dd),b0=(voll?(schnurr?.00027:.00027):.0002)*(.75+R()*.6)*(.55+.45*sm(.2,.9,dd)),hell=.45+R()*R()*1.35,warm=(R()-.45)*.3,k=g>e?(g>f?a:c):(e>f?b:c);
   nf.set(R()-.5,R()-.5,R()-.5).multiplyScalar(.5).add(n).normalize();
   q.crossVectors(d,n).normalize();
   // gekräuselt: Mitte und Spitze weichen verschieden aus
   kr.set(R()-.5,R()-.5,R()-.5).multiplyScalar(L*(voll?.34:.15));
-  const m=new T.Vector3().copy(o).addScaledVector(d,L*.5).add(kr),sp=new T.Vector3().copy(o).addScaledVector(d,L).addScaledVector(kr,-.35).addScaledVector(n,-L*.1);sp.y-=L*(voll?.2:0);
+  const m=new T.Vector3().copy(o).addScaledVector(d,L*.5).add(kr),sp=new T.Vector3().copy(o).addScaledVector(d,L).addScaledVector(kr,-.35).addScaledVector(n,-L*.1);sp.y-=L*(voll?.2+.25*Math.max(0,lang-1)*unterKinn:0);
   const p0=punkt(w.copy(o).addScaledVector(q,b0),d,hell*.45,uu,vv,k,deck,warm),p1=punkt(w.copy(o).addScaledVector(q,-b0),d,hell*.45,uu,vv,k,deck,warm),
    p2=punkt(w.copy(m).addScaledVector(q,b0*.8),d,hell,uu,vv,k,deck*.92,warm),p3=punkt(w.copy(m).addScaledVector(q,-b0*.8),d,hell,uu,vv,k,deck*.92,warm),p4=punkt(sp,d,hell*1.35,uu,vv,k,voll?.12:.5,warm);
   idx.push(p0,p1,p2,p1,p3,p2,p2,p3,p4)}

@@ -133,13 +133,13 @@ export class Figur{
   // Bart: Grenze am Kopf, beim Vollbart echte Haare darüber
   if(parts.body.mk){f.m.body.geometry.setAttribute('mk',new T.BufferAttribute(parts.body.mk,3));f.skin.userData.u.uMk.value=1}
   if(o.vene>.01&&f.ix.head!==undefined){f.m.body.geometry.setAttribute('vene',new T.BufferAttribute(adern(parts.body,f.J,f.ix),4));f.skin.userData.u.uVene.value=o.vene}
-  if(/^mann[12]$/.test(sk)&&f.ix.head!==undefined){const g=f.m.body.geometry,u=f.skin.userData.u;g.setAttribute('bartg',new T.BufferAttribute(bartGrenze(parts.body,f.J,f.ix,!parts.body.scalp),1));
+  const bs=o.bart??(sk=='mann2'?2:1);if(/^mann[12]$/.test(sk)&&f.ix.head!==undefined){const g=f.m.body.geometry,u=f.skin.userData.u;g.setAttribute('bartg',new T.BufferAttribute(bartGrenze(parts.body,f.J,f.ix,!parts.body.scalp,bs),1));
    // Vollbart oder Stoppeln: einzelne Haare
-   const hg=bartHaare(parts.body,g.attributes.normal,f.J,f.ix,sk=='mann2',!parts.body.scalp),mt=new T.MeshStandardMaterial({roughness:.75,envMapIntensity:.35,vertexColors:true,side:T.DoubleSide});mt.color=u.uBartC.value;swell(mt,u);haarMat(mt,u);
+   const hg=bartHaare(parts.body,g.attributes.normal,f.J,f.ix,bs,!parts.body.scalp),mt=new T.MeshStandardMaterial({roughness:.75,envMapIntensity:.35,vertexColors:true,side:T.DoubleSide});mt.color=u.uBartC.value;swell(mt,u);haarMat(mt,u);
    const bm2=new T.SkinnedMesh(hg,mt);bm2.frustumCulled=false;bm2.receiveShadow=true;bm2.bind(f.skel,new T.Matrix4());bm2.name='bart';f.root.add(bm2);f.m.bart=bm2}
   // kurze Kopfhaare (Buzz, Fade, Seiten) als Fell
   // Vollbart: weiche, dichte Unterschicht füllt die Lücken zwischen den Haaren
-  if(sk=='mann2'&&f.m.bart){const g=f.m.body.geometry,w=g.attributes.bartg.array,uv=parts.body.uv,m=Float32Array.from(w,(v,i)=>.72*Math.min(1,Math.max(0,(v-.86)/.14))*Math.min(1,Math.max(0,(Math.hypot((uv[i*2]-.91)/.0156,(uv[i*2+1]-.4831)/.023)-1.15)/.5))),u=f.skin.userData.u;
+  if(sk=='mann2'&&f.m.bart&&bs!=7){const g=f.m.body.geometry,w=g.attributes.bartg.array,uv=parts.body.uv,m=Float32Array.from(w,(v,i)=>.72*Math.min(1,Math.max(0,(v-.9)/.1))*Math.min(1,Math.max(0,(Math.hypot((uv[i*2]-.91)/.0156,(uv[i*2+1]-.4831)/.023)-1.15)/.5))),u=f.skin.userData.u;
    fell('flaum',fellNetz(parts.body,g.attributes.normal,m,i=>.0042*m[i],()=>.5),u.uBartC.value,u.uBartC)}
   if(o.fell&&parts.body.scalp&&parts.body.jw)fell('kurz',fellNetz(parts.body,f.m.body.geometry.attributes.normal,parts.body.scalp,()=>o.fell,()=>.5),f.skin.userData.u.uHairC.value);if(parts.body.scalp)kopfhaut(f,parts.body,o.hairc);
   mesh('eyes',new T.MeshStandardMaterial({map:eye,roughness:.12,envMapIntensity:1.3}),false);

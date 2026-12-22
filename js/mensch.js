@@ -18,10 +18,10 @@ export const WAHL={
  oben:[['','Nichts'],['bh','Sport-BH'],['tank','Tanktop'],['stringer','Muskelshirt'],['shirt','T-Shirt'],['langarm','Langarm-Shirt'],['crop','Crop-Top'],['tjacke','Trainingsjacke'],['tjacke_o','Trainingsjacke offen'],['hoodie','Hoodie'],['leder','Lederjacke'],['weste','Lederweste'],['gijacke','Kampfsportjacke'],['robe','Box-Robe']],
  haende:[['','Nichts'],['bandage','Bandagen'],['handschuh','Handschuhe']],
  fuesse:[['','Barfuß'],['schuhe','Schuhe']],
- haare:[['','Glatze'],['short02','Kurz'],['short01','Kurz glatt'],['short03','Seitenscheitel'],['short04','Strubbelig'],['messy','Wuschelig'],['stufen','Stufen'],['afro','Afro'],['bob1','Bob'],['bob2','Bob glatt'],['bobpony','Bob mit Pony'],['bobrund','Bob rund'],['lang','Lang'],['zopf','Pferdeschwanz'],['flecht','Zopf'],...NEUE],
+ haare:[['','Glatze'],['short02','Kurz'],['short01','Kurz glatt'],['short03','Scheitel (1940er)'],['short04','Strubbelig'],['messy','Wuschelig'],['stufen','Stufen'],['afro','Afro'],['bob1','Bob'],['bob2','Bob glatt'],['bobpony','Bob mit Pony'],['bobrund','Bob rund'],['lang','Lang'],['zopf','Pferdeschwanz'],['flecht','Zopf'],...NEUE],
  brauen:[['brow1','Schmal'],['brow2','Kräftig'],['brow3','Gerade'],['brow4','Bogen'],['brow5','Dicht'],['brow6','Fein'],['brow7','Buschig'],['brow8','Hoch']],
  augen:[['eye1','Blau'],['eye5','Hellblau'],['eye3','Grün'],['eye4','Grau'],['eye6','Hellbraun'],['eye2','Braun']],
- bart:[[0,'Glatt'],[1,'Stoppeln'],[2,'Bart']],
+ bart:[[0,'Glatt'],[1,'Stoppeln'],[9,'Drei-Tage'],[3,'Kurzer Vollbart'],[2,'Vollbart'],[4,'Langer Bart'],[5,'Rundbart'],[6,'Kinnbart'],[7,'Schnurrbart'],[8,'Koteletten']],
  haut:[[1.1,1.07,1.05],[1,1,1],[.86,.76,.66],[.66,.52,.41],[.46,.33,.25],[.3,.21,.16]]};
 // Körpergröße: Regler 0..1 <-> Meter (gemessen: Mitte 1,74 m Mann / 1,61 m Frau), erlaubt nur 1,60 m bis 2,00 m
 const HM={m:1.743,f:1.613};
@@ -289,7 +289,7 @@ if(o.t=='gijacke'||o.t=='robe')kl.push(['guertel',{c:o.c2,c2:o.c2}],['gende',{c:
    for(const[P,G]of CG){G.um(x,y,z,.05,tm2);for(const j of tm2){const c=(P[j*3]-v[q*3])*N[0]+(P[j*3+1]-v[q*3+1])*N[1]+(P[j*3+2]-v[q*3+2])*N[2];if(c>dc&&c<.06)dc=c}}
    const m=dc+.011-dh;if(dc>0&&m>0){const w=1-sms(yN+.02,yN+.06,y);for(let c=0;c<3;c++)h[i*3+c]+=N[c]*m*w}}parts.hair.n=normals(h,parts.hair.t)}}
  if(d.sex=='f'){schoen(parts,vi);for(const k of['body','eyes','brows','lash'])if(parts[k])parts[k].n=normals(parts[k].p,k=='body'?parts.body.tAll:parts[k].t,k=='body'?vi:undefined)}
- const f=await Figur.make(c,parts,{skin:d.sex=='f'?'frau':'mann'+(d.bart??1),eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!(HS||(NF&&NF.hair)),hairTex:NF?'proc':'haar_'+d.haare,fell:NF?NF.fell:0,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1],
+ const f=await Figur.make(c,parts,{skin:d.sex=='f'?'frau':'mann'+((b=>!b?0:b==1||b==9?1:2)(d.bart??1)),bart:d.bart??1,eye:d.augen||'eye1',brow:d.brauen||'brow1',hair:!!(HS||(NF&&NF.hair)),hairTex:NF?'proc':'haar_'+d.haare,fell:NF?NF.fell:0,hairc:hex(d.hairc||'#3a2a20'),tone:WAHL.haut[d.haut??1],
   // Muskelrelief der Haut (Sixpack): nur so stark wie Muskeln da sind, unter Fett fast weg
   // Adern: viel Muskeln = deutlich, wenig = keine; Fett verdeckt sie
   vene:((m,f)=>m*m*(3-2*m)*(1-f*f*(3-2*f))*(d.sex=='f'?.4:1))(Math.min(1,Math.max(0,((d.muscle??.5)-.3)/.7)),Math.min(1,Math.max(0,((d.weight??.5)-.5)/.4))),
