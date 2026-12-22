@@ -28,15 +28,15 @@ export const SCHNITT={
  gijacke:{ob:1,saum:-.115,arm:.86,e0:.007,e1:.011,g:.3,hu:4,ea:.011,ga:1.22,fa:.005,hals:'v',vt:.13,gurt:1,stoff:'gi',look:'gi'},
  robe:{ob:1,saum:-.02,arm:.9,e0:.008,e1:.012,g:.3,hu:4,ea:.012,ga:1.25,fa:.006,hals:'v',vt:.13,gurt:1,rock:1,stoff:'satin',look:'robe'},
  // Hosen: bein = Länge (Anteil Schritt -> Knöchel), e1 Luft an Hüfte, eb Luft am Bein, fl zusätzliche Weite am Saum, g wie oben
- boxer:{gb:.2,bein:.21,e1:.007,eb:.01,fl:.022,g:.35,hu:3,fa:.005,stoff:'satin',look:'boxer'},
- mma:{gb:.24,bein:.29,e1:.006,eb:.009,fl:.014,g:.35,hu:3,fa:.003,stoff:'twill',look:'mma'},
- muay:{gb:.12,bein:.15,e1:.008,eb:.016,fl:.036,g:.1,hu:5,fa:.007,stoff:'satin',look:'muay'},
- bball:{gb:.32,bein:.45,e1:.009,eb:.02,fl:.026,g:.07,hu:5,fa:.006,stoff:'popeline',look:'bball'},
+ boxer:{gb:.5,bein:.23,e1:.007,eb:.012,fl:.009,g:.35,hu:3,fa:.005,stoff:'satin',look:'boxer'},
+ mma:{gb:.55,bein:.29,e1:.006,eb:.008,fl:.003,g:.35,hu:3,fa:.003,stoff:'twill',look:'mma'},
+ muay:{gb:.45,bein:.16,e1:.008,eb:.015,fl:.018,g:.1,hu:5,fa:.007,stoff:'satin',look:'muay'},
+ bball:{gb:.45,bein:.45,e1:.008,eb:.015,fl:.012,g:.2,hu:5,fa:.006,stoff:'popeline',look:'bball'},
  fshort:{bein:.09,e1:.0025,eb:.0025,fl:0,g:9,hu:1,fa:0,stoff:'popeline',look:'fshort'},
  leggings:{bein:1.0,e1:.0024,eb:.0024,fl:0,g:9,hu:1,fa:0,stoff:'popeline',look:'leggings'},
- jogger:{bein:1.0,e1:.009,eb:.011,fl:-.004,g:.3,gb:.28,hu:3,fa:.008,bund:1,stau:1,stoff:'melange',look:'jogger'},
- cargo:{bein:1.0,e1:.009,eb:.015,fl:.002,g:.3,gb:.33,hu:3,fa:.008,stau:1,stoff:'twill',look:'cargo'},
- jeans:{bein:1.02,e1:.005,eb:.006,fl:.006,g:.4,gb:.36,hu:2,fa:.006,stau:1,stoff:'denim',look:'jeans'},
+ jogger:{gerade:.8,bein:1.0,e1:.009,eb:.011,fl:-.004,g:.3,gb:.28,hu:3,fa:.008,bund:1,stau:1,stoff:'melange',look:'jogger'},
+ cargo:{gerade:1.02,bein:1.0,e1:.009,eb:.015,fl:.002,g:.3,gb:.33,hu:3,fa:.008,stau:1,stoff:'twill',look:'cargo'},
+ jeans:{gerade:.94,bein:1.02,e1:.005,eb:.006,fl:.006,g:.4,gb:.36,hu:2,fa:.006,stau:1,stoff:'denim',look:'jeans'},
  gihose:{bein:.93,e1:.011,eb:.016,fl:.022,g:.2,gb:.26,hu:4,fa:.009,stoff:'gi',look:'gihose'}};
 export const neu=k=>!!SCHNITT[k];
 
@@ -148,9 +148,12 @@ export function naehen(W,k,farbe){const o={...SCHNITT[k]},{S,vi,bt,P,CR,PY,frau,
    if(o.hals=='steh'){const e=.009*sm(.075,.03,fo)*(y>yS+.01?1:0);d[0]+=n[0]*e;d[2]+=n[2]*e}
    // Kragen und Bündchen tragen etwas auf
    if(o.hals=='ring'||o.hals=='v'){const e=.0016*sm(o.hals=='v'?.05:.02,o.hals=='v'?.042:.014,fo);for(let i=0;i<3;i++)d[i]+=n[i]*e}}
-  else{const kb=sm(CR-.11,CR+.035,y),O=rumpf(x,y,z),unten=sm(.45,.85,-n[1])*Math.exp(-((x/.06)**2))*sm(CR-.05,CR-.01,y);
-   if(kb>0){const e1=mix(o.e1,.0026,sm(.075,.02,fo));let R=mix(T.rumpf.r(y,O[1]),T.rumpf.mittelR(y,O[1]),sm(.08,.02,fo))+e1+falte(O[1],y,11,o.fa*.5*sm(.05,.16,fo))+(o.look=='jeans'||o.look=='cargo'?0:.0015*Math.sin(O[1]*46+weich(O[1]*5,1)*2)*sm(.05,.03,fo)*(o.fa?1:0));const e=Math.max(R-O[2],.0022)*kb*(1-unten);for(let i=0;i<3;i++)d[i]+=O[3][i]*e}
+  else{const kb=sm(CR-.035,CR+.06,y),O=rumpf(x,y,z),unten=sm(.45,.85,-n[1])*Math.exp(-((x/.06)**2))*sm(CR-.05,CR-.01,y);
+   if(kb>0){const e1=mix(o.e1,.0026,sm(.075,.02,fo));let R=mix(T.rumpf.r(y,O[1]),T.rumpf.mittelR(y,O[1]),sm(.08,.02,fo))+e1+falte(O[1],y,11,o.fa*.5*sm(.05,.16,fo))+(o.look=='jeans'||o.look=='cargo'?0:.0015*Math.sin(O[1]*46+weich(O[1]*5,1)*2)*sm(.05,.03,fo)*(o.fa?1:0));// Hüfte und Po: nur wenig abstehen, sonst Stufe unter dem Po und Fenster im Schritt
+    const e=Math.min(Math.max(R-O[2],.0022),e1+.003+.04*sm(CR+.12,CR+.2,y))*kb*(1-unten);for(let i=0;i<3;i++)d[i]+=O[3][i]*e}
    if(kb<1){const s=x>0?0:1,B=oBein[s](x,y,z),Tb=T.bein[s],u=(CR-y)/(CR-FY),un=sm(CR,yBein,y);let R=Tb.r(y,B[1]);if(o.g<5)R=mix(R,Tb.mittel(y),.3*sm(CR-.05,CR-.2,y));R=Math.max(Tb.r(y,B[1])+o.eb*.6,R+o.eb+o.fl*un);
+     // gerader Schnitt: unter dem Knie nicht an die Wade schmiegen
+     if(o.gerade){const K=P('calf_l')[1],m=Tb.mittel(K)*mix(1,o.gerade,sm(K,FY+.1,y))+o.eb;R=Math.max(R,mix(R,m,sm(K+.14,K-.02,y)))}
      R+=falte(B[1],y,o.stau?6:7,o.fa*sm(CR+.02,mix(CR,yBein,.8),y)*(o.stau?.55:1));
      // Stoff staucht sich in der Kniekehle und über dem Schuh
      if(o.stau){const K=P('calf_l')[1],q=.8*Math.exp(-(((y-K)/.06)**2))*(.6-.4*Math.cos(B[1]))+1.15*sm(FY+.2,FY+.06,y)*sm(o.bund?.05:.0,o.bund?.09:.03,fe);R+=o.fa*.75*q*(1+Math.sin(y*105+B[1]*1.1+2.4*weich(B[1]*1.6,y*14)))}
