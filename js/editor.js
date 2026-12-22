@@ -1,8 +1,8 @@
 import{FARBEN,passend}from'./farben.js';
 // Editor: Kaempfer gestalten. Koerper, Gesicht, Haare, Tattoos, Kleidung. Speichert im Browser.
-import{WAHL,meter,hoehe}from'./mensch.js';import{slot,sichern,standard,setAktiv}from'./slots.js';import{frei,bedingung}from'./karriere.js';
-// gesperrte Teile: Schloss davor; Antippen zeigt, was man dafür schaffen muss
-let hinweis='';const zu=(id,n)=>frei(id)?n:'🔒 '+n,sperre=id=>{if(frei(id))return false;hinweis='Gesperrt: '+bedingung(id);return true};
+import{WAHL,meter,hoehe}from'./mensch.js';import{slot,sichern,standard,setAktiv}from'./slots.js';import{frei,kostet,kaufeTeil,karriere}from'./karriere.js';
+// Laden: nicht gekaufte Kleidung zeigt den Preis; Antippen bietet sie zum Kauf an
+let angebot='';const zu=(id,n)=>frei(id)?n:'🔒 '+n+' · '+kostet(id)+' $';
 import{MOTIVE,ORTE,GRUPPEN,GANZ,bild,ebene,liste,NARBEN,beiBild}from'./tattoo.js';
 const $=i=>document.getElementById(i),h=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a)n=='on'?Object.entries(a[n]).forEach(([x,f])=>e.addEventListener(x,f)):e.setAttribute(n,a[n]);for(const c of k)e.append(c);return e};
 const HAARF=['#15100e','#3a2a20','#5a3f2c','#8a6242','#c09a7c','#d9c08a','#9a3b1c','#cfcfcf','#6b6b6b','#2f3f8f','#b0285a','#e8e2d6'];
@@ -60,7 +60,6 @@ function slots(){const e=$('eds');e.innerHTML='';for(const[s,n,z]of[['m','Kämpf
 const nackt=()=>D.sex=='f'?D.oben.t=='bh':!D.oben.t;
 function oberteil(){const o=D.oben;if(nackt()){if(o.alt){o.t=o.alt;delete o.alt}}else{o.alt=o.t;o.t=D.sex=='f'?'bh':''}draw();go()}
 function knoepfe(){const p=$('edpo'),o=$('edob');if(p){p.textContent=ed.pose?'Pose: locker':'Pose: Kampf';p.setAttribute('aria-pressed',String(!!ed.pose))}if(o&&tab=='tattoo'){o.textContent=ohne?'Oberteil zeigen':'Oberteil ausblenden';o.setAttribute('aria-pressed',String(!ohne))}else if(o){o.textContent=nackt()?(D.oben.alt?'Oberteil an':'Oberkörper frei'):'Oberkörper frei';o.setAttribute('aria-pressed',String(nackt()))}}
-const lk=i=>i==15?'tat:narben':i>=8&&i<15?'tat:set':'';
 // Tattoos: Ebenen. Ändern malt nur die Tattoo-Schicht neu (schnell), baut den Kämpfer nicht neu
 const tg=(w=70)=>{clearTimeout(tt);tt=setTimeout(()=>ctx.tattoo(D),w)};
 // Tattoo-Reiter: oben die Ebenen (Tattoos), darunter drei kurze Seiten: Motiv, Stelle, Lage. Kein Rollen in Rollen
@@ -72,9 +71,9 @@ const sleeveOrt=o=>GANZ[o]?o:/^(oschenkel|wade)/.test(o)?(/R$|^wade$/.test(o)?'b
 function motivWahl(e){const T=D.tat,G=GRUPPEN.includes(tgr)?tgr:GRUPPEN[0];
  setTimeout(()=>{const a=document.querySelector('#ed .tgr [aria-pressed=true]'),b=a&&a.parentNode;if(b)b.scrollLeft=a.offsetLeft-b.offsetLeft-(b.clientWidth-a.offsetWidth)/2},0);
  return h('div',{},h('div',{class:'zn tgr'},...GRUPPEN.map(g=>h('button',{'aria-pressed':String(g==G),on:{click:()=>{tgr=g;draw()}}},g))),
- h('div',{class:'mg'},...MOTIVE.map((t,i)=>[t,i]).filter(([t])=>t.g==G).map(([t,i])=>{const id=lk(i),zu2=id&&!frei(id);const b=h('button',{class:'tb'+(zu2?' lk':''),'aria-pressed':String(!!e&&e.m==i),'aria-label':t.n,title:zu2?bedingung(id):t.n,on:{click:()=>{if(id&&sperre(id)){draw();return}
+ h('div',{class:'mg'},...MOTIVE.map((t,i)=>[t,i]).filter(([t])=>t.g==G).map(([t,i])=>{const b=h('button',{class:'tb','aria-pressed':String(!!e&&e.m==i),'aria-label':t.n,title:t.n,on:{click:()=>{
   let x=e;if(x)x.m=i;else{x=ebene(i,'brust');T.push(x);ti=T.length-1}
-  if(t.s&&!GANZ[x.o]){x.o=sleeveOrt(x.o);Object.assign(x,{x:0,y:0,s:1,r:0});ortBlick(x.o)}else if(!t.s&&GANZ[x.o]){x.o='brust';ortBlick(x.o)}else if(!e)ortBlick(x.o);draw();tg(0)}}});b.append(bild(i,58),h('span',{},(zu2?'🔒 ':'')+t.n.replace(/^Sleeve /,'')));return b})))}
+  if(t.s&&!GANZ[x.o]){x.o=sleeveOrt(x.o);Object.assign(x,{x:0,y:0,s:1,r:0});ortBlick(x.o)}else if(!t.s&&GANZ[x.o]){x.o='brust';ortBlick(x.o)}else if(!e)ortBlick(x.o);draw();tg(0)}}});b.append(bild(i,58),h('span',{},t.n.replace(/^Sleeve /,'')));return b})))}
 function tattooTab(p){const T=D.tat;if(ti>=T.length)ti=T.length-1;const e=T[ti];
  // Ebenen
  const L=h('div',{class:'tl'},...T.map((x,i)=>{const b=h('button',{'aria-pressed':String(i==ti),on:{click:()=>{ti=i;tgr=(MOTIVE[x.m]||{}).g||tgr;ortBlick(x.o);draw()}}});b.append(bild(x.m,30),h('span',{},(MOTIVE[x.m]||{n:'?'}).n),h('small',{},(ORTE.find(o=>o[0]==x.o)||[])[1]||''));return b}));
@@ -88,7 +87,7 @@ function tattooTab(p){const T=D.tat;if(ti>=T.length)ti=T.length-1;const e=T[ti];
   h('div',{class:'ch'},h('button',{on:{click:()=>{Object.assign(e,{x:0,y:0,s:1,r:0,a:1});draw();tg(0)}}},'Mitte'),...(T.length<12?[h('button',{on:{click:()=>{T.push({...e,o:spg(e.o),x:-e.x,r:-e.r});ti=T.length-1;ortBlick(T[ti].o);draw();tg(0)}}},'Spiegeln'),h('button',{on:{click:()=>{T.push({...e,x:Math.max(-1,e.x-.3)});ti=T.length-1;draw();tg(0)}}},'Kopie')]:[]),
    h('button',{on:{click:()=>{if(ti>0){[T[ti-1],T[ti]]=[T[ti],T[ti-1]];ti--;draw();tg(0)}}}},'Nach hinten')));
  p.append(h('div',{class:'ch'},h('button',{class:'weg',on:{click:()=>{T.splice(ti,1);ti=Math.max(0,ti-1);draw();tg(0)}}},'Tattoo löschen')))}
-function draw(){slots();$('eds').style.display=tab=='tattoo'?'none':'';knoepfe();const t=$('edt'),p=$('edp');t.innerHTML='';for(const[k,n,f]of TABS)t.append(h('button',{'aria-pressed':String(k==tab),on:{click:()=>{const vor=JSON.stringify(bauD().oben);tab=k;if(k=='tattoo')ed.pose=1;if(JSON.stringify(bauD().oben)!=vor)go();if(k=='tattoo'&&D.tat[ti])ortBlick(D.tat[ti].o);else blick(f,0);draw()}}},n));p.innerHTML='';if(hinweis){p.append(h('p',{class:'hw'},hinweis));hinweis=''}
+function draw(){slots();$('eds').style.display=tab=='tattoo'?'none':'';knoepfe();const t=$('edt'),p=$('edp');t.innerHTML='';for(const[k,n,f]of TABS)t.append(h('button',{'aria-pressed':String(k==tab),on:{click:()=>{const vor=JSON.stringify(bauD().oben);tab=k;if(k=='tattoo')ed.pose=1;if(JSON.stringify(bauD().oben)!=vor)go();if(k=='tattoo'&&D.tat[ti])ortBlick(D.tat[ti].o);else blick(f,0);draw()}}},n));p.innerHTML='';
  if(tab=='koerper'){p.append(h('label',{class:'sl'},'Name',h('input',{class:'nmf',type:'text',maxlength:14,value:D.name&&D.name!='Du'?D.name:'',placeholder:'Du',on:{input:e=>{D.name=e.target.value.trim()||'Du'}}})),slider('Muskeln','muscle'),slider('Gewicht','weight'),groesse());if(D.sex=='f')p.append(slider('Brust','cup'));
   p.append(slider('Hautglanz','glanz',0,1,D,v=>ctx.glanz(v),.01,.25),h('h3',{},'Hautfarbe'),choice(WAHL.haut.map((c,i)=>[i,'Hautton '+(i+1),`background:rgb(${c.map((x,i)=>Math.min(255,x*[214,162,134][i])|0)})`]),D.haut,v=>D.haut=v,'sw'),h('h3',{},'Form'));for(const[k,n]of KF)p.append(slider(n,k,0,1,D.b||(D.b={})))}
  if(tab=='gesicht'){const g=D.g||(D.g={});p.append(h('h3',{},'Gesicht'),choice(ctx.faces(D.sex).map((f,i)=>[i,f.n]),D.face,v=>D.face=v),slider('Kieferbreite','kiefer',0,1,g),slider('Kinn','kinn',0,1,g),
@@ -96,8 +95,10 @@ function draw(){slots();$('eds').style.display=tab=='tattoo'?'none':'';knoepfe()
   if(D.sex!='f'){p.append(h('h3',{},'Bart'),choice(WAHL.bart,D.bart??1,v=>D.bart=v));if((D.bart??1)>0)p.append(h('h3',{},'Bartfarbe'),choice([[null,'Wie die Haare','background:'+D.hairc],...HAARF.map(c=>[c,c,`background:${c}`])],D.bartc??null,v=>D.bartc=v,'sw',()=>ctx.bart(D.bartc??D.hairc)),h('div',{class:'ch'},h('input',{type:'color',value:D.bartc||D.hairc,'aria-label':'Eigene Bartfarbe',on:{input:e=>{D.bartc=e.target.value;ctx.bart(D.bartc)}}})))}}
  if(tab=='haare'){p.append(h('h3',{},'Frisur'),choice(WAHL.haare,D.haare,v=>D.haare=v),h('h3',{},'Haarfarbe'),choice(HAARF.map(c=>[c,c,`background:${c}`]),D.hairc,v=>D.hairc=v,'sw'),h('input',{type:'color',value:D.hairc,'aria-label':'Eigene Haarfarbe',on:{input:e=>{D.hairc=e.target.value;go(200)}}}))}
  if(tab=='tattoo')tattooTab(p);
- if(tab=='kleid'){p.append(h('div',{class:'ch'},h('button',{'aria-pressed':String(nackt()),on:{click:oberteil}},nackt()&&D.oben.alt?'Oberteil an':'Oberkörper frei')));
-  for(const[s,n]of[['oben','Oben'],['unten','Unten'],['haende','Hände'],['fuesse','Füße']]){const o=D[s];if(o.t=='bikini')o.t='bh';if(o.t=='slip'||o.t=='tanga')o.t=D.sex=='f'?'mma':'boxer';let L=WAHL[s];if(s=='oben'){L=L.filter(([k])=>D.sex=='f'?k:k!='bh');if(D.sex=='f'&&!o.t)o.t='bh'}if(s=='oben'&&D.sex=='m'&&o.t=='bh')o.t='';p.append(h('h3',{},n),choice(L.map(([k,nn])=>[k,zu('kleid:'+k,nn)]),o.t,v=>{if(!sperre('kleid:'+v)){o.t=v;if(s=='oben')delete o.alt}}));if(o.t){p.append(color(o,'c','Farbe'));if(FARBEN[o.t]&&FARBEN[o.t].c2)p.append(color(o,'c2',o.t=='gijacke'||o.t=='robe'?'Gürtel':o.t=='schuhe'?'Sohle':'Streifen'))}}
+ if(tab=='kleid'){p.append(h('h3',{class:'geld'},karriere(D.sex).geld+' $'),h('div',{class:'ch'},h('button',{'aria-pressed':String(nackt()),on:{click:oberteil}},nackt()&&D.oben.alt?'Oberteil an':'Oberkörper frei')));
+  for(const[s,n]of[['oben','Oben'],['unten','Unten'],['haende','Hände'],['fuesse','Füße']]){const o=D[s];if(o.t=='bikini')o.t='bh';if(o.t=='slip'||o.t=='tanga')o.t=D.sex=='f'?'mma':'boxer';let L=WAHL[s];if(s=='oben'){L=L.filter(([k])=>D.sex=='f'?k:k!='bh');if(D.sex=='f'&&!o.t)o.t='bh'}if(s=='oben'&&D.sex=='m'&&o.t=='bh')o.t='';p.append(h('h3',{},n),choice(L.map(([k,nn])=>[k,zu('kleid:'+k,nn)]),o.t,v=>{if(frei('kleid:'+v)){angebot='';o.t=v;if(s=='oben')delete o.alt}else angebot=s+':'+v}));
+   if(angebot.startsWith(s+':')){const v=angebot.slice(s.length+1),pr=kostet('kleid:'+v),g=karriere(D.sex).geld,nn=(L.find(x=>x[0]==v)||[])[1];const b=h('button',{class:'kauf',on:{click:()=>{if(kaufeTeil('kleid:'+v,D.sex)){o.t=v;if(s=='oben')delete o.alt;angebot='';draw();go()}}}},g>=pr?'Kaufen für '+pr+' $':'Zu wenig Geld: '+g+' von '+pr+' $');if(g<pr)b.disabled=true;p.append(h('div',{class:'hw'},h('span',{},nn),' ',b))}
+   if(o.t){p.append(color(o,'c','Farbe'));if(FARBEN[o.t]&&FARBEN[o.t].c2)p.append(color(o,'c2',o.t=='gijacke'||o.t=='robe'?'Gürtel':o.t=='schuhe'?'Sohle':'Streifen'))}}
 }}
 // Neu bauen: kurz warten, bis Regler still stehen
 function go(w=0){clearTimeout(tm);tm=setTimeout(run,w)}
@@ -106,8 +107,8 @@ async function run(){if(busy){again=true;return}busy=true;try{await ctx.rebuild(
 const pick=a=>a[Math.random()*a.length|0],rc=()=>pick(KLF),rr=(a,b)=>a+Math.random()*(b-a);
 function zufall(){const f=D.sex=='f';D.muscle=Math.random()*.7+.3;D.weight=Math.random()*.7+.15;D.height=hoehe(D.sex,f?1.6+Math.random()*.25:1.68+Math.random()*.27);D.cup=Math.random();D.face=Math.random()*ctx.faces(D.sex).length|0;D.haut=Math.random()*WAHL.haut.length|0;
  D.haare=pick(WAHL.haare)[0];D.hairc=pick(HAARF);D.augen=pick(WAHL.augen)[0];D.brauen=pick(WAHL.brauen)[0];D.bart=pick(WAHL.bart)[0];D.bartc=Math.random()<.5?null:D.hairc;D.g={kiefer:rr(.25,.75),kinn:rr(.3,.7)};D.glanz=rr(.1,.5);D.narbe=Math.random()<.25?pick(NARBEN)[0]:'';
- for(const s of['unten','oben','haende','fuesse']){const t=pick(WAHL[s])[0],F=FARBEN[t];D[s]={t,c:F?pick(F.c):rc(),c2:F&&F.c2?pick(F.c2):rc()}}if(!D.unten.t)D.unten.t='boxer';if(D.sex=='f'&&!D.oben.t)D.oben.t='bh';if(D.sex=='m'&&D.oben.t=='bh')D.oben.t='';
- D.b={};for(const[k]of KF)D.b[k]=.5+(Math.random()-.5)*.7;const FR=MOTIVE.map((_,i)=>i).filter(i=>!lk(i)||frei(lk(i)));D.tat=[];ti=0;
+ for(const s of['unten','oben','haende','fuesse']){const t=pick(WAHL[s].filter(([k])=>!k||frei('kleid:'+k)))[0],F=FARBEN[t];D[s]={t,c:F?pick(F.c):rc(),c2:F&&F.c2?pick(F.c2):rc()}}if(!D.unten.t)D.unten.t='boxer';if(D.sex=='f'&&!D.oben.t)D.oben.t='bh';if(D.sex=='m'&&D.oben.t=='bh')D.oben.t='';
+ D.b={};for(const[k]of KF)D.b[k]=.5+(Math.random()-.5)*.7;const FR=MOTIVE.map((_,i)=>i);D.tat=[];ti=0;
  for(let n=Math.random()*4|0;n>0;n--){const o=pick(ORTE)[0];if(o=='gesicht'&&Math.random()<.7)continue;D.tat.push({...ebene(pick(FR),o),x:rr(-.2,.2),y:rr(-.2,.2),s:rr(.7,1.3),r:rr(-15,15),a:rr(.7,1)})}}
 function neu(d){D=structuredClone(d);D.tat=liste(D.tat).map(e=>({...ebene(),...e}));ti=0}
 export function set(d){neu(d);draw();run()}

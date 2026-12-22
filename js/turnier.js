@@ -1,6 +1,6 @@
 // Turnier: 8 Kämpfer im K.-o.-Baum (Viertelfinale, Halbfinale, Finale), Gegner gleichen Geschlechts, Leben erholt sich nur teilweise
 import{$,G,W}from'./kern.js';import{gegner,ligaL}from'./liga.js';import{kampfMatch,menu}from'./menue.js';import{kaempferWahl}from'./auswahl.js';
-import{karriere,sichernK,belohnen,pruefen,trophae}from'./karriere.js';import{msg}from'./kampf.js';
+import{karriere,sichernK,belohnen,trophae}from'./karriere.js';import{msg}from'./kampf.js';
 const RUNDE=['Viertelfinale','Halbfinale','Finale'];
 let TU=null;// {sp:[8 Teilnehmer], r:[[Sieger je Spiel] je Runde], st:Runde des Spielers, hp, aus}
 const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;for(const x of k)if(x!=null)e.append(x);return e};
@@ -27,8 +27,8 @@ function runde(){const g=gegnerVon(TU.st),r=RUNDE[TU.st];
  zeige(TU.st?`${r}: du gehst mit ${Math.round(TU.hp*100)} % Leben in den Kampf.`:'8 Kämpfer, nur einer gewinnt. Leben erholt sich zwischen den Kämpfen nur teilweise.',[['Kampf: '+g.n,()=>{weg();kampfMatch(g,{need:1,hp:TU.hp,werte:true,titel:'Turnier · '+r,unter:r,ende:ende})},1],['Aufgeben',()=>{TU=null;weg();menu()}]])}
 function ende(sieg,rest){simuliere(TU.st,sieg);const r=TU.st;
  if(!sieg){const b=belohnen(40,20,0);TU.aus=1;zeige(`Ausgeschieden im ${RUNDE[r]}. +${b.geld} $, +${b.xp} XP.`,[['Menü',()=>{TU=null;weg();menu()},1]]);return}
- if(r<2){TU.st++;TU.hp=Math.min(1,rest+.35);const b=belohnen(150,60,1);const nu=pruefen();zeige(`Sieg im ${RUNDE[r]}! +${b.geld} $, +${b.xp} XP. Leben jetzt ${Math.round(TU.hp*100)} %.`+(nu.length?' Neu frei: '+nu.join(', '):''),[['Weiter',runde,1]]);return}
- const k=karriere();k.turniere++;sichernK(k);trophae('Turniersieg');const b=belohnen(700,220,1),nu=pruefen();msg('Turniersieger!');
- zeige(`Turniersieger! Trophäe gewonnen. +${b.geld} $, +${b.xp} XP.`+(nu.length?' Neu frei: '+nu.join(', '):''),[['Menü',()=>{TU=null;weg();menu()},1]])}
+ if(r<2){TU.st++;TU.hp=Math.min(1,rest+.35);const b=belohnen(150,60,1);zeige(`Sieg im ${RUNDE[r]}! +${b.geld} $, +${b.xp} XP. Leben jetzt ${Math.round(TU.hp*100)} %.`,[['Weiter',runde,1]]);return}
+ const k=karriere();k.turniere++;sichernK(k);trophae('Turniersieg');const b=belohnen(700,220,1);msg('Turniersieger!');
+ zeige(`Turniersieger! Trophäe gewonnen. +${b.geld} $, +${b.xp} XP.`,[['Menü',()=>{TU=null;weg();menu()},1]])}
 // Start aus dem Menü
 export async function turnier(){if(G.busy)return;if(!(await kaempferWahl('Turnier')))return;$('menu').hidden=true;neu();runde()}
