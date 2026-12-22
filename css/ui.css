@@ -603,7 +603,7 @@ html body .mfoot #upb{font-weight:700}
 
 /* Knöpfe in langen Fenstern bleiben unten sichtbar (Turnier, Hilfe) */
 html body .pin>.pk{position:sticky;bottom:-8px;padding:8px 0;background:var(--gl2);z-index:1}
-html body #help>.row:last-child{position:sticky;bottom:0;padding:8px 0;background:#ecf0f6;box-shadow:0 0 0 14px #ecf0f6;width:100%;justify-content:center;flex:none}
+html body #help>.row:last-child{position:sticky;bottom:-26px;padding:8px 0;background:#ecf0f6;box-shadow:0 0 0 14px #ecf0f6;width:100%;justify-content:center;flex:none}
 /* Editor: die Knöpfe links unten brechen um, statt „Zufall“ zu verdecken */
 @media (min-aspect-ratio:1/1){html body #edz{max-width:calc(100vw - min(46vw,470px) - 24px);flex-wrap:wrap}}
 /* Kampf-Anzeige: dunkler Verlauf oben, damit Zeit und Namen vor hellen Wänden lesbar bleiben */
