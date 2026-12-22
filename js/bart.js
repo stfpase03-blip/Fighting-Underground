@@ -54,7 +54,7 @@ function dichte(M,x,y,z){const ax=Math.abs(x),{ye,ze,mw,oben,unten,mz,kinn,mitte
 // Gewicht je Hautpunkt, für den Schatten in der Haut
 export function bartGrenze(P,J,ix,kahl,stil=2){const M=masse(P,J,ix);M.kahl=kahl;M.form=STILE[stil]?.form;const p=P.p,w=new Float32Array(p.length/3);for(let i=0;i<w.length;i++)w[i]=dichte(M,p[i*3],p[i*3+1],p[i*3+2]);return w}
 // einzelne Barthaare: kurze, spitz zulaufende Bänder, aus der Haut gewachsen; voll = Vollbart, sonst Stoppeln
-export function bartHaare(P,nr,J,ix,stil,kahl){const M=masse(P,J,ix),ST=STILE[stil]||STILE[2],voll=!stoppel(stil),lang=ST.l;M.kahl=kahl;M.form=ST.form;const p=P.p,uv=P.uv,t=P.t,anzahl=ST.n;
+export function bartHaare(P,nr,J,ix,stil,kahl,spar){const M=masse(P,J,ix),ST=STILE[stil]||STILE[2],voll=!stoppel(stil),lang=ST.l;M.kahl=kahl;M.form=ST.form;const p=P.p,uv=P.uv,t=P.t,anzahl=spar?ST.n*.22|0:ST.n;// Gruppen: ein Fünftel der Haare, dafür breiter
  let s=4711;const R=()=>(s=(s*16807)%2147483647)/2147483647;
  // Dreiecke im Bartbereich, gewichtet nach Fläche
  const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),tri=[],sum=[];let ges=0;
@@ -83,7 +83,7 @@ export function bartHaare(P,nr,J,ix,stil,kahl){const M=masse(P,J,ix),ST=STILE[st
   d.multiplyScalar(Math.cos(steh)).addScaledVector(n,Math.sin(steh));
   o.addScaledVector(n,R()*(voll?(aussen?.003:.0014)*kurz:.0001));
   // Randhaare durchscheinender: kein harter Rand
-  const deck=.3+.7*sm(.2,.95,dd),b0=(voll?(schnurr?.00027:.00027):.0002)*(.75+R()*.6)*(.55+.45*sm(.2,.9,dd)),hell=.45+R()*R()*1.35,warm=(R()-.45)*.3,k=g>e?(g>f?a:c):(e>f?b:c);
+  const deck=.3+.7*sm(.2,.95,dd),b0=(spar?3:1)*(voll?(schnurr?.00027:.00027):.0002)*(.75+R()*.6)*(.55+.45*sm(.2,.9,dd)),hell=.45+R()*R()*1.35,warm=(R()-.45)*.3,k=g>e?(g>f?a:c):(e>f?b:c);
   nf.set(R()-.5,R()-.5,R()-.5).multiplyScalar(.5).add(n).normalize();
   q.crossVectors(d,n).normalize();
   // gekräuselt: Mitte und Spitze weichen verschieden aus

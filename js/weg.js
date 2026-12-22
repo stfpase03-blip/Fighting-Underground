@@ -1,7 +1,7 @@
 // Story-Weg: eine durchlaufende Gasse. Man läuft, Gegner stellen sich in den Weg, am Ende wartet der Boss, dahinter das Tor.
 // Läuft im Spielmodus 'horde'/'mzko' (Steuerung, Pause, Ton wie im Massaker), W.weg ist dann gesetzt.
 import{bau}from'./mensch.js';import{tattoos}from'./tattoo.js';import{Kaempfer}from'./kaempfer.js';import{Wunden}from'./wunden.js';import{kontaktWeg}from'./kontakt.js';import{loadClips}from'./figur.js';
-import*as snd from'./ton.js';import{GR,R,S,cam}from'./bild.js';import{heal,hook,msg,stepF,strike}from'./kampf.js';import{$,G,W,clamp,cs}from'./kern.js';import{ai}from'./ki.js';import{K,O0,gegner}from'./liga.js';
+import*as snd from'./ton.js';import{GR,R,S,cam}from'./bild.js';import{imBild}from'./kamera.js';import{heal,hook,msg,stepF,strike,zielWahl}from'./kampf.js';import{$,G,W,clamp,cs}from'./kern.js';import{ai}from'./ki.js';import{K,O0,gegner}from'./liga.js';
 import{menu,sc}from'./menue.js';import{inp}from'./steuerung.js';import{drip,stepP}from'./teilchen.js';import{vs}from'./laden.js';import{E}from'./einst.js';import{anwenden,belohnen,karriere,sichernK}from'./karriere.js';
 import{GA,GE}from'./gasse.js';import{story,storyInfo}from'./story.js';
 // Stationen: wo man gestellt wird, was gesagt wird
@@ -33,7 +33,7 @@ async function wegStart(){if(G.busy)return;G.busy=1;const sex=W.P1.f.d.sex=='f'?
  WEG.on=1;WEG.arena=alt;WEG.st=n;WEG.akt=null;WEG.pause=0;WEG.ko=0;W.P2.f.root.visible=false;G.mode='mzko';G.t=-99;G.slow=1;
  try{await v.bereit();if(!W.CL.gehen)W.CL.gehen=(await loadClips('gehen')).gehen;
   W.H.arena('gasse');heal();anwenden(W.P1,true);const x0=n?STATIONEN[n-1].x:0;W.P1.reset(x0,1);W.P1.C=W.CL;
-  for(let i=n;i<STATIONEN.length;i++){const B=besetzung(i,sex),figs=await Promise.all(B.map(o=>bau(o.d)));
+  for(let i=n;i<STATIONEN.length;i++){const B=besetzung(i,sex),figs=await Promise.all(B.map(o=>bau({...o.d,sparsam:true})));
    figs.forEach((fig,j)=>{const o=B[j],k=new Kaempfer(fig,W.CL,STATIONEN[i].x+.6+j*1.15,-1,o);S.add(fig.root);k.wd=new Wunden(R,fig);hook(k);tattoos(R,fig,o.d.tat||{});k.sta0=i;k.boss=i==STATIONEN.length-1;WEG.E.push(k)})}
   W.weg=WEG;cs.x=x0+.8;
   // einmal alles zeichnen, damit unterwegs nichts nachgeladen werden muss
@@ -60,7 +60,7 @@ function wegStep(d,dt){const p=W.P1;
  if(G.mode=='horde'){if(WEG.ko>0&&(WEG.ko-=dt)<=0)G.slow=1;
   const a=WEG.akt;
   if(a){// Kampf an der Station
-   p.in=inp();const live=a.filter(e=>e.hp>0&&!e.dead);let tg=null,bd=1e9;for(const e of live){const q=Math.abs(e.x-p.x)-((e.x-p.x)*p.dir>0?.5:0);if(q<bd){bd=q;tg=e}}WEG.tg=tg||WEG.tg;p.tg=tg||{x:p.x+p.dir*3};
+   p.in=inp();const live=a.filter(e=>e.hp>0&&!e.dead);const tg=zielWahl(p,live);WEG.tg=tg||WEG.tg;p.tg=tg||{x:p.x+p.dir*3};
    if(!p.rag)p.sta=clamp((p.sta??100)+d*4,0,100);
    const max=E.diff>=3?2:1;[...live].sort((x,y)=>Math.abs(x.x-p.x)-Math.abs(y.x-p.x)).forEach((e,i)=>{e.wait=i>=max;e.tg=p;ai(e,p,d)});
    stepF(p,tg||{x:p.x+p.dir},d);for(const e of WEG.E)stepF(e,p,d);if(tg)strike(p,tg);for(const e of live)if(G.mode=='horde')strike(e,p);
@@ -85,7 +85,7 @@ function wegStep(d,dt){const p=W.P1;
  stepP(d);
  // Gasse: Lampenlichter und Schatten wandern mit, was weit weg ist wird nicht gezeichnet
  const k=W.H.key;k.position.x=cs.x+1.2;k.target.position.x=cs.x;const g=W.H.gruppe;if(g)g.userData.x=cs.x;W.H.tick(W.time);
- for(const e of WEG.E)e.f.root.visible=Math.abs((e.rag?e.pos[0].x:e.hip.x)-cs.x)<9;
+ for(const e of WEG.E)e.f.root.visible=imBild(e);
  for(const f of[p,...WEG.E])if(f.f.root.visible){f.wd.tick(d,drip);if(f.f.feder)f.f.feder.tick(d)}}
 function wegHud(){const p=W.P1,b=(i,f)=>{const c=$('b'+i).children;f.lag+=(f.hp-f.lag)*.05;sc(c[0],f.lag/f.max);sc(c[1],f.hp/f.max);sc($('g'+i).firstChild,f.guard/100);const s=$('s'+i);sc(s.firstChild,(f.sta??100)/100);s.classList.toggle('lo',(f.sta??100)<25)};
  b(1,p);const e=WEG.akt&&WEG.tg;$('hud').classList.toggle('allein',!e);if(e){b(2,e);if($('n2').textContent!==e.o.n)$('n2').textContent=e.o.n}
