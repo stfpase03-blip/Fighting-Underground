@@ -44,9 +44,9 @@ export function kapuzeAuf(p,bt,uv,ji,jw,J,ix){const nb=p.length/3,H=J[ix.head],N
   const ts=tsK(PHa)*(1-sm(0,.6,t))+.08*sm(0,.6,t);
   for(let m=0;m<=M;m++){const th=ts+(2*Math.PI-2*ts)*m/M,thw=th>Math.PI?th-2*Math.PI:th,q=UNT[m],
     y=q[1]+(yE-q[1])*t,r0=Math.hypot(q[0]-C[0],q[2]-C[2]),
-    gap=.022-.01*t,rs=hr(thw,y)+gap,rb=Math.min(.17,hr(thw,yE)+.012),
+    gap=.022-.044*t,rs=hr(thw,y)+gap,rb=Math.min(.17,hr(thw,yE)-.022),
     // Stoff-Dreieck: gerade Linie vom Hinterkopf zum Kragen, nie enger als die Haut
-    rl=r0+(rb-r0)*t,rr=Math.max(rl,Math.min(rs,.15+.02*(1-t)));
+    rl=r0+(rb-r0)*t,rr=t>.99?rb:Math.max(rl,Math.min(rs,.15+.02*(1-t)));
    row.push([C[0]+Math.sin(thw)*rr,y,C[2]+Math.cos(thw)*rr])}
   UN.push(row)}
  rows.push(...UN,...KO);

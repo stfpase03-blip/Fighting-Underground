@@ -1,0 +1,81 @@
+// Stoffe: echte fotografierte Gewebe (Poly Haven, CC0; a/stoff_*.jpg: R,G = Struktur, B = Helligkeit) plus Nähte, Bündchen, Taschen je Teil.
+// Die Struktur liegt in Metern auf dem Ruhe-Körper (drei Richtungen gemischt): überall gleich fein, keine verzerrten Muster.
+import * as T from '../lib/three.module.js';import{BLUT_ST,blank}from'./figur.js';
+// tl Kachel (m), ns Strukturstärke, al Helligkeit des Gewebes, ro Rauheit, sh weicher Schimmer
+const STOFF={jersey:{tl:.2,ns:1.5,al:1,ro:.92,sh:.05},melange:{tl:.27,ns:1,al:.9,ro:.95,sh:.06},fleece:{tl:.2,ns:.9,al:.5,ro:.96,sh:.07},denim:{tl:.2,ns:1.5,al:1.1,ro:.86,sh:.02},leder:{tl:.3,ns:.8,al:.8,ro:.5,sh:0},satin:{tl:.26,ns:1,al:.7,ro:.56,sh:.08},popeline:{tl:.24,ns:1,al:.7,ro:.74,sh:.05},gi:{tl:.14,ns:.75,al:1,ro:.93,sh:.03},twill:{tl:.2,ns:.9,al:.8,ro:.8,sh:.03}};
+// h* Hals- bzw. Bund-Band: b Breite, r Rippen, c Anteil Zweitfarbe; e* dasselbe am Saum; n Steppnaht (Abstand zum Saum), s Streifen (halbe Breite, m), a Sonderteile
+const LOOK={tank:{hb:.011,eb:.011,sn:.4},bh:{hb:.012,eb:.028,er:.35},shirt:{hb:.019,hr:1,n:.019,sn:.5},langarm:{hb:.017,hr:1,eb:.032,er:1,sn:.5},hoodie:{hb:.02,hr:.6,eb:.058,er:1,sn:.6,a:1},
+ tjacke:{hb:.04,hr:.5,eb:.052,er:1,sn:.4,s:.011,a:2},leder:{hb:.028,n:.024,sn:1,a:3},weste:{hb:.02,n:.012,sn:1,a:3},gi:{hb:.042,n:.024,sn:.8,a:4},robe:{hb:.034,hc:1,eb:.042,ec:1,sn:.4},rock:{eb:.042,ec:1},
+ boxer:{hb:.046,hr:.8,hc:1,eb:.014,ec:1,sn:.3,s:.021},mma:{hb:.05,n:.016,sn:1,a:5},muay:{hb:.075,hr:1,hc:1,eb:.02,ec:1,sn:.3,s:.014},bball:{hb:.042,hr:.8,n:.016,sn:.3,s:.026},fshort:{hb:.034,er:.3,n:.01},leggings:{hb:.05,n:.012,sn:.6},
+ jogger:{hb:.045,hr:.9,eb:.056,er:1,sn:.6,a:6},cargo:{hb:.04,n:.016,sn:1,a:7},jeans:{hb:.036,n:.014,sn:1,a:8},gihose:{hb:.045,hr:.5,n:.022,sn:.7},kapuze:{hb:.0},guertel:{a:9}};
+export const stoffName=P=>P.stoff;
+export function stoffMat(P,tex,su){const F=STOFF[P.stoff],L=LOOK[P.look]||{},phys=F.sh>0,m=new(phys?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:P.c,roughness:F.ro,envMapIntensity:P.stoff=='satin'?.42:P.stoff=='leder'?.7:.34,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+ if(phys){m.sheen=F.sh*2;m.sheenRoughness=.8;m.sheenColor=new T.Color(P.c).lerp(new T.Color(1,1,1),.25)}
+ const M=P.mass||{},u={uSt:{value:tex},uF:{value:new T.Vector4(F.tl,F.ns,F.al,L.s||0)},uH:{value:new T.Vector4(L.hb||0,L.hr||0,L.hc||0,L.sn||0)},uE:{value:new T.Vector4(L.eb||0,L.er||0,L.ec||0,L.n||0)},uM:{value:new T.Vector4(M.PY||1,M.CR||.9,M.bund||1,M.brust||1.3)},uA:{value:L.a||0},uC2:{value:new T.Color(P.c2)},uDmg:su.uDmg,uDm2:su.uDm2,uZeit:su.uZeit,uTat:su.uTat,uTone:su.uTone,uSkin:{value:su.map||blank}};m.userData.u=u;
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
+  s.vertexShader='attribute vec2 aux,buv;varying vec2 vA,vBu,vCS;varying vec3 vB,vRn;varying float vArm;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvA=aux;vB=position;vBu=buv;vRn=normal;vArm=uv.y;vCS=vec2(cos(uv.x*6.28318),sin(uv.x*6.28318));').replace('#include <common>','#include <common>\n#ifndef USE_UV\n#endif');
+  s.fragmentShader=`uniform vec3 uC2,uTone;uniform vec4 uF,uH,uE,uM;uniform int uA;uniform float uZeit;uniform sampler2D uSt,uDmg,uDm2,uTat,uSkin;varying vec2 vA,vBu,vCS;varying vec3 vB,vRn;varying float vArm;vec3 gG;
+vec3 tonF(vec3 c,vec3 t){float l=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(l)*vec3(1.06,.98,.93),clamp(1.-t.g,0.,1.)*.75);return c*pow(t,vec3(2.2));}
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 pnB(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,sn),r2=cross(sn,sx);float de=dot(sx,r1)*fd;return normalize(abs(de)*sn-sign(de)*(dH.x*r1+dH.y*r2));}
+float bnd(float d,float w){float f=fwidth(d)+1e-5;return smoothstep(w+f,w-f,d);}
+float lin(float d,float w){float f=fwidth(d)+1e-5;return smoothstep(w+f,w-f*.3,abs(d))*min(1.,w*2.5/f);}
+float rip(float n){float f=length(fwidth(vCS))*n;return sin(atan(vCS.y,vCS.x)*n)*clamp(1.4-f*.7,0.,1.);}
+float strich(float d,float lang,float w){float f=fwidth(lang)*250.;return lin(d,w)*mix(smoothstep(.15,.3,abs(fract(lang*250.)-.5)),.6,clamp(f*1.5,0.,1.));}
+float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+`+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ float rM=1.,hh=0.,hw=0.;vec3 col=diffuseColor.rgb;vec3 rn=normalize(vRn),w3=pow(abs(rn),vec3(5.));w3/=w3.x+w3.y+w3.z;
+ vec3 sx=texture(uSt,vB.zy/uF.x).rgb,sy=texture(uSt,vB.xz/uF.x).rgb,sz=texture(uSt,vB.xy/uF.x).rgb;vec2 nx=sx.rg*2.-1.,ny=sy.rg*2.-1.,nz=sz.rg*2.-1.;
+ gG=-uF.y*(w3.x*vec3(0.,nx.y,nx.x)+w3.y*vec3(ny.x,0.,ny.y)+w3.z*vec3(nz.x,nz.y,0.));float hell=(sx.b*w3.x+sy.b*w3.y+sz.b*w3.z)*1.992;
+ float top=vA.x,end=vA.y,arm=step(.5,vArm),fest=step(.995,abs(vArm*2.-1.)),vo=step(0.,vB.z),naht=0.,faden=0.;vec2 cs=normalize(vCS+1e-6);
+ float hbd=uH.x>0.?bnd(top,uH.x):0.,ebd=uE.x>0.?bnd(end,uE.x):0.,un=1.-hbd;
+ // Streifen an der Seite (Ärmel außen, Hosenbein außen)
+ if(uF.w>0.){float r=uA==2?.055:.1,d=abs(cs.x)*r,au=step(0.,cs.y*sign(vB.x));float ok=uA==2?arm:1.;if(uA==2){d=abs(cs.x)*.05;au=step(0.,cs.y*sign(vB.x));}float st=(uA==2?bnd(abs(d-.016),.0055):bnd(d,uF.w))*au*ok*(1.-ebd)*un*fest;col=mix(col,uC2,st);naht=max(naht,(lin(d-uF.w,.0008))*au*ok*un*.6*fest);}
+ // Seitennähte
+ float sd=cs.x*(arm>.5?.055:.13);naht=max(naht,lin(sd,.0011)*uH.w*un*(1.-ebd)*fest);hh-=lin(sd,.0022)*uH.w*.0005*un*fest;
+ // Bündchen
+ col=mix(col,uC2,max(hbd*uH.z,ebd*uE.z));
+ float rh=uH.y>0.?rip(${P.ob?'124.':'230.'}):0.,re=uE.y>0.?rip(arm>.5?${P.ob?'54.':'66.'}:220.):0.;hh+=hbd*uH.y*rh*.00055+ebd*uE.y*re*.00055;col*=1.+(hbd*uH.y*rh+ebd*uE.y*re)*.09;
+ if(uH.x>0.){naht=max(naht,lin(top-uH.x,.0009)*.8);hh-=lin(top-uH.x,.0022)*.0009;}
+ if(uE.x>0.){naht=max(naht,lin(end-uE.x,.0009)*.8);hh-=lin(end-uE.x,.0022)*.0009;}
+ // Steppnaht am Saum (doppelt)
+ float lg=vB.x+vB.z+vB.y*.7;if(uE.w>0.){float d=end-uE.w,e=step(.03,top);faden=max(faden,max(strich(d,lg,.0007),strich(d-.005,lg,.0007))*e);hh-=lin(d-.0025,.004)*.0004*e;}
+ // Hoodie: Bauchtasche
+ if(uA==1&&arm<.5){vec2 p=vec2(abs(vB.x),vB.y-uM.x-.045);float d=max(box(p,vec2(.135,.085),.006),dot(p-vec2(.128,.0),normalize(vec2(1.,.75))));float k=vo;naht=max(naht,lin(d,.0011)*k);faden=max(faden,strich(d+.007,lg,.0007)*k);hh+=bnd(d,0.)*k*.0014;}
+ // Reißverschluss (Trainingsjacke, Leder)
+ if(uA==2||uA==3){float x=vo*(1.-arm),d=abs(vB.x),z=bnd(d,.0042)*x,tp=bnd(d,.013)*x;col=mix(col,col*.72,tp*(1.-z));float zz=step(.5,fract(vB.y*260.+step(0.,vB.x)*.5));zz=mix(zz,.5,clamp(fwidth(vB.y)*400.,0.,1.));col=mix(col,vec3(.5,.49,.47)*(.35+.9*zz),z);rM=mix(rM,uA==3?.7:.5,z);hh+=z*.0012+lin(d-.013,.002)*x*.0006;faden=max(faden,strich(d-.017,vB.y,.0006)*x*.7);}
+ if(uA==3){ // Leder: Schulterpasse, schräge Taschen mit Reißverschluss, Teilungsnaht
+  float r=1.-arm,y=vB.y-uM.w;float pa=lin(y-.035-.1*abs(vB.x)*vo,.0011)*r;naht=max(naht,pa);faden=max(faden,strich(y-.042-.1*abs(vB.x)*vo,vB.x,.0006)*r);hh+=smoothstep(-.001,.003,y-.035-.1*abs(vB.x)*vo)*r*.0012;
+  vec2 q=vec2(abs(vB.x)-.105,vB.y-uM.x-.075);q=vec2(q.x*.85+q.y*.53,q.y*.85-q.x*.53);float d=box(q,vec2(.0045,.062),.002);float tz=bnd(d,0.)*vo*r;col=mix(col,vec3(.5,.49,.47)*(.5+.7*step(.5,fract(q.y*260.))),tz);rM=mix(rM,.7,tz);faden=max(faden,strich(d-.006,q.y,.0006)*vo*r);hh-=lin(d,.003)*vo*r*.001;
+  hh+=(n3(vB*vec3(26.,15.,26.))-.5)*.0045+(n3(vB*vec3(70.,40.,70.))-.5)*.0012;col*=.9+.25*n3(vB*vec3(14.,9.,14.));rM*=.85+.35*n3(vB*30.);}
+ // Kampfsportjacke: Revers mit Längsnähten, Schulterverstärkung
+ if(uA==4){float k=hbd;faden=max(faden,(strich(top-.006,lg,.0006)+strich(top-.016,lg,.0006)+strich(top-.026,lg,.0006)+strich(top-.036,lg,.0006))*k);hh+=k*.0016;naht=max(naht,lin(vB.y-uM.w-.02,.0009)*(1.-arm)*un*.7);}
+ // MMA-Shorts: Einsatz in Zweitfarbe an der Seite, Klettlasche vorn
+ if(uA==5){float s=cs.y*sign(vB.x),d=.62+.22*sin(vB.y*9.)-s;float pn=smoothstep(.02,-.02,d)*un;col=mix(col,uC2,pn);naht=max(naht,lin(d*.1,.0009)*un);faden=max(faden,strich(d*.1-.004,vB.y,.0006)*un);float f=box(vec2(vB.x-.02,vB.y-uM.z+.03),vec2(.05,.022),.004);naht=max(naht,lin(f,.0009)*vo);faden=max(faden,strich(f+.005,lg,.0006)*vo);hh+=bnd(f,0.)*vo*.0012;}
+ // Jogginghose: Kordel, Taschen
+ if(uA==6||uA==7||uA==8){vec2 p=vec2(abs(vB.x),uM.z-vB.y);float hi=1.-vo,b0=uH.x;
+  // schräge Eingrifftaschen vorn (Jeans: runder Bogen)
+  float d=uA==8?length((p-vec2(.175,b0-.004))*vec2(1.,1.15))-.075:dot(p-vec2(.118,b0),normalize(vec2(1.,-.38)));float in_=vo*step(b0,p.y)*(uA==8?smoothstep(.115,.1,p.y):smoothstep(b0+.13,b0+.105,p.y))*step(p.x,.2);naht=max(naht,lin(d,.0013)*in_);faden=max(faden,(strich(d+(uA==8?-.006:.006),p.y+p.x,.0007)+(uA==8?strich(d-.011,p.y+p.x,.0007):0.))*in_);hh+=smoothstep(-.001,.002,uA==8?d:-d)*in_*.0012;
+  if(uA==6){float k=0.;for(int i=0;i<2;i++){float sg=float(i)*2.-1.,x=vB.x-sg*(.014+.02*max(0.,p.y-.02)+.003*sin(p.y*60.+sg));k=max(k,bnd(abs(x),.0024)*step(.02,p.y)*step(p.y,.13+.012*sg));}k*=vo;col=mix(col,uC2*.9+.05,k);hh+=k*.002;}
+  if(uA>6){ // Knopfleiste, Gesäßtaschen, Gürtelschlaufen
+   float fl=strich(vB.x-.028+.024*smoothstep(.09,.135,p.y),vB.y,.0007)*step(p.y,.135)*step(b0,p.y)*vo;faden=max(faden,fl);naht=max(naht,lin(vB.x-.004,.0012)*vo*step(b0,p.y)*step(vB.y,2.)*step(uM.y-.02,vB.y));
+   vec2 g=vec2(p.x-.082,p.y-.125);float gt=max(box(g,vec2(.058,.062),.006),dot(vec2(abs(g.x),g.y)-vec2(0.,.071),normalize(vec2(.3,1.))));naht=max(naht,lin(gt,.0011)*hi);faden=max(faden,(strich(gt+.004,lg,.0007)+strich(gt+.009,lg,.0007))*hi);hh+=bnd(gt,0.)*hi*.0013;
+   float pas=p.y-.052-.12*(.12-p.x)*1.;naht=max(naht,lin(pas,.0011)*hi*step(b0,p.y));faden=max(faden,(strich(pas-.004,p.x,.0007)+strich(pas-.009,p.x,.0007))*hi*step(b0,p.y));
+   float an=atan(vCS.y,vCS.x)/6.28318*7.+.5,ls=abs(fract(an)-.5)*.14;float sl=bnd(ls,.006)*bnd(abs(p.y-b0*.5),b0*.62);hh+=sl*.002;naht=max(naht,lin(ls-.006,.0009)*bnd(abs(p.y-b0*.5),b0*.62));
+   float kn=length(vec2(vB.x-.006,p.y-b0*.5))-.0085;col=mix(col,vec3(.42,.36,.27),bnd(kn,0.)*vo*step(7.5,float(uA)));rM=mix(rM,.45,bnd(kn,0.)*vo*step(7.5,float(uA)));hh+=bnd(kn,0.)*vo*.002;}
+  if(uA==7){ // Cargo: aufgesetzte Seitentaschen mit Klappe
+   float sg=cs.y*sign(vB.x);vec2 q=vec2(cs.x*.095,vB.y-uM.y+.2);float d2=box(q,vec2(.07,.08),.008),kl=box(q-vec2(0.,.062),vec2(.074,.026),.006),o2=step(0.,sg);naht=max(naht,max(lin(d2,.0012),lin(kl,.0012))*o2);faden=max(faden,(strich(d2+.005,lg,.0007)+strich(kl+.005,lg,.0007))*o2);hh+=(bnd(d2,0.)*.0018+bnd(kl,0.)*.0014)*o2;hh+=lin(q.x,.004)*bnd(d2,0.)*o2*-.0008;}
+  if(uA==8){ // Jeans: getragen, heller an Oberschenkel, Knie und Po, dunkler an den Nähten
+   float ab=exp(-pow((vB.y-uM.y+.14)/.16,2.))*max(0.,rn.z)*.8+exp(-pow((vB.y-uM.y+.02)/.09,2.))*max(0.,-rn.z)*.55;float ff=n3(vB*vec3(30.,9.,30.))*.6+n3(vB*vec3(90.,30.,90.))*.4;col=mix(col,col*1.3+.012,clamp(ab*(.15+.9*ff),0.,.7));col*=.9+.2*ff;col=mix(col,col*.72,exp(-end*130.)*.5+exp(-abs(sd)*160.)*.35);}
+ }
+ if(uA==9){faden=max(faden,strich(end-.006,lg,.0006)+strich(end-.013,lg,.0006)+strich(end-.0195,lg,.0006));}
+ col*=mix(1.,hell,uF.z);
+ col=mix(col,col*.42,naht*.75);${P.look=='jeans'?'col=mix(col,vec3(.5,.27,.085),clamp(faden,0.,1.)*.85);':'col=mix(col,col*(dot(col,vec3(.33))<.08?2.3:.62)+.004,clamp(faden,0.,1.)*.7);'}hh+=clamp(faden,0.,1.)*.0003;
+ ${BLUT_ST}
+ if(!gl_FrontFacing){col*=.5;rM*=1.3;}
+ // weiche Verschattung innen am Rand
+ diffuseColor.rgb=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*rM,.12,1.);')
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ {vec3 bx=dFdx(vB),by=dFdy(vB);normal=pnB(-vViewPosition,normal,vec2(dot(gG,bx)+dFdx(hh),dot(gG,by)+dFdy(hh)),faceDirection);}`)};
+ m.customProgramCacheKey=()=>'stoff_'+(P.ob?1:0)+(P.look=='jeans'?1:0);return m}

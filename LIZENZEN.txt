@@ -29,3 +29,7 @@ Waffen-Kampfstile (js/stil.js): Bewegungen selbst erzeugt (Schlüsselhaltungen +
   Geprüft und als Vorlage angesehen (nicht eingebaut): KayKit Character Animations 1.1 von Kay Lousberg (CC0 1.0, www.kaylousberg.com),
   Quaternius Universal Animation Library 1 Standard (CC0 1.0). Werkzeug zum Übertragen: werkzeug/waffen_anim.py.
   Faustwaffen (Schlagring, Kette) nutzen die vorhandenen CMU-Boxaufnahmen.
+
+Stoffe (a/stoff_*.jpg): Poly Haven (polyhaven.com), Lizenz CC0
+ jersey = cotton_jersey, melange = jogging_melange, fleece = knitted_fleece, denim = denim_fabric_03, leder = brown_leather,
+ satin = crepe_satin, popeline = stretch_poplin, gi = waffle_pique_cotton, twill = terlenka (umgerechnet: Struktur + Helligkeit in einem Bild)

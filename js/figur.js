@@ -1,6 +1,6 @@
 // Figuren: laedt Koerper, Haut, Haare und Kleidung und bewegt das Skelett
 import * as T from '../lib/three.module.js';
-import{Feder,federMat,kugeln,haarFedern,stoffFedern}from'./feder.js';import{frisurTex}from'./frisur.js';
+import{Feder,federMat,kugeln,haarFedern,stoffFedern}from'./feder.js';import{frisurTex}from'./frisur.js';import{stoffMat}from'./stoffe.js';
 const tl=new T.TextureLoader();
 export const tex=(u,srgb=true,rep=false)=>new Promise((ok,no)=>tl.load(u,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;ok(t)},undefined,()=>no(Error(u))));
 // Datei mit Beschreibung und Messdaten (Base64)
@@ -53,6 +53,15 @@ const FAL={leggings:.1,fshort:.1,bh:.15,bikini:.1,slip:.1,tanga:.1,bband:0,bhban
 const RO=[.72,.92,.97,.96,.98,.97,.98,.76,.82,.98,.76,.94,.22,.3,.97];
 // Stoff-Glanz (Sheen): weicher Schimmer an den Kanten wie bei echten Fasern; Leder, Schuhe, Handschuhe ohne
 const SHEEN=[.08,.025,.035,.025,.035,.025,.04,0,0,.025,0,.025,0,0,.035];
+// Blut, Schmutz und Risse im Stoff (auch in stoffe.js)
+export const BLUT_ST=` {const float e=.006;vec4 d0=texture(uDmg,vBu),d1=texture(uDmg,vBu+vec2(e,0.)),d2=texture(uDmg,vBu-vec2(e,0.)),d3=texture(uDmg,vBu+vec2(0.,e)),d4=texture(uDmg,vBu-vec2(0.,e));vec4 dx=max(max(d1,d2),max(d3,d4));
+  float gn=n3(vB*420.),tn=n3(vB*140.)*.7+n3(vB*400.)*.3;
+  float ba=(d0.a*2.+d1.a+d2.a+d3.a+d4.a)/6.,zt=max(texture(uDm2,vBu).r,max(texture(uDm2,vBu+vec2(e,0.)).r,texture(uDm2,vBu-vec2(e,0.)).r)),soak=smoothstep(.05,.42,ba*(.7+.6*gn)),dry=(1.-exp(-max(uZeit-zt*1000.-3.,0.)/40.))*step(.0015,zt),rd=soak*(1.-smoothstep(.5,.95,soak));
+  col=mix(col,mix(col*vec3(.24,.018,.014)+vec3(.05,.002,.0015),col*vec3(.17,.045,.03)+vec3(.03,.006,.004),dry)*(1.-.3*rd),soak*.97);
+  float dr=smoothstep(.04,.45,max(d0.g,.6*dx.g)*(.6+.7*gn));col=mix(col,col*.12+vec3(.045,.034,.024),dr*.92);rM*=mix(1.,mix(.42,.95,dry),soak*(1.-dr))*mix(1.,1.35,dr);
+  float tr=(max(d0.b,.85*dx.b)*1.2+pow(d0.r,3.)*.35)*(.5+tn),hole=smoothstep(.6,.64,tr),fray=smoothstep(.45,.6,tr)-hole;
+  col=mix(col,col*1.3+.06,fray*.7);hh+=fray*.5*sin(vB.x*3000.+vB.y*2000.);
+  if(hole>.5){if(!gl_FrontFacing)discard;vec3 sk=tonF(texture(uSkin,vBu).rgb,uTone)*(1.-texture(uTat,vBu).rgb*.9);sk=mix(sk,sk*vec3(.55,.06,.05),smoothstep(.1,.5,d0.a));sk=mix(sk,vec3(.07,.003,.003),smoothstep(.55,.85,d0.b));col=sk;rM=.55;hh=0.;}}`;
 export function kleidMat(key,c,c2,fab,fal,su){
  const k=KM[key],sh=SHEEN[k],m=new(sh?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:c,normalMap:fal,normalScale:new T.Vector2(.55,.55),roughnessMap:fab,roughness:RO[k],envMapIntensity:k==12?.8:.32,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});if(sh){m.sheen=sh;m.sheenRoughness=.95;m.sheenColor=new T.Color(c).lerp(new T.Color(1,1,1),.1)}m.defines={USE_UV:''};if(k==12)m.metalness=.85;
  const u={uC2:{value:new T.Color(c2)},uK:{value:k},uFa:{value:FAL[key]??1},uKn:{value:[0,1,2,3,4].includes(k)&&key!='gijacke'?.44:.29},uDmg:su?su.uDmg:{value:blank},uDm2:su?su.uDm2:{value:blank},uZeit:su?su.uZeit:{value:0},uTat:su?su.uTat:{value:blank},uTone:su?su.uTone:{value:new T.Vector3(1,1,1)},uSkin:{value:su?su.map:blank}};m.userData.u=u;
@@ -76,21 +85,14 @@ float rib(float x,float k){float f=fwidth(x*k)+1e-3;return sin(x*k)*clamp(1.-f*.
  else if(uK==6){float cf=bnd(end,.065);float pk=step(abs(vB.x),.13)*step(.075,end)*step(end,.24)*front;col*=mix(1.,.9,cf);hh=cf*rib(vU.x,800.)*.6+lin(end-.24,.002)*pk*.6+pk*.15;col*=1.-pk*.04;}
  else if(uK==7){float z=lin(fract(vU.x)-.25,.0035)*step(abs(vB.x),.08);col=mix(col,vec3(.55,.53,.5),z);rM=mix(1.,.6,z);float cr=sin(vU.y*140.+sin(vU.x*40.)*2.)*.5+.5;hh=cr*.15+lin(end-.04,.0012)*.5+z*.6;}
  else if(uK==8){float so=smoothstep(.034,.03,vB.y);col=mix(col,uC2,so);rM=mix(1.,1.4,so);hh=lin(vB.y-.034,.0015)*.8+so*rib(vB.x+vB.z,1500.)*.2;}
- else if(uK==9){float w=fract(vU.y*36.+vU.x*1.6);hh=smoothstep(0.,.15,w)*smoothstep(1.,.85,w);col*=.84+.16*hh;}
+ else if(uK==9){float w=fract(vU.y*36.+vU.x*1.6),wf=clamp(1.3-fwidth(vU.y*36.+vU.x*1.6)*4.,0.,1.);hh=smoothstep(0.,.15,w)*smoothstep(1.,.85,w);col*=mix(.95,.84+.16*hh,wf);hh*=wf*.6;}
  else if(uK==10){float sp=bnd(end,.04);col=mix(col,uC2,sp);hh=sp*.4+lin(end-.04,.002)*.5;}
  else if(uK==11){hh=lin(fract(vU.x*4.)-.5,.03)*.5;col*=.95+.05*hh;}
  else if(uK==14){float cf=bnd(end,.07),wb=bnd(top,.05),st=smoothstep(.965,.975,out_);col=mix(col,uC2,st);col*=mix(1.,.93,max(cf,wb));hh=max(cf,wb)*rib(vU.x,700.)*.5;float zp=(1.-smoothstep(.0035,.0055,abs(vB.x)))*step(0.,vB.z);col=mix(col,vec3(.6,.58,.55)*(.75+.25*step(.5,fract(vB.y*420.))),zp);rM=mix(rM,.45,zp);hh+=zp*.4;}
  // Reißverschluss (aux -1) und Kordel (aux -2) an Krägen und Kanten
  if(vA.x<-.5){if(vA.x<-1.5){col=uC2*.95;rM=1.1;hh=sin(vB.y*900.+vB.x*700.)*.3;}else{float tz=step(.5,fract((vB.y+vB.x*.3)*420.));col=mix(col*.85,vec3(.62,.6,.56),.75*tz+.15);rM=.45;hh=tz*.5;}}
  // Blut zieht ein, Schmutz, Risse (zeigen die Haut darunter)
- {const float e=.006;vec4 d0=texture(uDmg,vBu),d1=texture(uDmg,vBu+vec2(e,0.)),d2=texture(uDmg,vBu-vec2(e,0.)),d3=texture(uDmg,vBu+vec2(0.,e)),d4=texture(uDmg,vBu-vec2(0.,e));vec4 dx=max(max(d1,d2),max(d3,d4));
-  float gn=n3(vB*420.),tn=n3(vB*140.)*.7+n3(vB*400.)*.3;
-  float ba=(d0.a*2.+d1.a+d2.a+d3.a+d4.a)/6.,zt=max(texture(uDm2,vBu).r,max(texture(uDm2,vBu+vec2(e,0.)).r,texture(uDm2,vBu-vec2(e,0.)).r)),soak=smoothstep(.05,.42,ba*(.7+.6*gn)),dry=(1.-exp(-max(uZeit-zt*1000.-3.,0.)/40.))*step(.0015,zt),rd=soak*(1.-smoothstep(.5,.95,soak));
-  col=mix(col,mix(col*vec3(.24,.018,.014)+vec3(.05,.002,.0015),col*vec3(.17,.045,.03)+vec3(.03,.006,.004),dry)*(1.-.3*rd),soak*.97);
-  float dr=smoothstep(.04,.45,max(d0.g,.6*dx.g)*(.6+.7*gn));col=mix(col,col*.12+vec3(.045,.034,.024),dr*.92);rM*=mix(1.,mix(.42,.95,dry),soak*(1.-dr))*mix(1.,1.35,dr);
-  float tr=(max(d0.b,.85*dx.b)*1.2+pow(d0.r,3.)*.35)*(.5+tn),hole=smoothstep(.6,.64,tr),fray=smoothstep(.45,.6,tr)-hole;
-  col=mix(col,col*1.3+.06,fray*.7);hh+=fray*.5*sin(vB.x*3000.+vB.y*2000.);
-  if(hole>.5){if(!gl_FrontFacing)discard;vec3 sk=tonF(texture(uSkin,vBu).rgb,uTone)*(1.-texture(uTat,vBu).rgb*.9);sk=mix(sk,sk*vec3(.55,.06,.05),smoothstep(.1,.5,d0.a));sk=mix(sk,vec3(.07,.003,.003),smoothstep(.55,.85,d0.b));col=sk;rM=.55;hh=0.;}}
+${BLUT_ST}
  if(uK!=7&&uK!=8&&uK!=10&&uK!=12){float weave=rib(vU.x,1100.)*rib(vU.y,950.);col*=1.+weave*.035;hh+=weave*.035;}\n if(!gl_FrontFacing){col*=.55;rM*=1.8;}diffuseColor.rgb=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*rM,uK==12?.12:((uK==7||uK==8||uK==10)?.64:(uK==0?.66:.83)),1.);')
    .replace('#include <normal_fragment_maps>','vec3 nG=normal;\n#include <normal_fragment_maps>\n normal=normalize(mix(nG,normal,clamp(FA,0.,1.)));normal=pnA(-vViewPosition,normal,vec2(dFdx(hh),dFdy(hh))*.9,faceDirection);if(!gl_FrontFacing)normal=normalize(normal+vec3(0.,0.,1.2));')};
  return m}
@@ -123,7 +125,7 @@ export class Figur{
   swell(mesh('lash',new T.MeshStandardMaterial({map:lash,color:0x0a0706,transparent:true,depthWrite:false,roughness:.8,side:T.DoubleSide}),false).material,f.skin.userData.u);
   if(hair){const hm=mesh('hair',new T.MeshStandardMaterial({map:hair,bumpMap:hair,bumpScale:3,color:o.hairc,alphaTest:.6,opacity:1.25,vertexColors:o.hairTex=='proc',roughness:.72,envMapIntensity:.5,side:T.DoubleSide})),h2=new T.SkinnedMesh(hm.geometry,new T.MeshStandardMaterial({map:hair,color:o.hairc,transparent:true,depthWrite:false,roughness:.8,envMapIntensity:.3,side:T.DoubleSide}));swell(hm.material,f.skin.userData.u);swell(h2.material,f.skin.userData.u);f.h2=h2;h2.frustumCulled=false;h2.bind(f.skel,new T.Matrix4());h2.renderOrder=2;f.root.add(h2)}
   // Kleidung
-  for(const key in parts){const P=parts[key];if(!P.kind)continue;const mt=kleidMat(P.kind,P.c,P.c2||P.c,fab,fal,{...f.skin.userData.u,map:d});mesh(key,mt);if(!f.cloth)f.cloth=mt}
+  for(const key in parts){const P=parts[key];if(!P.kind)continue;const su={...f.skin.userData.u,map:d},mt=P.stoff?stoffMat(P,await ctex(`a/stoff_${P.stoff}.jpg`,false,true),su):kleidMat(P.kind,P.c,P.c2||P.c,fab,fal,su);mesh(key,mt);if(!f.cloth)f.cloth=mt}
   for(const k of['eyes','brows','lash'])if(f.m[k])f.m[k].castShadow=false;// winzig, im Kopf: kein Schatten-Durchgang nötig
   // Federn: lange Haare und lockerer Stoff schwingen nach
   if(parts.body.jw&&f.ix.head!==undefined&&!o.alt){const S=(c.jig||[]).map(s=>({...s})),nj=S.length,fe={};
