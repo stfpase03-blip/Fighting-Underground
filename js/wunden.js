@@ -16,8 +16,6 @@ float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){return .5*n3(p)+.3*n3(p*2.13)+.2*n3(p*4.37);}
 vec3 h33(vec3 p){return vec3(h3(p),h3(p+31.7),h3(p+67.3));}
-// kleine runde Tropfen, unregelmäßig verteilt; längs uD gestreckt
-float tropf(vec3 q,float z,float wo){vec3 p=(q-uD*dot(q,uD)*.5)/z+uE,i=floor(p);float m=0.;for(int k=0;k<8;k++){vec3 g=i+vec3(k&1,(k>>1)&1,k>>2)-step(fract(p),vec3(.5))*1.;vec3 r=h33(g);if(h3(g+9.1)>wo)continue;float s=.1+.3*r.x*r.x;m=max(m,smoothstep(s,s*.7,length(p-g-.25-.5*r)));}return m;}
 void main(){ if(uRa>.5&&texelFetch(uMa,ivec2(gl_FragCoord.xy),0).r>.5)discard; // versetzte Durchgänge füllen nur den Rand außerhalb der Hautbilder (sonst werden feine Tropfen dick)
  vec3 q=vP-uC,n=normalize(vN);float fa=dot(n,uN);vec4 a=vec4(0.),b=vec4(0.);
  if(uK==0){ // Bluterguss: Kapsel (Faust rund, Stock länglich), ausgefranst; uX.x Doppelstreifen, uX.y Blauviolett, uX.z Rötung
@@ -27,17 +25,15 @@ void main(){ if(uRa>.5&&texelFetch(uMa,ivec2(gl_FragCoord.xy),0).r>.5)discard; /
   b.b=f*uX.y*pow(p,1.4)*(.1+1.15*smoothstep(.2,.8,fb(vP*70.-uE)));}
  else if(uK==1){ // offene Wunde: uX.x 1 = gerissen (Faust, Stock), 0 = sauber geschnitten
   float t0=dot(q,uD)/uL,t=clamp(t0,-1.,1.);vec3 e=q-uD*t*uL;e-=uN*dot(e,uN);vec3 s=cross(uN,uD);
-  float la=dot(q,s)+(n3(vec3(t*3.+uE,uE,1.))-.5)*uL*.45*uX.x+(n3(vec3(t*11.+uE,uE,5.))-.5)*uR*1.3*uX.x,ov=max(abs(t0)-1.,0.)*uL;
-  float w=uR*(1.-pow(abs(t),mix(1.6,2.4,uX.x)))*(1.-uX.x*.45+uX.x*.9*fb(vP*380.+uE))+.0002,d=length(vec2(la,ov))/w,m=length(vec2(la,ov));
+  float la=dot(q,s)+(n3(vec3(t*3.+uE,uE,1.))-.5)*uL*.16*uX.x+(n3(vec3(t*11.+uE,uE,5.))-.5)*uR*.4*uX.x,ov=max(abs(t0)-1.,0.)*uL;
+  float w=uR*(1.-pow(abs(t),mix(1.6,2.4,uX.x)))*(1.-uX.x*.18+uX.x*.36*fb(vP*260.+uE))+.0002,d=length(vec2(la,ov))/w,m=length(vec2(la,ov));
   float ok=step(.15,fa)*step(abs(dot(q,uN)),.02);
-  a.b=ok*max(1.-smoothstep(.75,1.25,d),.5*exp(-m/.0032));a.r=ok*.55*exp(-m/.006);
+  a.b=ok*max(1.-smoothstep(.55,1.55,d),.42*exp(-m/.0036));a.r=ok*.55*exp(-m/.006);
   a.a=ok*uS*max(.5*smoothstep(1.5,1.,d),.4*smoothstep(.62,.8,fb(vP*230.+uE)+.35*exp(-m/.004))*smoothstep(.009,.003,m));}
  else if(uK==2){ // Blutspur: viele kurze Stücke auf einmal; Breite atmet, Rand glatt, innen mal dünner
   float m=0.;for(int i=0;i<uM;i++){vec3 A=uA[i].xyz,D=uB[i].xyz-A,r=vP-A;float h=clamp(dot(r,D)/max(dot(D,D),1e-9),0.,1.),w=mix(uA[i].w,uB[i].w,h);m=max(m,1.-length(r-D*h)/w);}
-  float br=m-.34*n3(vP*330.)-.12*n3(vP*900.);float so=uX.x; // so = Fleck im Stoff: weiche Kante
-  a.a=mix(smoothstep(-.02,.1,br)*(.22+.72*smoothstep(.0,.5,br)*smoothstep(.12,.7,n3(vP*105.)*.7+n3(vP*41.+7.)*.45)),smoothstep(0.,.75,m+.35*(fb(vP*80.)-.5))*.85,so)*uS;}
- else if(uK==3){ // Spritzer: viele kleine Tropfen, außen weniger
-  float d=length(q)/uR,wo=uS*exp(-d*d*2.2);if(d<1.7)a.a=smoothstep(-.15,.25,fa)*max(tropf(q,.0062,wo*.22),max(tropf(q,.0034,wo*.45),tropf(q,.012,wo*.07)))*.8;}
+  float br=m-.22*n3(vP*210.)-.08*n3(vP*900.);float so=uX.x; // so = Fleck im Stoff: weiche Kante
+  a.a=mix(smoothstep(-.1,.24,br)*(.17+.62*smoothstep(.1,.75,br)*smoothstep(.2,.78,n3(vP*105.)*.6+n3(vP*41.+7.)*.55)),smoothstep(0.,.9,m+.45*(fb(vP*80.)-.5))*.72,so)*uS;}
  else if(uK==4){ // Schmutz vom Boden, nur auf der Seite, die unten liegt
   float d=length(q)/uR;a.g=uS*smoothstep(1.,.35,d+.4*fb(vP*55.+uE))*smoothstep(-.3,.35,fa)*(.6+.5*fb(vP*300.+uE));}
  else if(uK==5){ // Schürfung: feine Kratzer in Schlagrichtung, dazwischen Blutpunkte
@@ -45,7 +41,7 @@ void main(){ if(uRa>.5&&texelFetch(uMa,ivec2(gl_FragCoord.xy),0).r>.5)discard; /
   float s=n3(vec3(w*900.+uE,u*55.,uE))*.6+n3(vec3(w*2100.,u*90.,uE))*.4;b.g=k*uS*(.25+.85*smoothstep(.35,.7,s));a.a=k*uS*.6*smoothstep(.68,.8,n3(vP*620.+uE)*.75+s*.3);a.r=k*uS*.35;}
  else if(uK==6){ // verwischtes Blut
   float u=dot(q,uD),w=dot(q,cross(uN,uD)),d=length(vec2(u/uL,w/uR))+(fb(vP*70.+uE)-.5)*.7,k=smoothstep(1.,.5,d)*step(-.1,fa);
-  a.a=k*uS*(.12+.42*smoothstep(.35,.75,n3(vec3(w*620.+uE,u*38.,uE))));}
+  a.a=k*uS*(.04+.34*smoothstep(.32,.78,fb(vP*85.+uE)*.75+n3(vec3(w*240.+uE,u*30.,uE))*.25));}
  if(a.a>.015)b.r=uZ;o0=a;o1=b;}`;
 
 // Boden: Tropfen, längliche Spritzer und Lachen. Eine Bildtafel mit 4 Formen; Blut wird mit der Zeit dunkler und matter
@@ -84,7 +80,7 @@ const ZIEL={jab:['nase',3,'auge',3,'lippe',2,'braue',2,'stirn',1],cross:['nase',
 // Körper-Ziele: [quer, hoch, Streuung] ab Bauchmitte
 const KZIEL={bolo:[.09,.05,.025],low:[0,-.02,.05],kick:[.05,-.01,.06],push:[0,.05,.05],side:[.03,.09,.06]};
 // Knochen dicht unter der Haut: platzt leicht auf
-const PLATZ={braue:1.6,jochbein:1.3,stirn:1.15,lippe:1.25,schlaefe:.8,nase:1,kinn:.9,kiefer:.55,ohr:.7,auge:.45};
+const PLATZ={braue:1.6,jochbein:1.3,stirn:1.15,lippe:1.25,schlaefe:.8,nase:.4,kinn:.9,kiefer:.55,ohr:.7,auge:.45};
 
 export class Wunden{
  constructor(R,fig){this.R=R;this.f=fig;const body=fig.m.body,G=body.geometry;
@@ -171,8 +167,7 @@ export class Wunden{
   else{this.fleck(c,n,R*(blocked?.8:clamp(.8+now/45,.8,1.4)),s,{blau:zone=='head'&&this.stelle(c)=='auge'?1.1:.85});if(zone!='head'||now>14)for(let q=0;q<2;q++){const e=V().copy(c).add(v1.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(R*.9));this.paint(0,{c:e,n,r:R*rnd(.35,.6),s:s*.8,x:V(0,s*.3,1)})}} // Abdrücke der Knöchel
   // Schürfung: Tritt (Sohle, Schienbein), Waffe oder viele Treffer
   if(!blocked&&(w.ft&&dm>5&&Math.random()<.75||w.stumpf&&Math.random()<.6||now>22&&Math.random()<.45)){const g=zone=='head'?.013:.03;this.paint(5,{c,n,d:tg,r:g*rnd(.7,1),l:g*rnd(1.1,1.7),s:clamp(.35+now/60)})}
-  // Stoff reißt bei schweren Treffern
-  if(zone!='head'&&!this.nackt[i]&&now>26&&dm>8&&this.rips<6&&Math.random()<.35){this.rips++;this.paint(1,{c,n,d:tg,r:rnd(.002,.0035),l:rnd(.012,.025),s:.15,x:V(1,0,0)})}
+  /* Fäuste reißen keine Löcher in den Stoff (sah aufgeklebt aus) */
   // war dort schon Blut: verwischen
   if(!blocked&&zone=='head'&&this.cuts.some(k=>k.c.distanceTo(c)<.045))this.paint(6,{c:V().copy(c).addScaledVector(tg,.012),n,d:tg,r:.016,l:.03,s:.8});
   if(zone!='head')return w.stumpf&&!blocked&&now>24&&this.nackt[i]&&this.platz(c,n,tg,dm,now,zone,1.2)?1:0;
@@ -180,7 +175,7 @@ export class Wunden{
   // getroffenes Auge schwillt langsam zu
   if(st=='auge'||st=='braue'||st=='jochbein'){const e=c.x>0?0:1;this.az[e]=Math.min(.86,this.az[e]+dm*(st=='auge'?.017:.0075)*(w.stumpf?1.3:1))}
   const cut=this.cuts.find(k=>k!==this.nb&&k.c.distanceTo(c)<.022);
-  if(cut){cut.rate=Math.min(.045,cut.rate+dm*.0006);blood=1;if(!cut.auf&&dm>8){cut.auf=1;this.paint(1,{c:cut.c,n:cut.n,d:V().copy(cut.d).applyAxisAngle(cut.n,rnd(.6,1.2)),r:rnd(.0012,.002),l:cut.l*.6,s:1,x:V(1,0,0)})}}
+  if(cut){cut.rate=Math.min(.045,cut.rate+dm*.0006);blood=1;}
   else if(this.platz(c,n,tg,dm,now,zone,(PLATZ[st]||1)*(w.stumpf?1.7:w.ring?1.5:w.ft?1.15:1),st))blood=2;
   // Nase: blutet aus den Nasenlöchern
   if((st=='nase'||c.distanceTo(this.nose)<.028)&&dm>4.5&&(this.nb||Math.random()<.4+dm*.03)){this.nase(dm);blood=Math.max(blood,1)}
@@ -215,11 +210,11 @@ export class Wunden{
   // Unterkante (Kinn, Nase, Ellbogen): Tropfen sammelt sich und fällt
   if(gn>.8||h.weg&&gn>.55){h.fall=(h.fall||0)+dt;if(h.fall>.35){if(drop)drop(this.welt(h.i));if(h.q&&(h.q.tr=(h.q.tr||0)+1)>1&&h.q.zone=='head'&&!h.q.brust)this.brust(h);return false}return true}
   h.acc+=dt*h.v*(h.stoff?.35:1)*clamp(st*1.3,.05,1);const sl=h.stoff?.006:.0032;if(h.acc<sl)return true;h.acc=0;gt.normalize();
-  const s=v3.crossVectors(h.n,gt),a=Math.sin(h.t*1.3+h.se)*.22+Math.sin(h.p.y*110+h.se*3)*.24+rnd(-.3,.3);const np=V().copy(h.p).addScaledVector(gt,sl).addScaledVector(s,sl*a),e=this.auf(np,h.n);if(!e||e.p.distanceTo(h.p)>sl*2.6||e.p.distanceTo(h.p)<sl*.15){h.weg=1;h.len-=.01;return h.len>0}
-  const zu=clamp(h.len/.025,.45,1),wb=h.w0*zu*(1+.45*Math.sin(h.p.y*260+h.se)*Math.sin(h.p.y*97+h.se*2))*rnd(.8,1.15)*(h.stoff?rnd(3.2,4.6):1);this.seg.push({a:h.p,b:e.p,wa:h.w,wb,so:h.stoff});h.len-=sl*(h.stoff?1.6:1);h.p=e.p;h.n=e.n;h.i=e.i;h.w=wb;h.stoff=this.nackt[e.i]?0:1;
+  const s=v3.crossVectors(h.n,gt),a=Math.sin(h.t*.9+h.se)*.12+Math.sin(h.p.y*75+h.se*3)*.18+rnd(-.14,.14);const np=V().copy(h.p).addScaledVector(gt,sl).addScaledVector(s,sl*a),e=this.auf(np,h.n);if(!e||e.p.distanceTo(h.p)>sl*2.6||e.p.distanceTo(h.p)<sl*.15){h.weg=1;h.len-=.01;return h.len>0}
+  const zu=clamp(h.len/.025,.45,1),wb=h.w0*zu*(1+.22*Math.sin(h.p.y*120+h.se)*Math.sin(h.p.y*47+h.se*2))*rnd(.92,1.08)*(h.stoff?rnd(2.2,3.2):1);this.seg.push({a:h.p,b:e.p,wa:h.w,wb,so:h.stoff});h.len-=sl*(h.stoff?1.6:1);h.p=e.p;h.n=e.n;h.i=e.i;h.w=wb;h.stoff=this.nackt[e.i]?0:1;
   if(h.len<=0){if(!h.stoff)this.seg.push({a:e.p,b:e.p,wa:h.w0*1.45,wb:h.w0*1.45});return false}return true}
  // Tropfen vom Kinn landen auf der Brust
- brust(h){h.q.brust=1;const x=h.p.x;let b=-1,by=1e9;for(const i of this.Z.torso){const X=this.P[i*3],Y=this.P[i*3+1],e=Math.abs(X-x*1.5)+Math.abs(Y-(this.nose.y-.24))*.6;if(this.Na[i*3+2]>.55&&e<by){by=e;b=i}}if(b<0)return;const c=this.bp(b),n=this.N(b);this.paint(3,{c,n,d:V(0,1,0),r:.035,s:.7});this.quelle(c,n,V(1,0,0),.008,h.q.rate*.55,{zone:'torso'})}
+ brust(h){h.q.brust=1;const x=h.p.x;let b=-1,by=1e9;for(const i of this.Z.torso){const X=this.P[i*3],Y=this.P[i*3+1],e=Math.abs(X-x*1.5)+Math.abs(Y-(this.nose.y-.24))*.6;if(this.Na[i*3+2]>.55&&e<by){by=e;b=i}}if(b<0)return;const c=this.bp(b),n=this.N(b);this.quelle(c,n,V(1,0,0),.008,h.q.rate*.55,{zone:'torso'})}
  tick(dt,drop){this.z+=dt;const u=this.u;u.uZeit.value=this.z;this.malQ(3);this.dirt(dt);
   // Schwellungen wachsen weich, Bluterguss reift
   for(const s of this.sw)if(s.ziel&&s.w<s.ziel)s.w=Math.min(s.ziel,s.w+(s.ziel*.12+.0006)*dt*3);
@@ -227,8 +222,8 @@ export class Wunden{
   if(this.reif.length&&this.pq.length<6){const i=this.reif.findIndex(r=>r.t<this.z);if(i>=0)this.paint(0,this.reif.splice(i,1)[0].a)}
   for(const k of this.cuts){k.rate*=Math.exp(-dt/24);if(k.rate<.0035)continue;k.v+=k.rate*dt*1.5;const th=k.zone=='head'?.02:.024;if(k.v<th)continue;k.v-=th;
    // vorhandene Spur speist weiter oder eine neue beginnt
-   const L=this.kopf.filter(h=>h.q===k);if(L.length&&(Math.random()<.6||L.length>2)){const h=L[Math.random()*L.length|0];h.len=Math.min(.22,h.len+.025);h.w0=Math.min(.003,h.w0*1.06);continue}
-   if(this.kopf.length>13)continue;const p=k.ab?k.ab[Math.random()*k.ab.length|0]:V().copy(k.c).addScaledVector(k.d,rnd(-.75,.75)*k.l);this.lauf(p,k.ab?null:k.n,rnd(.03,.075)*(1+k.rate*22),rnd(.0011,.0021)*(1+k.rate*9),k)}
+   const L=this.kopf.filter(h=>h.q===k);if(L.length&&(Math.random()<.85||L.length>1)){const h=L[Math.random()*L.length|0];h.len=Math.min(.22,h.len+.025);h.w0=Math.min(.0042,h.w0*1.1);continue}
+   if(this.kopf.length>7)continue;const p=k.ab?k.ab[Math.random()*k.ab.length|0]:V().copy(k.c).addScaledVector(k.d,rnd(-.3,.3)*k.l);this.lauf(p,k.ab?null:k.n,rnd(.03,.075)*(1+k.rate*22),rnd(.0014,.0022)*(1+k.rate*9),k)}
   this.kopf=this.kopf.filter(h=>this.schritt(h,dt,drop));
   // Spuren gebündelt malen
   this.sT=(this.sT||0)-dt;if(this.seg.length&&(this.sT<0||this.seg.length>=NS)){this.sT=.14;const so=this.seg[0].so||0,a=[],r=[];for(const s of this.seg)(a.length<NS&&(s.so||0)==so&&s.a.distanceTo(this.seg[0].a)<.12?a:r).push(s);this.seg=r;const z=this.z;this.pq.push([2,{s:a,so,z,e:0}])}}
