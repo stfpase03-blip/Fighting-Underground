@@ -584,3 +584,34 @@ html body #ed .tgr{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:
 html body #ed .tgr{contain:inline-size;max-width:100%}html body #ed .tl button[aria-pressed=true] small{color:rgba(255,255,255,.85)}
 html body .kauf{font:700 14px/1 Inter,system-ui,sans-serif;padding:10px 14px;border-radius:999px;border:0;background:var(--or);color:#fff;margin-left:8px}html body .kauf:disabled{background:#9aa0aa}
 html body .mfoot #upb{font-weight:700}
+
+/* Kämpfer-Wahl im Querformat am Handy: alles ohne Scrollen sichtbar (auch „Zurück“) */
+@media (max-height:520px){
+ html body #kw .kwi{gap:6px;width:min(680px,100%)}
+ html body #kw h2{font-size:28px}
+ html body #kw .kwm{display:none}
+ html body #kw .kk{grid-template-columns:auto 1fr;column-gap:12px;justify-items:start;align-content:center;padding:6px 16px;border-radius:18px;text-align:left}
+ html body #kw .kk svg{grid-row:1/4;width:44px;align-self:center}
+ html body #kw .kk b{font-size:24px}
+ html body #kw .kwa{display:flex;align-items:center;justify-content:center;gap:8px}
+ html body #kw .kwa small{min-width:52px;text-align:right}
+ html body #kw .kwa div{flex-wrap:nowrap}
+ html body #kw .kwa button{min-height:36px;padding:2px 12px 0;font-size:17px}
+ html body #kw .kwstatus:empty{display:none}
+ html body #kw .kwx{min-height:36px}
+}
+
+/* Knöpfe in langen Fenstern bleiben unten sichtbar (Turnier, Hilfe) */
+html body .pin>.pk{position:sticky;bottom:-8px;padding:8px 0;background:var(--gl2);z-index:1}
+html body #help>.row:last-child{position:sticky;bottom:0;padding:8px 0;background:#ecf0f6;box-shadow:0 0 0 14px #ecf0f6;width:100%;justify-content:center;flex:none}
+/* Editor: die Knöpfe links unten brechen um, statt „Zufall“ zu verdecken */
+@media (min-aspect-ratio:1/1){html body #edz{max-width:calc(100vw - min(46vw,470px) - 24px);flex-wrap:wrap}}
+/* Kampf-Anzeige: dunkler Verlauf oben, damit Zeit und Namen vor hellen Wänden lesbar bleiben */
+#hud::before{content:'';position:fixed;left:0;right:0;top:0;height:92px;background:linear-gradient(#000000b0,#0000);pointer-events:none;z-index:-1}
+@media (max-height:520px){
+ html body #mzw{justify-content:flex-start;gap:6px;padding-top:8px}
+ html body #mzw h2{font-size:28px;margin:0}
+ html body #mzw p{margin:0;font-size:14px}
+ html body #mzl{gap:6px}
+ html body #mzl button{min-height:36px;padding:2px 12px 0;font-size:16px}
+}
