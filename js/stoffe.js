@@ -9,15 +9,22 @@ const LOOK={tank:{hb:.011,eb:.011,sn:.4},bh:{hb:.012,eb:.028,er:.35},shirt:{hb:.
  boxer:{hb:.046,hr:.8,hc:1,eb:.014,ec:1,sn:.3,s:.012},mma:{hb:.05,n:.016,sn:1,a:5},muay:{hb:.075,hr:1,hc:1,eb:.02,ec:1,sn:.3,s:.014},bball:{hb:.042,hr:.8,n:.016,sn:.3,s:.017,a:11},fshort:{hb:.034,er:.3,n:.01},leggings:{hb:.05,n:.012,sn:.6},
  jogger:{hb:.045,hr:.9,eb:.056,er:1,sn:.6,a:6},cargo:{hb:.04,n:.016,sn:1,a:7},jeans:{hb:.036,n:.014,sn:1,a:8},gihose:{hb:.045,hr:.5,n:.022,sn:.7},kapuze:{n:.02,a:12},schuhe:{a:20},faust:{a:21},stulpe:{a:22},bandage:{a:23},guertel:{a:9}};
 export const stoffName=P=>P.stoff;
+// Zufallsmuster aus einem kleinen Bild statt je Bildpunkt ausgerechnet (8 Rechnungen -> 1 Bildzugriff; fürs Handy).
+// Grün = Rot um (37,17) verschoben: so liegen zwei Schichten in einem Zugriff.
+const RN=(()=>{const N=256,d=new Uint8Array(N*N*4),r=new Uint8Array(N*N);let s=1;for(let i=0;i<N*N;i++){s=(s*48271)%2147483647;r[i]=s>>>9&255}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;d[i*4]=r[i];d[i*4+1]=r[((y-17)&255)*N+((x-37)&255)];d[i*4+3]=255}
+ const t=new T.DataTexture(d,N,N);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t})();
+const fz=v=>Number(v).toFixed(6);
 export function stoffMat(P,tex,su){const F=STOFF[P.stoff],L=LOOK[P.look]||{},phys=F.sh>0,m=new(phys?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:P.c,roughness:F.ro,envMapIntensity:['leder','glatt'].includes(P.stoff)?.7:P.ob?.34:.16,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
  if(phys){m.sheen=F.sh*2;m.sheenRoughness=.8;m.sheenColor=new T.Color(P.c).lerp(new T.Color(1,1,1),.25)}
- const M=P.mass||{},u={uSt:{value:tex},uF:{value:new T.Vector4(F.tl,F.ns,F.al,L.s||0)},uH:{value:new T.Vector4(L.hb||0,L.hr||0,L.hc||0,L.sn||0)},uE:{value:new T.Vector4(L.eb||0,L.er||0,L.ec||0,L.n||0)},uM:{value:new T.Vector4(M.PY||1,M.CR||.9,M.bund||1,M.brust||1.3)},uA:{value:L.a||0},uFa:{value:P.falten||0},uC2:{value:new T.Color(P.c2)},uDmg:su.uDmg,uDm2:su.uDm2,uZeit:su.uZeit,uTat:su.uTat,uTone:su.uTone,uSkin:{value:su.map||blank}};m.userData.u=u;
+ // Werte je Kleidungsart fest im Programm: die Grafikkarte wirft alles weg, was dieses Teil nicht braucht
+ const v4=(...a)=>'vec4('+a.map(fz).join(',')+')',fest=`const vec4 uF=${v4(F.tl,F.ns,F.al,L.s||0)},uH=${v4(L.hb||0,L.hr||0,L.hc||0,L.sn||0)},uE=${v4(L.eb||0,L.er||0,L.ec||0,L.n||0)};const int uA=${L.a||0};const float uFa=${fz(P.falten||0)};`;
+ const M=P.mass||{},u={uSt:{value:tex},uRn:{value:RN},uM:{value:new T.Vector4(M.PY||1,M.CR||.9,M.bund||1,M.brust||1.3)},uC2:{value:new T.Color(P.c2)},uDmg:su.uDmg,uDm2:su.uDm2,uZeit:su.uZeit,uTat:su.uTat,uTone:su.uTone,uSkin:{value:su.map||blank}};m.userData.u=u;
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
   s.vertexShader='attribute vec2 aux,buv;varying vec2 vA,vBu,vCS,vUv2;varying vec3 vB,vRn;varying float vArm;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvA=aux;vUv2=uv;vB=position;vBu=buv;vRn=normal;vArm=uv.y;vCS=vec2(cos(uv.x*6.28318),sin(uv.x*6.28318));').replace('#include <common>','#include <common>\n#ifndef USE_UV\n#endif');
-  s.fragmentShader=`uniform vec3 uC2,uTone;uniform vec4 uF,uH,uE,uM;uniform int uA;uniform float uZeit;uniform sampler2D uSt,uDmg,uDm2,uTat,uSkin;varying vec2 vA,vBu,vCS,vUv2;varying vec3 vB,vRn;varying float vArm;uniform float uFa;vec3 gG;
+  s.fragmentShader=`uniform vec3 uC2,uTone;uniform vec4 uM;${fest}uniform float uZeit;uniform sampler2D uSt,uRn,uDmg,uDm2,uTat,uSkin;varying vec2 vA,vBu,vCS,vUv2;varying vec3 vB,vRn;varying float vArm;vec3 gG;
 vec3 tonF(vec3 c,vec3 t){float l=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(l)*vec3(1.06,.98,.93),clamp(1.-t.g,0.,1.)*.75);return c*pow(t,vec3(2.2));}
-float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 r=textureLod(uRn,(i.xy+vec2(37.,17.)*i.z+f.xy+.5)/256.,0.).yx;return mix(r.x,r.y,f.z);}
 vec3 pnB(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,sn),r2=cross(sn,sx);float de=dot(sx,r1)*fd;vec3 v_=abs(de)*sn-sign(de)*(dH.x*r1+dH.y*r2);return dot(v_,v_)>1e-20?normalize(v_):sn;}
 float bnd(float d,float w){float f=fwidth(d)+1e-5;return smoothstep(w+f,w-f,d);}
 float lin(float d,float w){float f=fwidth(d)+1e-5;return smoothstep(w+f,w-f*.3,abs(d))*min(1.,w*2.5/f);}
@@ -128,6 +135,6 @@ float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  {vec3 bx=dFdx(vB),by=dFdy(vB);normal=pnB(-vViewPosition,normal,vec2(dot(gG,bx)+dFdx(hh),dot(gG,by)+dFdy(hh)),faceDirection);}
  {vec3 nw_=fwidth(normal);roughnessFactor=min(1.,sqrt(roughnessFactor*roughnessFactor+min(.3,dot(nw_,nw_)*.6)));}`)};
- m.customProgramCacheKey=()=>'stoff_'+(P.ob?1:0)+(P.look=='jeans'?1:0);return m}
+ m.customProgramCacheKey=()=>'stoff_'+(P.ob?1:0)+(P.look=='jeans'?1:0)+fest;return m}
 
 export const stoffBild=k=>(STOFF[k]&&STOFF[k].b)||k;

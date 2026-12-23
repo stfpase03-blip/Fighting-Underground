@@ -7,10 +7,10 @@ const V=()=>new T.Vector3(),M=new T.Matrix4(),t1=V(),t2=V(),t3=V(),M3=new T.Matr
 const H=1/120;
 
 // Shader: nach dem Skinning verschieben. Stoff (uFo=1) nur seitlich oder nach aussen, nie in den Koerper
-export function federMat(m,u){const old=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{if(old)old(s,r);s.uniforms.uFd=u.uFd;s.uniforms.uFo=u.uFo;
+export function federMat(m,u){const old=m.onBeforeCompile,ok=m.customProgramCacheKey;m.onBeforeCompile=(s,r)=>{if(old)old(s,r);s.uniforms.uFd=u.uFd;s.uniforms.uFo=u.uFo;
  s.vertexShader='attribute vec4 fw;uniform vec3 uFd[4];uniform vec4 uFo;\n'+s.vertexShader.replace('#include <skinning_vertex>',`#include <skinning_vertex>
  {vec4 a=fw*uFo,b=fw-a;vec3 fd=uFd[0]*a.x+uFd[1]*a.y+uFd[2]*a.z+uFd[3]*a.w;vec3 fn=normalize(objectNormal);float dn=dot(fd,fn);fd-=fn*min(dn,0.);transformed+=fd+uFd[0]*b.x+uFd[1]*b.y+uFd[2]*b.z+uFd[3]*b.w;}`)};
- m.customProgramCacheKey=()=>'feder'+(old?old.toString():'')}
+ m.customProgramCacheKey=()=>'feder'+(old?old.toString():'')+(ok?ok.call(m):'')}// ok: Varianten desselben Materials (Stoffe) behalten ihr eigenes Programm
 
 export class Feder{
  // f: Figur; S: Federn [{b,a,p,k,c,g,max,hit}] im Ruhe-Koerper; K: Kugeln [{b,c,r}]
