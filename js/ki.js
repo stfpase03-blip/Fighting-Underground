@@ -20,8 +20,8 @@ const stil=f=>{if(f.ph2)return f.ph2;const a=f.o.ai;return f.o.stil||(a.kick>=.5
 const dir=(k,tw)=>k=='u'?{x:0,y:1}:k=='d'?{x:0,y:-1}:k=='v'?{x:tw,y:0}:k=='z'?{x:-tw,y:0}:{x:0,y:0};
 const st=f=>f.o.st||'',sw=f=>f.o.sw||'';
 // merkt sich deine Angriffe: ab dem 3. gleichen Angriff wird er erkannt (0..0.85); wechselst du, lässt das Wissen nach. Bleibt über die Runden.
-function lerne(f,cn){const m=f.mem||(f.mem={});for(const k in m)if(k!=cn)m[k]*=.8;m[cn]=(m[cn]||0)+1;const g=st(f)=='lernt'?1.5:1;
- const b=m[cn]>=3?Math.min(.85,(m[cn]-2)*.22*g*LV().q):0;if(b>.4&&!(f.ds||(f.ds={}))[cn]){f.ds[cn]=1;tag(f,'Durchschaut')}return b}
+function lerne(f,cn){if(cn=='cross'||cn=='hook')cn='jab';const m=f.mem||(f.mem={});for(const k in m)if(k!=cn)m[k]*=.8;m[cn]=(m[cn]||0)+1;const g=st(f)=='lernt'?1.5:1;
+ const b=m[cn]>=3?Math.min(.85,(m[cn]-2)*.22*g*LV().q)*(.45+.55*Math.min(1,(f.o.ai?.sk??.5)/.8)):0;if(b>.4&&!(f.ds||(f.ds={}))[cn]){f.ds[cn]=1;tag(f,'Durchschaut')}return b}
 // Reichweite eines Angriffs (wie doAtt in kampf.js)
 const reich=(f,cn)=>RE[cn]*f.f.leg+(A[cn].z=='head'?.1:A[cn].z=='leg'?.12:.15)+(!A[cn].ft&&f.waffe?.35:0);
 function werte(f){const a=f.o.ai,L=LV();return{re:a.re,ag:Math.min(.95,a.ag*(.75+.25*L.q)+(f.ph2?.2:0)),bl:Math.min(.95,a.bl*L.q+(st(f)=='deckung'?.15:0)),sk:Math.min(.97,a.sk*L.q),kick:a.kick??.35}}
