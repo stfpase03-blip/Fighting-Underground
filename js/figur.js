@@ -147,11 +147,11 @@ export class Figur{
   swell(mesh('lash',new T.MeshStandardMaterial({map:lash,color:0x0a0706,transparent:true,depthWrite:false,roughness:.8,side:T.DoubleSide}),false).material,f.skin.userData.u);
   if(hair){const hm=mesh('hair',new T.MeshStandardMaterial({map:hair,bumpMap:hair,bumpScale:3,color:o.hairc,alphaTest:.42,alphaToCoverage:true,opacity:1.25,vertexColors:o.hairTex=='proc',roughness:.8,envMapIntensity:.35,side:T.DoubleSide})),h2=new T.SkinnedMesh(hm.geometry,new T.MeshStandardMaterial({map:hair,color:o.hairc,transparent:true,depthWrite:false,roughness:.8,envMapIntensity:.3,side:T.DoubleSide}));swell(hm.material,f.skin.userData.u);swell(h2.material,f.skin.userData.u);{const kp=f.J[f.ix.head],fr=o.hairTex!='proc';haarRichtung(hm.geometry,kp);if(fr)haarRand(hm.geometry);haarLook(hm.material,kp,fr);haarLook(h2.material,kp,fr)}f.h2=h2;h2.frustumCulled=false;h2.bind(f.skel,new T.Matrix4());h2.renderOrder=2;h2.visible=!o.sparsam;f.root.add(h2)}
   // Kleidung
-  for(const key in parts){const P=parts[key];if(!P.kind)continue;const su={...f.skin.userData.u,map:d},mt=P.stoff?stoffMat(P,await ctex(`a/stoff_${stoffBild(P.stoff)}.jpg`,false,true),su):kleidMat(P.kind,P.c,P.c2||P.c,fab,fal,su);mesh(key,mt);if(o.sparsam&&mt.sheen)mt.sheen=0;// Gegnergruppen: ohne Samtglanz (rechnet jede Lampe doppelt)
+  for(const key in parts){const P=parts[key];if(!P.kind)continue;const su={...f.skin.userData.u,map:d},mt=P.stoff?stoffMat(P,await ctex(`a/stoff_${stoffBild(P.stoff)}.jpg`,false,true),su):kleidMat(P.kind,P.c,P.c2||P.c,fab,fal,su);mesh(key,mt);if((o.sparsam||matchMedia('(pointer:coarse)').matches)&&mt.sheen)mt.sheen=0;// Gegnergruppen und Handy: ohne Samtglanz (rechnet jede Lampe doppelt, sieht man nicht)
    if(!f.cloth)f.cloth=mt}
   // Gegnergruppen: Haare und Schuhe werfen keinen eigenen Schatten (spart einen ganzen Zeichen-Durchgang)
   if(o.sparsam)for(const k of['hair','kurz','flaum','schuhe'])if(f.m[k])f.m[k].castShadow=false;
-  for(const k of['eyes','brows','lash'])if(f.m[k])f.m[k].castShadow=false;// winzig, im Kopf: kein Schatten-Durchgang nötig
+  for(const k of['eyes','brows','lash','bart','flaum'])if(f.m[k])f.m[k].castShadow=false// Bart-Schatten sieht man nicht;// winzig, im Kopf: kein Schatten-Durchgang nötig
   // Federn: lange Haare und lockerer Stoff schwingen nach
   if(parts.body.jw&&f.ix.head!==undefined&&!o.alt){const S=(c.jig||[]).map(s=>({...s})),nj=S.length,fe={};
    // je Teil: Liste [Feder, Gewichte je Punkt, Stoff?]
