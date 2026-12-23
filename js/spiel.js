@@ -22,7 +22,7 @@ function size(){
  return true
 }
 // versteckte FPS-Anzeige: Adresse mit #fps oder mit 3 Fingern tippen (an/aus, wird gemerkt)
-let FPS=null;const fpsAn=a=>{try{localStorage.setItem('fu-fps',a?1:0)}catch(_){}if(a&&!FPS){FPS=document.createElement('div');FPS.style.cssText='position:fixed;left:6px;top:6px;z-index:99;font:12px monospace;white-space:pre;color:#0f0;background:#0008;padding:2px 5px;pointer-events:auto';FPS.onclick=()=>messen(R,S,'v5');document.body.appendChild(FPS)}else if(!a&&FPS){FPS.remove();FPS=null}};
+let FPS=null;const fpsAn=a=>{try{localStorage.setItem('fu-fps',a?1:0)}catch(_){}if(a&&!FPS){FPS=document.createElement('div');FPS.style.cssText='position:fixed;left:6px;top:6px;z-index:99;font:12px monospace;white-space:pre;color:#0f0;background:#0008;padding:2px 5px;pointer-events:auto';FPS.onclick=()=>messen(R,S,'v6');document.body.appendChild(FPS)}else if(!a&&FPS){FPS.remove();FPS=null}};
 addEventListener('load',()=>{let an=location.hash=='#fps';try{an=an||localStorage.getItem('fu-fps')=='1'}catch(_){}fpsAn(an)});addEventListener('touchstart',e=>{if(e.touches.length==3)fpsAn(!FPS)},{passive:true});
 // Auswahl, VS-Karte und Pause brauchen kein ständig neu gerendertes 3D-Bild.
 // Im übersichtlichen Hauptmenü reichen 30 Bilder/s, Kampf bleibt auf bis zu 60 Bilder/s.
@@ -51,7 +51,7 @@ function frame(t){
     const min=G.mode==='horde'&&a>22?.75:.85;
     if(a>22&&qual>min)qual=Math.max(min,qual*.94);
     else if(a<15.5&&qual<1)qual=Math.min(1,qual/.96);
-    if(FPS)FPS.textContent=Math.round(1000/a)+' fps · '+Math.round(qual*100)+'% · '+R.info.render.calls+' dc · v5 · hier tippen: messen\nRechnen '+(tu/fc).toFixed(1)+' ms · Zeichnen '+(tz/fc).toFixed(1)+' ms';tu=tz=0;fc=0;sl=0
+    if(FPS)FPS.textContent=Math.round(1000/a)+' fps · '+Math.round(qual*100)+'% · '+R.info.render.calls+' dc · v6 · hier tippen: messen\nRechnen '+(tu/fc).toFixed(1)+' ms · Zeichnen '+(tz/fc).toFixed(1)+' ms';tu=tz=0;fc=0;sl=0
    }
   }
   lt=t;lastDraw=t;

@@ -1,19 +1,20 @@
 // Messung direkt am Handy: auf die FPS-Zeile tippen. Der Kampf steht still, nacheinander
 // wird je ein Teil abgeschaltet und gezählt, wie viele Bilder pro Sekunde dann gehen.
-import {$} from './kern.js';
+import * as T from '../lib/three.module.js';
+import {$,W} from './kern.js';
 export function messen(R,S,anzeige){
  if(window.MESS)return;const M=window.MESS={leer:false},zurueck=[],pr=R.getPixelRatio();
  const weg=f=>{const L=[];S.traverse(o=>{if(o.visible&&f(o)){o.visible=false;L.push(o)}});zurueck.push(()=>L.forEach(o=>o.visible=true))};
  const stil=ids=>{for(const id of ids){const e=$(id);if(!e)continue;const v=e.style.visibility;e.style.visibility='hidden';zurueck.push(()=>e.style.visibility=v)}};
- const figur=o=>o.children.some(c=>c.isSkinnedMesh);
+ const haut=['body'],haare=['hair','bart','kurz','flaum',''],gesicht=['eyes','brows','lash'];
  const FAELLE=[
   ['normal',()=>{}],
-  ['ohne Anzeigen und Knöpfe',()=>stil(['hud','ctl','wz'])],
-  ['halbe Auflösung',()=>{R.setPixelRatio(pr/2);zurueck.push(()=>R.setPixelRatio(pr))}],
-  ['ohne Schatten',()=>{const L=[];S.traverse(o=>{if(o.isLight&&o.castShadow){o.castShadow=false;L.push(o)}});zurueck.push(()=>L.forEach(o=>o.castShadow=true))}],
-  ['ohne Haare und Bart',()=>weg(o=>o.isSkinnedMesh&&['hair','bart','kurz','flaum',''].includes(o.name))],
-  ['ohne Figuren',()=>weg(figur)],
-  ['gar kein 3D-Bild',()=>{M.leer=true;zurueck.push(()=>M.leer=false)}]];
+  ['Figuren einfarbig',()=>{const e=new T.MeshBasicMaterial({color:0x887766,side:T.DoubleSide}),L=[];S.traverse(o=>{if(o.isSkinnedMesh){L.push([o,o.material]);o.material=e}});zurueck.push(()=>{L.forEach(([o,m])=>o.material=m);e.dispose()})}],
+  ['ohne Kleidung',()=>weg(o=>o.isSkinnedMesh&&![...haut,...haare,...gesicht].includes(o.name))],
+  ['ohne Haut',()=>weg(o=>o.isSkinnedMesh&&haut.includes(o.name))],
+  ['ohne dich selbst',()=>weg(o=>o===W.P1.f.root)],
+  ['ohne kleine Lampen',()=>weg(o=>o.isPointLight)],
+  ['ohne Figuren',()=>weg(o=>o.children.some(c=>c.isSkinnedMesh))]];
  const box=document.createElement('div');box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:200;font:13px monospace;white-space:pre;color:#0f0;background:#000e;padding:10px 14px;border:1px solid #0f0';
  document.body.appendChild(box);const zeilen=[];let i=0,t0=0,n=0;
  const ende=()=>{box.remove();window.MESS=null};
@@ -21,7 +22,7 @@ export function messen(R,S,anzeige){
  const schritt=t=>{
   if(!t0){FAELLE[i][1]();t0=t;n=0;zeig(FAELLE[i][0]+' …')}
   else if(t-t0>1000){n++;if(!M.ab)M.ab=t}// erste Sekunde zum Einschwingen nicht zählen
-  if(M.ab&&t-M.ab>=2000){zeilen.push(Math.round((n-1)*1000/(t-M.ab))+' fps  '+FAELLE[i][0]);while(zurueck.length)zurueck.pop()();M.ab=0;t0=0;
+  if(M.ab&&t-M.ab>=2000){zeilen.push(Math.round((n-1)*1000/(t-M.ab))+' fps  '+Math.round(R.info.render.triangles/1000)+'k  '+FAELLE[i][0]);while(zurueck.length)zurueck.pop()();M.ab=0;t0=0;
    if(++i==FAELLE.length){zeig('Bitte Screenshot machen, dann hier tippen');box.onclick=ende;return}}
   requestAnimationFrame(schritt)};
  requestAnimationFrame(schritt)}
