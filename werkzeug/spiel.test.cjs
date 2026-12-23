@@ -13,7 +13,7 @@ function setup(){
  const size=source.slice(source.indexOf('let qual='),source.indexOf('// versteckte FPS-Anzeige'));
  const frame=source.slice(source.indexOf('let lt='),source.indexOf('(async()=>'));
  vm.runInContext(size+'\n'+frame,c);
- return{G,ui,doc,canvas,ratios,sizes,updates,renders,frame:t=>vm.runInContext('frame('+t+')',c),quality:()=>vm.runInContext('qual',c)};
+ return{c,G,ui,doc,canvas,ratios,sizes,updates,renders,frame:t=>vm.runInContext('frame('+t+')',c),quality:()=>vm.runInContext('qual',c)};
 }
 test('Erster Frame simuliert nicht plötzlich 50 ms',()=>{const s=setup();s.frame(1000);assert.equal(s.updates.length,0);s.frame(1016);assert.ok(Math.abs(s.updates.reduce((a,b)=>a+b,0)-.016)<1e-8)});
 test('Unsichtbare Seite rendert und simuliert nicht',()=>{const s=setup();s.frame(1000);s.doc.hidden=true;s.frame(1100);assert.equal(s.renders.length,1);assert.equal(s.updates.length,0)});
@@ -23,4 +23,5 @@ test('Nullgroße Fläche rendert nicht',()=>{const s=setup();s.canvas.clientWidt
 test('Spielpause friert Zeit und Trefferpause ein',()=>{const W={time:2},G={mode:'pause',t:3,stop:.1},c={W,G};vm.createContext(c);const update=source.slice(source.indexOf('function update('),source.indexOf('const mobil='));vm.runInContext(update+'\nupdate(.05)',c);assert.equal(W.time,2);assert.equal(G.t,3);assert.equal(G.stop,.1)});
 
 test('Auswahl unterbindet 3D-Arbeit bis zur Bestätigung',()=>{const s=setup();s.frame(1000);s.ui.kw={};s.frame(1016);s.frame(1032);assert.equal(s.renders.length,1);assert.equal(s.updates.length,0);delete s.ui.kw;s.frame(1048);assert.equal(s.renders.length,2);assert.equal(s.updates.length,0)});
+test('Massaker am Handy zeichnet 30 Bilder und bleibt scharf, Spielzeit läuft voll',()=>{const s=setup();s.c.mobil=true;s.G.mode='horde';for(let i=0;i<=120;i++)s.frame(1000+i*1000/60);assert.equal(s.renders.length,61);assert.ok(Math.abs(s.updates.reduce((a,b)=>a+b,0)-2)<.04);assert.equal(s.quality(),1)});
 test('Menü rendert weniger häufig als der Kampf',()=>{const s=setup();s.G.mode='menu';s.frame(1000);s.frame(1016);s.frame(1034);assert.equal(s.renders.length,2);s.G.mode='fight';s.frame(1050);s.frame(1066);assert.equal(s.renders.length,4)});

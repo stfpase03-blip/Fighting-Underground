@@ -22,7 +22,7 @@ function size(){
  return true
 }
 // versteckte FPS-Anzeige: Adresse mit #fps oder mit 3 Fingern tippen (an/aus, wird gemerkt)
-let FPS=null;const fpsAn=a=>{try{localStorage.setItem('fu-fps',a?1:0)}catch(_){}if(a&&!FPS){FPS=document.createElement('div');FPS.style.cssText='position:fixed;left:6px;top:6px;z-index:99;font:12px monospace;white-space:pre;color:#0f0;background:#0008;padding:2px 5px;pointer-events:auto';FPS.onclick=()=>messen(R,S,'v8');document.body.appendChild(FPS)}else if(!a&&FPS){FPS.remove();FPS=null}};
+let FPS=null;const fpsAn=a=>{try{localStorage.setItem('fu-fps',a?1:0)}catch(_){}if(a&&!FPS){FPS=document.createElement('div');FPS.style.cssText='position:fixed;left:6px;top:6px;z-index:99;font:12px monospace;white-space:pre;color:#0f0;background:#0008;padding:2px 5px;pointer-events:auto';FPS.onclick=()=>messen(R,S,'v9');document.body.appendChild(FPS)}else if(!a&&FPS){FPS.remove();FPS=null}};
 addEventListener('load',()=>{let an=location.hash=='#fps';try{an=an||localStorage.getItem('fu-fps')=='1'}catch(_){}fpsAn(an)});addEventListener('touchstart',e=>{if(e.touches.length==3)fpsAn(!FPS)},{passive:true});
 // Auswahl, VS-Karte und Pause brauchen kein ständig neu gerendertes 3D-Bild.
 // Im übersichtlichen Hauptmenü reichen 30 Bilder/s, Kampf bleibt auf bis zu 60 Bilder/s.
@@ -40,18 +40,19 @@ function frame(t){
  if(document.hidden){resetFrame();return}
  const mode=G.mode,overlay=G.busy||!!$('kw')||!!$('opt')||mode==='pause'||mode==='end'||(!$('vs').hidden&&!$('vs').classList.contains('weg'));
  if(overlay){lt=0;sl=0;fc=0;if(!frozen){frozen=true;lastDraw=0}return}
- if(frozen||mode!==lastMode){resetFrame();lastMode=mode}
- const limit=mode==='menu'?1000/30:0;if(limit&&lastDraw&&t-lastDraw<limit-2)return;
+ if(frozen||mode!==lastMode){if(mode!==lastMode&&mode==='horde')qual=1;resetFrame();lastMode=mode}
+ // Menü und am Handy Massaker/Gasse: feste 30 Bilder (gleichmäßig statt Springen, iPhone bleibt kühler); beim Messen ohne Grenze
+ const dreissig=mode==='horde'&&mobil&&!window.MESS,limit=mode==='menu'||dreissig?1000/30:0;if(limit&&lastDraw&&t-lastDraw<limit-2)return;
  try{
   if(!size()){resetFrame();return}
   const dt=lt?Math.min((t-lt)/1000,.05):0;
   if(lt&&mode!=='menu'&&!window.MESS){
    sl+=Math.min(t-lt,100);if(++fc>=45){const a=sl/fc;
     // gegen mehrere Gegner: lieber etwas weicher als ruckelig
-    const min=G.mode==='horde'&&a>22?.75:.85;
-    if(a>22&&qual>min)qual=Math.max(min,qual*.94);
+    const min=G.mode==='horde'?.75:.85,zaeh=dreissig?37:22;// ms je Bild, ab denen die Auflösung sinkt
+    if(a>zaeh&&qual>min)qual=Math.max(min,qual*.94);
     else if(a<15.5&&qual<1)qual=Math.min(1,qual/.96);
-    if(FPS)FPS.textContent=Math.round(1000/a)+' fps · '+Math.round(qual*100)+'% · '+R.info.render.calls+' dc · v8 · hier tippen: messen\nRechnen '+(tu/fc).toFixed(1)+' ms · Zeichnen '+(tz/fc).toFixed(1)+' ms';tu=tz=0;fc=0;sl=0
+    if(FPS)FPS.textContent=Math.round(1000/a)+' fps · '+Math.round(qual*100)+'% · '+R.info.render.calls+' dc · v9 · hier tippen: messen\nRechnen '+(tu/fc).toFixed(1)+' ms · Zeichnen '+(tz/fc).toFixed(1)+' ms';tu=tz=0;fc=0;sl=0
    }
   }
   lt=t;lastDraw=t;
